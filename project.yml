@@ -1,0 +1,74 @@
+name: OTACine
+options:
+  bundleIdPrefix: br.ota
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+# Google Cast iOS SDK, distribuição oficial do Google por Swift Package Manager
+# (https://github.com/googlecast/google-cast-ios-sdk), versão fixa. Baixado só no runner.
+packages:
+  GoogleCast:
+    url: https://github.com/googlecast/google-cast-ios-sdk
+    exactVersion: 4.8.6
+targets:
+  OTACine:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - OTACine
+    dependencies:
+      - package: GoogleCast
+        product: GoogleCastDynamic
+    # Esquema compartilhado: o build com pacotes do SwiftPM precisa de -scheme (não -target).
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.ota.cine
+        PRODUCT_NAME: OTACine
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: "NO"
+    info:
+      path: OTACine/Info.plist
+      properties:
+        CFBundleDisplayName: OTA Cine
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundlePackageType: APPL
+        CFBundleDevelopmentRegion: pt-BR
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIAppFonts:
+          - Anton-Regular.ttf
+        UIBackgroundModes:
+          - audio
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIUserInterfaceStyle: Dark
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: true
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: O OTA Cine usa a rede local para buscar os filmes no seu servidor e para achar o Chromecast da TV.
+        NSPhotoLibraryAddUsageDescription: O OTA Cine salva nas suas fotos as cenas que você guardar.
+        NSBonjourServices:
+          - _googlecast._tcp
+          - _CC1AD845._googlecast._tcp

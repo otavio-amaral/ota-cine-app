@@ -1,0 +1,45 @@
+name: Compilar IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar o projeto do Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          # Versões fixas dos pacotes (Google Cast e GTMSessionFetcher): build reproduzível.
+          mkdir -p OTACine.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp ci/Package.resolved OTACine.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+      - name: Compilar (sem assinatura; o Sideloadly assina no Windows)
+        run: |
+          set -o pipefail
+          # -scheme (e não -target): o Google Cast vem por Swift Package Manager
+          xcodebuild -project OTACine.xcodeproj -scheme OTACine -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$PWD/dd" \
+            -clonedSourcePackagesDirPath "$PWD/spm" \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build -quiet
+          ls build/Release-iphoneos/OTACine.app/Frameworks || true
+
+      - name: Empacotar o .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/OTACine.app Payload/
+          zip -qry OTACine.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OTACine-ipa
+          path: OTACine.ipa
+          retention-days: 30

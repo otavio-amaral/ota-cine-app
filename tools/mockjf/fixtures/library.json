@@ -1,0 +1,4870 @@
+{
+ "_comment": "Gerado por tools/mockjf/make_fixtures.py. Nao edite a mao: rode o script de novo.",
+ "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+ "ServerName": "Cine Cápsula (mock)",
+ "UserId": "0a7ac1e0000040008000000000000001",
+ "Ids": {
+  "pedra": "a5515390f179d95a6c9c200b89b77da8",
+  "camara": "450b11e4c6299b2b07b44c707292aa03",
+  "azkaban": "6bd956783de28894e7527f2f62a968f1",
+  "calice": "d156e6ee009ea2a8d549218b7d6e65d2",
+  "ordem": "590f9db24c77d8d2377bd7c14df4ea71",
+  "enigma": "f7312087ab2ae820480554829fbf2dcd",
+  "reliquias1": "273bccefccf9fb0045ed4d12394abcf8",
+  "reliquias2": "a55789a2c6ee0633c536ce576b96e437",
+  "cantiga": "54163fd9cf685d2c619f68ce8e06388f",
+  "esperanca": "d257d3f8fa6f920891f2080bdac7ba7b",
+  "aranhaverso": "32252a0b4c8f526039130ba7e0e9274d",
+  "atraves": "55f46e88f7000d90bec2a4861ed30c92",
+  "devoradores": "2b3c5cb1813caab4ed29cd3c6b537e17",
+  "lalaland": "3def5acd37ad02ff3041cd750b828e06",
+  "incendios": "fadfda198a8699c81c87faf8a84849d1"
+ },
+ "Items": [
+  {
+   "Name": "Harry Potter e a Pedra Filosofal",
+   "OriginalTitle": "Harry Potter and the Philosopher's Stone",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "a5515390f179d95a6c9c200b89b77da8",
+   "Etag": "45942065099837860db732855ea201e3",
+   "DateCreated": "2026-09-13T21:04:11.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "harry potter e a pedra filosofal",
+   "PremiereDate": "2001-11-16T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "a5515390f179d95a6c9c200b89b77da8",
+     "Path": "/media/Filmes/Harry Potter e a Pedra Filosofal (2001)/Harry Potter e a Pedra Filosofal (2001).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 7296000000,
+     "Name": "Harry Potter e a Pedra Filosofal (2001)",
+     "IsRemote": false,
+     "ETag": "f697374a2f86c2ba09667337b068ecc1",
+     "RunTimeTicks": 91200000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 73,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e a Pedra Filosofal (2001)/Harry Potter e a Pedra Filosofal (2001).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "L",
+   "ChannelId": null,
+   "Overview": "No aniversário de onze anos, um menino criado pelos tios descobre que é bruxo e é convidado a estudar em uma escola de magia, onde faz amigos inseparáveis e encontra pistas de um objeto muito cobiçado.",
+   "Taglines": [
+    "Uma carta muda tudo."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia",
+    "Família"
+   ],
+   "CommunityRating": 7.6,
+   "RunTimeTicks": 91200000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2001,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Henrique Valente",
+     "Id": "946480a37f159473f38355de46a9c36e",
+     "Role": "Alvo Dumbledore",
+     "Type": "Actor",
+     "PrimaryImageTag": "5b64286f947febf43e600f498fb04eed"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Clara Monteiro",
+     "Id": "75763b6768ecf11596e8d5ef02acb83a",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    },
+    {
+     "Name": "Família",
+     "Id": "d7ccf3ae803f0de50538202e6901e147"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "cc36bd9329e9aa656b59f5b7e6247c5e",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "e7fda5ca00d89f7847bca9437a56eae3",
+    "Logo": "61526c2ae467d55c0799a59a6df698e6",
+    "Thumb": "a3f6918b2c2b01389b8b2ee8cc196565"
+   },
+   "BackdropImageTags": [
+    "84c272e08fef473bea0e753d24c37d67"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Harry Potter e a Câmara Secreta",
+   "OriginalTitle": "Harry Potter and the Chamber of Secrets",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "450b11e4c6299b2b07b44c707292aa03",
+   "Etag": "2001c7855061e4955818adfff4aecfe1",
+   "DateCreated": "2026-09-14T20:41:52.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "harry potter e a câmara secreta",
+   "PremiereDate": "2002-11-15T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "450b11e4c6299b2b07b44c707292aa03",
+     "Path": "/media/Filmes/Harry Potter e a Câmara Secreta (2002)/Harry Potter e a Câmara Secreta (2002).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 7728000000,
+     "Name": "Harry Potter e a Câmara Secreta (2002)",
+     "IsRemote": false,
+     "ETag": "2e91d6f057005803e81c625b2a40354d",
+     "RunTimeTicks": 96600000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 71,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e a Câmara Secreta (2002)/Harry Potter e a Câmara Secreta (2002).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "BR-10",
+   "ChannelId": null,
+   "Overview": "No segundo ano na escola de magia, Harry ouve vozes misteriosas enquanto alunos aparecem petrificados pelos corredores. Com os amigos, ele investiga uma antiga lenda sobre uma câmara escondida.",
+   "Taglines": [
+    "Os corredores escondem um segredo."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia",
+    "Família"
+   ],
+   "CommunityRating": 7.4,
+   "RunTimeTicks": 96600000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2002,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Henrique Valente",
+     "Id": "946480a37f159473f38355de46a9c36e",
+     "Role": "Alvo Dumbledore",
+     "Type": "Actor",
+     "PrimaryImageTag": "5b64286f947febf43e600f498fb04eed"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Clara Monteiro",
+     "Id": "75763b6768ecf11596e8d5ef02acb83a",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    },
+    {
+     "Name": "Família",
+     "Id": "d7ccf3ae803f0de50538202e6901e147"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "dfa83a8a04cc23860e5be1f8f3fc9a3a",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "349170e3450f86d0a99f17a36101450e",
+    "Logo": "f98d4a0c7d33149b96bb33c9c878e71e",
+    "Thumb": "f0e596e9abda708ca0a957631cb985af"
+   },
+   "BackdropImageTags": [
+    "7fc99fdb5ea0366908f57276b6f54c40"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Harry Potter e o Prisioneiro de Azkaban",
+   "OriginalTitle": "Harry Potter and the Prisoner of Azkaban",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "6bd956783de28894e7527f2f62a968f1",
+   "Etag": "dc5d616cc1c39c7e25f9cd4ff4747320",
+   "DateCreated": "2026-09-15T22:10:03.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": true,
+   "Container": "mp4",
+   "SortName": "harry potter e o prisioneiro de azkaban",
+   "PremiereDate": "2004-06-04T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "6bd956783de28894e7527f2f62a968f1",
+     "Path": "/media/Filmes/Harry Potter e o Prisioneiro de Azkaban (2004)/Harry Potter e o Prisioneiro de Azkaban (2004).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 6816000000,
+     "Name": "Harry Potter e o Prisioneiro de Azkaban (2004)",
+     "IsRemote": false,
+     "ETag": "d7115c85dde29993c5c7ae72807a96dd",
+     "RunTimeTicks": 85200000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000",
+       "Title": "Português"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "eng",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "English - Dolby Digital - 5.1",
+       "TimeBase": "1/48000",
+       "Title": "English"
+      },
+      {
+       "Index": 3,
+       "Type": "Subtitle",
+       "Codec": "subrip",
+       "Language": "por",
+       "IsDefault": false,
+       "IsForced": false,
+       "IsHearingImpaired": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": true,
+       "SupportsExternalStream": true,
+       "DeliveryMethod": "External",
+       "DisplayTitle": "Português - SUBRIP",
+       "LocalizedForced": "Forçada",
+       "LocalizedDefault": "Padrão",
+       "TimeBase": "1/1000"
+      },
+      {
+       "Index": 4,
+       "Type": "Subtitle",
+       "Codec": "subrip",
+       "Language": "por",
+       "IsDefault": false,
+       "IsForced": true,
+       "IsHearingImpaired": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": true,
+       "SupportsExternalStream": true,
+       "DeliveryMethod": "External",
+       "DisplayTitle": "Português Forçada - SUBRIP",
+       "LocalizedForced": "Forçada",
+       "LocalizedDefault": "Padrão",
+       "TimeBase": "1/1000",
+       "Title": "Forçada"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1,
+     "DefaultSubtitleStreamIndex": -1
+    }
+   ],
+   "CriticRating": 77,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e o Prisioneiro de Azkaban (2004)/Harry Potter e o Prisioneiro de Azkaban (2004).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "10",
+   "ChannelId": null,
+   "Overview": "Um perigoso prisioneiro foge da prisão dos bruxos e todos acreditam que ele está atrás de Harry. Enquanto guardas sombrios cercam a escola, o terceiro ano revela segredos sobre o passado da família Potter.",
+   "Taglines": [
+    "O passado não fica para trás."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia"
+   ],
+   "CommunityRating": 8.0,
+   "RunTimeTicks": 85200000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2004,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Henrique Valente",
+     "Id": "946480a37f159473f38355de46a9c36e",
+     "Role": "Alvo Dumbledore",
+     "Type": "Actor",
+     "PrimaryImageTag": "5b64286f947febf43e600f498fb04eed"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Vitor Albano",
+     "Id": "ad8da4659f284ef8edaef8f9f2b47cc7",
+     "Role": "Sirius Black",
+     "Type": "Actor",
+     "PrimaryImageTag": "03479ccfbded2614443bfe242ee9d89f"
+    },
+    {
+     "Name": "Alonso Ferraz",
+     "Id": "2f4ee9bc5d5c60123c4e09d4436fd71b",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "1f12f777f1b0aafce7a073b3b8ce00f3",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000",
+     "Title": "Português"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "eng",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "English - Dolby Digital - 5.1",
+     "TimeBase": "1/48000",
+     "Title": "English"
+    },
+    {
+     "Index": 3,
+     "Type": "Subtitle",
+     "Codec": "subrip",
+     "Language": "por",
+     "IsDefault": false,
+     "IsForced": false,
+     "IsHearingImpaired": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": true,
+     "SupportsExternalStream": true,
+     "DeliveryMethod": "External",
+     "DisplayTitle": "Português - SUBRIP",
+     "LocalizedForced": "Forçada",
+     "LocalizedDefault": "Padrão",
+     "TimeBase": "1/1000"
+    },
+    {
+     "Index": 4,
+     "Type": "Subtitle",
+     "Codec": "subrip",
+     "Language": "por",
+     "IsDefault": false,
+     "IsForced": true,
+     "IsHearingImpaired": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": true,
+     "SupportsExternalStream": true,
+     "DeliveryMethod": "External",
+     "DisplayTitle": "Português Forçada - SUBRIP",
+     "LocalizedForced": "Forçada",
+     "LocalizedDefault": "Padrão",
+     "TimeBase": "1/1000",
+     "Title": "Forçada"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "09f3dfb7317c09c21aa6bdeb48a1fa57",
+    "Logo": "799c2518444a914ec9c4eac0bc31e62f",
+    "Thumb": "a94ff512c0f9e61d379e571c55d6a1f4"
+   },
+   "BackdropImageTags": [
+    "8a7d777c39678a75b15de02bb9e60c69"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Harry Potter e o Cálice de Fogo",
+   "OriginalTitle": "Harry Potter and the Goblet of Fire",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "d156e6ee009ea2a8d549218b7d6e65d2",
+   "Etag": "a728f1445213ca1e1a2faea0d5e3b7d3",
+   "DateCreated": "2026-09-16T19:55:40.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "harry potter e o cálice de fogo",
+   "PremiereDate": "2005-11-18T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "d156e6ee009ea2a8d549218b7d6e65d2",
+     "Path": "/media/Filmes/Harry Potter e o Cálice de Fogo (2005)/Harry Potter e o Cálice de Fogo (2005).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 7536000000,
+     "Name": "Harry Potter e o Cálice de Fogo (2005)",
+     "IsRemote": false,
+     "ETag": "c1c17839156d4b70cb6d9ad6c397b9ae",
+     "RunTimeTicks": 94200000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 75,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e o Cálice de Fogo (2005)/Harry Potter e o Cálice de Fogo (2005).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "12",
+   "ChannelId": null,
+   "Overview": "Harry é escolhido de forma inesperada para disputar um torneio entre escolas de magia, cheio de provas perigosas. A competição esconde uma armadilha maior do que qualquer desafio.",
+   "Taglines": [
+    "Quatro campeões, um troféu."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia"
+   ],
+   "CommunityRating": 7.8,
+   "RunTimeTicks": 94200000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2005,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Henrique Valente",
+     "Id": "946480a37f159473f38355de46a9c36e",
+     "Role": "Alvo Dumbledore",
+     "Type": "Actor",
+     "PrimaryImageTag": "5b64286f947febf43e600f498fb04eed"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Diego Sarmento",
+     "Id": "eab7a82fd79efae206e8f8baa59bf3cb",
+     "Role": "Lorde Voldemort",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Miguel Arantes",
+     "Id": "3051a1d53f766b1245cbcfaa7dcb588b",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "a94f8d039f6c24f7010952b1e63e7155",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "e750fbf3d354a788e4a4bb7751c60817",
+    "Logo": "755cb28e0e4d9d7b66cb9e5d99296a7c",
+    "Thumb": "f21e996d25d9be7302c48a6752cf3779"
+   },
+   "BackdropImageTags": [
+    "196a304bbeb53236f74ea163f146c87b"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Harry Potter e a Ordem da Fênix",
+   "OriginalTitle": "Harry Potter and the Order of the Phoenix",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "590f9db24c77d8d2377bd7c14df4ea71",
+   "Etag": "de7ee5cb33ffd84f269444d5441f60ca",
+   "DateCreated": "2026-09-17T21:30:18.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "harry potter e a ordem da fênix",
+   "PremiereDate": "2007-07-11T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "590f9db24c77d8d2377bd7c14df4ea71",
+     "Path": "/media/Filmes/Harry Potter e a Ordem da Fênix (2007)/Harry Potter e a Ordem da Fênix (2007).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 6624000000,
+     "Name": "Harry Potter e a Ordem da Fênix (2007)",
+     "IsRemote": false,
+     "ETag": "101f036af6d986488c22ad56eea14e59",
+     "RunTimeTicks": 82800000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 72,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e a Ordem da Fênix (2007)/Harry Potter e a Ordem da Fênix (2007).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "BR-12",
+   "ChannelId": null,
+   "Overview": "Desacreditado por quase todos, Harry reúne colegas para treinar em segredo enquanto uma nova professora impõe regras cada vez mais rígidas na escola.",
+   "Taglines": [
+    "A resistência começa na sala de aula."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia",
+    "Mistério"
+   ],
+   "CommunityRating": 7.5,
+   "RunTimeTicks": 82800000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2007,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Henrique Valente",
+     "Id": "946480a37f159473f38355de46a9c36e",
+     "Role": "Alvo Dumbledore",
+     "Type": "Actor",
+     "PrimaryImageTag": "5b64286f947febf43e600f498fb04eed"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Diego Sarmento",
+     "Id": "eab7a82fd79efae206e8f8baa59bf3cb",
+     "Role": "Lorde Voldemort",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Paulo Vidal",
+     "Id": "8c7383360b2e81588c949a7b2628d199",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    },
+    {
+     "Name": "Mistério",
+     "Id": "21a3574e71168b3c35e37256615d49e2"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "f1eb8ccef44cc73dc391a62276ed3b97",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "c8b35167526e9436d31fdd8b7b89db06",
+    "Logo": "8c6d4a24a5e158f882baa6297ae3282f",
+    "Thumb": "5ca1516d506730c3d0f62ee36d007532"
+   },
+   "BackdropImageTags": [
+    "df055c4ffea466b32ff3f64c3c616178"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Harry Potter e o Enigma do Príncipe",
+   "OriginalTitle": "Harry Potter and the Half-Blood Prince",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "f7312087ab2ae820480554829fbf2dcd",
+   "Etag": "8bbdf3c24528e8bb50a3e7510c90b1cb",
+   "DateCreated": "2026-09-18T20:12:47.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "harry potter e o enigma do príncipe",
+   "PremiereDate": "2009-07-15T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "f7312087ab2ae820480554829fbf2dcd",
+     "Path": "/media/Filmes/Harry Potter e o Enigma do Príncipe (2009)/Harry Potter e o Enigma do Príncipe (2009).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 7344000000,
+     "Name": "Harry Potter e o Enigma do Príncipe (2009)",
+     "IsRemote": false,
+     "ETag": "375707eee354eb1bfff68013c359b385",
+     "RunTimeTicks": 91800000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 73,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e o Enigma do Príncipe (2009)/Harry Potter e o Enigma do Príncipe (2009).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "12",
+   "ChannelId": null,
+   "Overview": "Com a ameaça crescendo dentro e fora da escola, Harry encontra um velho livro de poções cheio de anotações e ajuda o diretor a desvendar memórias sobre o passado do inimigo.",
+   "Taglines": [
+    "Memórias guardam a resposta."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia",
+    "Mistério"
+   ],
+   "CommunityRating": 7.6,
+   "RunTimeTicks": 91800000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2009,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Henrique Valente",
+     "Id": "946480a37f159473f38355de46a9c36e",
+     "Role": "Alvo Dumbledore",
+     "Type": "Actor",
+     "PrimaryImageTag": "5b64286f947febf43e600f498fb04eed"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Diego Sarmento",
+     "Id": "eab7a82fd79efae206e8f8baa59bf3cb",
+     "Role": "Lorde Voldemort",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Paulo Vidal",
+     "Id": "8c7383360b2e81588c949a7b2628d199",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    },
+    {
+     "Name": "Mistério",
+     "Id": "21a3574e71168b3c35e37256615d49e2"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "f4fd407c00221178bd2bce9f6bf5a2e1",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "7331b77ed881b5c908187f15717bea24",
+    "Logo": "7c9157bca8020c14bde853b7a5d64d5a",
+    "Thumb": "32c6734f4b21210187a0319ad721fb0f"
+   },
+   "BackdropImageTags": [
+    "b764573799975ae46027ee17ecfd409c"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Harry Potter e as Relíquias da Morte - Parte 1",
+   "OriginalTitle": "Harry Potter and the Deathly Hallows: Part 1",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "273bccefccf9fb0045ed4d12394abcf8",
+   "Etag": "745874cdb20477417305be93c8d39b7a",
+   "DateCreated": "2026-09-19T22:48:09.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "harry potter e as relíquias da morte - parte 1",
+   "PremiereDate": "2010-11-19T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "273bccefccf9fb0045ed4d12394abcf8",
+     "Path": "/media/Filmes/Harry Potter e as Relíquias da Morte - Parte 1 (2010)/Harry Potter e as Relíquias da Morte - Parte 1 (2010).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 7008000000,
+     "Name": "Harry Potter e as Relíquias da Morte - Parte 1 (2010)",
+     "IsRemote": false,
+     "ETag": "63e2fc72c06fac33296ecf65f2f72c1a",
+     "RunTimeTicks": 87600000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 74,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e as Relíquias da Morte - Parte 1 (2010)/Harry Potter e as Relíquias da Morte - Parte 1 (2010).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "12",
+   "ChannelId": null,
+   "Overview": "Longe da escola, Harry, Rony e Hermione partem em uma jornada perigosa para encontrar e destruir os objetos que guardam o segredo da força do inimigo.",
+   "Taglines": [
+    "A busca começa longe de casa."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia"
+   ],
+   "CommunityRating": 7.7,
+   "RunTimeTicks": 87600000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2010,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Diego Sarmento",
+     "Id": "eab7a82fd79efae206e8f8baa59bf3cb",
+     "Role": "Lorde Voldemort",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Paulo Vidal",
+     "Id": "8c7383360b2e81588c949a7b2628d199",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "27aadb340f526198f47161e12ca76b2a",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "d054bbdaa4bb9374d4a46ec9f3c8985a",
+    "Logo": "71f34455676d8967fc2558257d84ae40",
+    "Thumb": "eed7d358467d6fa5f82d441537a281e6"
+   },
+   "BackdropImageTags": [
+    "44cb371d704b10b95f80612146d843ec"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Harry Potter e as Relíquias da Morte - Parte 2",
+   "OriginalTitle": "Harry Potter and the Deathly Hallows: Part 2",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "a55789a2c6ee0633c536ce576b96e437",
+   "Etag": "6e52c75b202b6e0e30390ae6e366edf7",
+   "DateCreated": "2026-09-20T21:02:33.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "harry potter e as relíquias da morte - parte 2",
+   "PremiereDate": "2011-07-15T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "a55789a2c6ee0633c536ce576b96e437",
+     "Path": "/media/Filmes/Harry Potter e as Relíquias da Morte - Parte 2 (2011)/Harry Potter e as Relíquias da Morte - Parte 2 (2011).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 6240000000,
+     "Name": "Harry Potter e as Relíquias da Morte - Parte 2 (2011)",
+     "IsRemote": false,
+     "ETag": "0cc0a60e77f8a97f114f5114804294f2",
+     "RunTimeTicks": 78000000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 78,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Harry Potter e as Relíquias da Morte - Parte 2 (2011)/Harry Potter e as Relíquias da Morte - Parte 2 (2011).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "BR-12",
+   "ChannelId": null,
+   "Overview": "A busca chega ao fim e a batalha decisiva acontece nos corredores que Harry chamou de lar por sete anos.",
+   "Taglines": [
+    "O fim da jornada."
+   ],
+   "Genres": [
+    "Aventura",
+    "Fantasia",
+    "Ação"
+   ],
+   "CommunityRating": 8.1,
+   "RunTimeTicks": 78000000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2011,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Lucas Andrade",
+     "Id": "edf1cc846a9b186ee390deee63d2f326",
+     "Role": "Harry Potter",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Bianca Torres",
+     "Id": "613bcba6e4de905122e06420be7897d1",
+     "Role": "Hermione Granger",
+     "Type": "Actor",
+     "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+    },
+    {
+     "Name": "Rafael Cunha",
+     "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+     "Role": "Rony Weasley",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Sérgio Lemos",
+     "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+     "Role": "Severo Snape",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Marta Figueira",
+     "Id": "5a433e98de9ae340c1455a930372afd8",
+     "Role": "Minerva McGonagall",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Caio Mendes",
+     "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+     "Role": "Rúbeo Hagrid",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Diego Sarmento",
+     "Id": "eab7a82fd79efae206e8f8baa59bf3cb",
+     "Role": "Lorde Voldemort",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Paulo Vidal",
+     "Id": "8c7383360b2e81588c949a7b2628d199",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Teresa Quintana",
+     "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Nelson Barros",
+     "Id": "0396645720e3c89ef0ed4e277cffeda9",
+     "Role": "",
+     "Type": "Producer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Warner Bros. Pictures",
+     "Id": "c577126475a7bf75173e62fe7261c445"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Fantasia",
+     "Id": "9e44749c4b8e72ac9940dce770f92853"
+    },
+    {
+     "Name": "Ação",
+     "Id": "dadb7c70d8b2c0dda89fe94ea4201339"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "16e2512e2f8b38cca61a29288909bb5f",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "e998839aa38053e58fca5b5b5d7445e8",
+    "Logo": "1833c3e156301aff9b6dfb0f93979442",
+    "Thumb": "0df3da44cef1a5a6bfe18fc8680f3c35"
+   },
+   "BackdropImageTags": [
+    "d655c2bd45bf014a48e548baa9881f01"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Jogos Vorazes: A Cantiga dos Pássaros e das Serpentes",
+   "OriginalTitle": "The Hunger Games: The Ballad of Songbirds & Snakes",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "54163fd9cf685d2c619f68ce8e06388f",
+   "Etag": "20ffefc89f91cf08e9688a2f2d64f237",
+   "DateCreated": "2026-11-12T20:20:20.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "jogos vorazes: a cantiga dos pássaros e das serpentes",
+   "PremiereDate": "2023-11-17T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "54163fd9cf685d2c619f68ce8e06388f",
+     "Path": "/media/Filmes/Jogos Vorazes - A Cantiga dos Pássaros e das Serpentes (2023)/Jogos Vorazes - A Cantiga dos Pássaros e das Serpentes (2023).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 7536000000,
+     "Name": "Jogos Vorazes - A Cantiga dos Pássaros e das Serpentes (2023)",
+     "IsRemote": false,
+     "ETag": "a77a462485861682b63dd5b177a965ab",
+     "RunTimeTicks": 94200000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 68,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Jogos Vorazes - A Cantiga dos Pássaros e das Serpentes (2023)/Jogos Vorazes - A Cantiga dos Pássaros e das Serpentes (2023).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "BR-14",
+   "ChannelId": null,
+   "Overview": "Décadas antes de chegar ao poder em Panem, o jovem Coriolano Snow é designado mentor de uma tributo do Distrito 12 na décima edição dos Jogos Vorazes.",
+   "Taglines": [
+    "Toda canção tem um preço."
+   ],
+   "Genres": [
+    "Ação",
+    "Aventura",
+    "Drama"
+   ],
+   "CommunityRating": 7.1,
+   "RunTimeTicks": 94200000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2023,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Gabriel Moura",
+     "Id": "4eefef8edc905aebf570f2fb5649d777",
+     "Role": "Coriolano Snow",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Lívia Campos",
+     "Id": "a079a619d563b9574010e610851c0494",
+     "Role": "Lucy Gray Baird",
+     "Type": "Actor",
+     "PrimaryImageTag": "26d0686e62fad384bdeda971d09dcdc3"
+    },
+    {
+     "Name": "Helena Duarte",
+     "Id": "a3af58ef0572199545935e00944ee7d4",
+     "Role": "Dra. Volumnia Gaul",
+     "Type": "Actor",
+     "PrimaryImageTag": "c6cea4d74e687d9c0ec6c043f8f47637"
+    },
+    {
+     "Name": "Rodrigo Sales",
+     "Id": "09725747b0179b07766531e37f7dd8e8",
+     "Role": "Sejanus Plinth",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Fernando Leal",
+     "Id": "9d8cfd5e3187e5d140c359f576312b4a",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Beatriz Moraes",
+     "Id": "6d50ddbbb01525e8da2f8c49aef02a83",
+     "Role": "",
+     "Type": "Writer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Lionsgate",
+     "Id": "11ea52d2f6a5bccac4a718eb9db73736"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Ação",
+     "Id": "dadb7c70d8b2c0dda89fe94ea4201339"
+    },
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Drama",
+     "Id": "eba518aaa46a4bc0ef3eaffc2a0863e0"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "c322e9dfb993e464421f2c9e1a18a922",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "37dc980c4db04883274822e4a9dffb42",
+    "Logo": "4fa28b3841dff1b5c3e756ede5b7cbb0",
+    "Thumb": "c734e45b51771679e1d57f82b28257fc"
+   },
+   "BackdropImageTags": [
+    "2f8ad905c89f9befa95497db3c384c2e"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Jogos Vorazes: A Esperança - O Final",
+   "OriginalTitle": "The Hunger Games: Mockingjay - Part 2",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "d257d3f8fa6f920891f2080bdac7ba7b",
+   "Etag": "5089a4f3640e83fe8cef62ff550d3076",
+   "DateCreated": "2026-10-14T21:45:00.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "jogos vorazes: a esperança - o final",
+   "PremiereDate": "2015-11-20T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "d257d3f8fa6f920891f2080bdac7ba7b",
+     "Path": "/media/Filmes/Jogos Vorazes - A Esperança - O Final (2015)/Jogos Vorazes - A Esperança - O Final (2015).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 6576000000,
+     "Name": "Jogos Vorazes - A Esperança - O Final (2015)",
+     "IsRemote": false,
+     "ETag": "61e53f562fc8b8f3bf4d1aea66aff405",
+     "RunTimeTicks": 82200000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 66,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Jogos Vorazes - A Esperança - O Final (2015)/Jogos Vorazes - A Esperança - O Final (2015).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "16",
+   "ChannelId": null,
+   "Overview": "Katniss lidera uma missão até a Capital para enfrentar o presidente Snow, enquanto a guerra entre os distritos chega ao momento decisivo.",
+   "Taglines": [
+    "A última batalha pela liberdade."
+   ],
+   "Genres": [
+    "Ação",
+    "Aventura",
+    "Ficção científica"
+   ],
+   "CommunityRating": 6.9,
+   "RunTimeTicks": 82200000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2015,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Júlia Prado",
+     "Id": "3af58f3c11488d87dfdee8f8e0351f02",
+     "Role": "Katniss Everdeen",
+     "Type": "Actor",
+     "PrimaryImageTag": "e853f8dbbcf8d3b669871e6ecba2e5a2"
+    },
+    {
+     "Name": "Pedro Salles",
+     "Id": "fa5d0c675fd439db15b3e24e056be558",
+     "Role": "Peeta Mellark",
+     "Type": "Actor",
+     "PrimaryImageTag": "3329418a45edb976f94895298f10b53c"
+    },
+    {
+     "Name": "Tomás Ribeiro",
+     "Id": "0f8602dd90d7e42935fee96e9c57a6d1",
+     "Role": "Gale Hawthorne",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Augusto Lins",
+     "Id": "7862de0084169318a7437af9510e6961",
+     "Role": "Presidente Snow",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Fernando Leal",
+     "Id": "9d8cfd5e3187e5d140c359f576312b4a",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Beatriz Moraes",
+     "Id": "6d50ddbbb01525e8da2f8c49aef02a83",
+     "Role": "",
+     "Type": "Writer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Lionsgate",
+     "Id": "11ea52d2f6a5bccac4a718eb9db73736"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Ação",
+     "Id": "dadb7c70d8b2c0dda89fe94ea4201339"
+    },
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Ficção científica",
+     "Id": "dcfc7b6f8aa109deb3ce49bb9654b9e2"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "edf4520cb7ea5980d6d5852557f37c65",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "137e74d1feb93115a1bb2c22246104dc",
+    "Logo": "3714589a49475673ef3b50e947fbd719",
+    "Thumb": "a94ef40f278f63900204b19dcc03b611"
+   },
+   "BackdropImageTags": [
+    "7788cf4a6d7801d53063ff39c56a6e6f"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Homem-Aranha: No Aranhaverso",
+   "OriginalTitle": "Spider-Man: Into the Spider-Verse",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "32252a0b4c8f526039130ba7e0e9274d",
+   "Etag": "e0175c206e593195f2325aadb01150e4",
+   "DateCreated": "2026-10-03T19:10:45.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "homem-aranha: no aranhaverso",
+   "PremiereDate": "2018-12-14T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "32252a0b4c8f526039130ba7e0e9274d",
+     "Path": "/media/Filmes/Homem-Aranha - No Aranhaverso (2018)/Homem-Aranha - No Aranhaverso (2018).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 5616000000,
+     "Name": "Homem-Aranha - No Aranhaverso (2018)",
+     "IsRemote": false,
+     "ETag": "6f37ac796ee89c87d0b537ec76ca419b",
+     "RunTimeTicks": 70200000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 81,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Homem-Aranha - No Aranhaverso (2018)/Homem-Aranha - No Aranhaverso (2018).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "10",
+   "ChannelId": null,
+   "Overview": "Miles Morales ganha poderes depois de uma picada e descobre que outras versões do Homem-Aranha, vindas de realidades diferentes, foram parar em sua cidade.",
+   "Taglines": [
+    "Mais de um herói, a mesma teia."
+   ],
+   "Genres": [
+    "Animação",
+    "Ação",
+    "Aventura"
+   ],
+   "CommunityRating": 8.4,
+   "RunTimeTicks": 70200000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2018,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Mateus Oliveira",
+     "Id": "c9a5795eaac86d3b8f3e45c6bd289bd5",
+     "Role": "Miles Morales (voz)",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Sofia Albuquerque",
+     "Id": "d60eb19b450db3151b4244a6578e5947",
+     "Role": "Gwen Stacy (voz)",
+     "Type": "Actor",
+     "PrimaryImageTag": "c6cea4d74e687d9c0ec6c043f8f47637"
+    },
+    {
+     "Name": "Ricardo Nunes",
+     "Id": "4a5116d7ed84da9347d14662b69247bc",
+     "Role": "Peter B. Parker (voz)",
+     "Type": "Actor",
+     "PrimaryImageTag": "5a48b3069321dfe2d59e236e54216a03"
+    },
+    {
+     "Name": "Ana Beatriz Reis",
+     "Id": "2a016480ceb1c4cd58e76c8db063f287",
+     "Role": "Rio Morales (voz)",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Leonardo Pires",
+     "Id": "2425e9cd52eba6dc5b6248de403104fb",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Camila Freitas",
+     "Id": "d51cec740a2cfa99919ea4d2d478dc4f",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Eduardo Prates",
+     "Id": "702ff279da408c76d71c8b49ddb175b9",
+     "Role": "",
+     "Type": "Writer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Sony Pictures Animation",
+     "Id": "1b6d0b82cde32fbb6742ac0e084dbfac"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animação",
+     "Id": "29535938e6c4fd1d4eb4d74a7db1a3b0"
+    },
+    {
+     "Name": "Ação",
+     "Id": "dadb7c70d8b2c0dda89fe94ea4201339"
+    },
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "81a63318f2141bebfcf1e57b4a6cdfba",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "6a369daa14498bad10b405bb1c1b9738",
+    "Logo": "44c02ef6ff918a2c21fcd53e39df5be1",
+    "Thumb": "98857c74b56a2e32afa64a0101006d8a"
+   },
+   "BackdropImageTags": [
+    "1b6bff4dcc9d95027e1826cb8892075e"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Homem-Aranha: Através do Aranhaverso",
+   "OriginalTitle": "Spider-Man: Across the Spider-Verse",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "55f46e88f7000d90bec2a4861ed30c92",
+   "Etag": "991a51173668e99bbdb0d81b0260c8f1",
+   "DateCreated": "2026-11-20T22:05:31.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "homem-aranha: através do aranhaverso",
+   "PremiereDate": "2023-06-02T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "55f46e88f7000d90bec2a4861ed30c92",
+     "Path": "/media/Filmes/Homem-Aranha - Através do Aranhaverso (2023)/Homem-Aranha - Através do Aranhaverso (2023).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 6720000000,
+     "Name": "Homem-Aranha - Através do Aranhaverso (2023)",
+     "IsRemote": false,
+     "ETag": "65a47b4b5f27c11324050824c840c652",
+     "RunTimeTicks": 84000000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 80,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Homem-Aranha - Através do Aranhaverso (2023)/Homem-Aranha - Através do Aranhaverso (2023).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "L",
+   "ChannelId": null,
+   "Overview": "Miles reencontra Gwen e embarca em uma viagem pelo multiverso, onde uma sociedade de Aranhas tem regras rígidas sobre o destino de cada herói.",
+   "Taglines": [
+    "Cada universo, uma escolha."
+   ],
+   "Genres": [
+    "Animação",
+    "Ação",
+    "Aventura",
+    "Ficção científica"
+   ],
+   "CommunityRating": 8.3,
+   "RunTimeTicks": 84000000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2023,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Mateus Oliveira",
+     "Id": "c9a5795eaac86d3b8f3e45c6bd289bd5",
+     "Role": "Miles Morales (voz)",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Sofia Albuquerque",
+     "Id": "d60eb19b450db3151b4244a6578e5947",
+     "Role": "Gwen Stacy (voz)",
+     "Type": "Actor",
+     "PrimaryImageTag": "c6cea4d74e687d9c0ec6c043f8f47637"
+    },
+    {
+     "Name": "Bruno Castilho",
+     "Id": "dd9ecef03c417e03555e0ebbd5d187fc",
+     "Role": "Miguel O'Hara (voz)",
+     "Type": "Actor",
+     "PrimaryImageTag": "0ec4ae98b849358e9ddad4122f8ca72a"
+    },
+    {
+     "Name": "Ricardo Nunes",
+     "Id": "4a5116d7ed84da9347d14662b69247bc",
+     "Role": "Peter B. Parker (voz)",
+     "Type": "Actor",
+     "PrimaryImageTag": "5a48b3069321dfe2d59e236e54216a03"
+    },
+    {
+     "Name": "Leonardo Pires",
+     "Id": "2425e9cd52eba6dc5b6248de403104fb",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Eduardo Prates",
+     "Id": "702ff279da408c76d71c8b49ddb175b9",
+     "Role": "",
+     "Type": "Writer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Sony Pictures Animation",
+     "Id": "1b6d0b82cde32fbb6742ac0e084dbfac"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animação",
+     "Id": "29535938e6c4fd1d4eb4d74a7db1a3b0"
+    },
+    {
+     "Name": "Ação",
+     "Id": "dadb7c70d8b2c0dda89fe94ea4201339"
+    },
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Ficção científica",
+     "Id": "dcfc7b6f8aa109deb3ce49bb9654b9e2"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "6cadc15886b91f974262b60444a8086a",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "19f3e7ce92ac125e29752f887bd8497f",
+    "Logo": "22540249a21e5ae46ea2585270c442ee",
+    "Thumb": "8c3f9abd9339e60f93ab99579906d599"
+   },
+   "BackdropImageTags": [
+    "c59a4c5a4354459818ce009fc0f6b1c6"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Devoradores de Estrelas",
+   "OriginalTitle": "Project Hail Mary",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "2b3c5cb1813caab4ed29cd3c6b537e17",
+   "Etag": "ec6f9c6490a94769f03141a2f5f981d5",
+   "DateCreated": "2026-11-28T23:12:09.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mkv",
+   "SortName": "devoradores de estrelas",
+   "PremiereDate": "2026-03-20T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "2b3c5cb1813caab4ed29cd3c6b537e17",
+     "Path": "/media/Filmes/Devoradores de Estrelas (2026)/Devoradores de Estrelas (2026).mkv",
+     "Type": "Default",
+     "Container": "mkv",
+     "Size": 7488000000,
+     "Name": "Devoradores de Estrelas (2026)",
+     "IsRemote": false,
+     "ETag": "804b35811ec6c9a0cc70f36cb37f13d4",
+     "RunTimeTicks": 93600000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 77,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Devoradores de Estrelas (2026)/Devoradores de Estrelas (2026).mkv",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "12",
+   "ChannelId": null,
+   "Overview": "Um professor de ciências acorda sozinho em uma nave distante, sem memória, e percebe que precisa salvar a Terra de algo que está apagando o Sol.",
+   "Taglines": [
+    "Uma missão sem volta."
+   ],
+   "Genres": [
+    "Ficção científica",
+    "Aventura",
+    "Drama"
+   ],
+   "CommunityRating": 8.0,
+   "RunTimeTicks": 93600000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2026,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "André Siqueira",
+     "Id": "e4e7579859280cbe01000a5f3a9413b3",
+     "Role": "Ryland Grace",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Natália Borges",
+     "Id": "99970da9007a733414e32a9a9a5cc3fe",
+     "Role": "Eva Stratt",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Vicente Aguiar",
+     "Id": "7dbca631c53cf44128383e8f72049fa0",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Eduardo Prates",
+     "Id": "702ff279da408c76d71c8b49ddb175b9",
+     "Role": "",
+     "Type": "Writer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Amazon MGM Studios",
+     "Id": "4e43ec58ad90b2d4e8a64c5e552dcaa6"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Ficção científica",
+     "Id": "dcfc7b6f8aa109deb3ce49bb9654b9e2"
+    },
+    {
+     "Name": "Aventura",
+     "Id": "5437c9e752b24045e97841af0d40965c"
+    },
+    {
+     "Name": "Drama",
+     "Id": "eba518aaa46a4bc0ef3eaffc2a0863e0"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "f8179a2e1c1ed8aa3ffeb62f36ee760a",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "2941ae9a49df099b0f60fc1681f26a57",
+    "Logo": "03511111ae6d128ef8d7c136ed3b60ce",
+    "Thumb": "b29d66cf85c2c52a8727a677b37cae0e"
+   },
+   "BackdropImageTags": [
+    "e336446f3a1f3501afab24333fae32e8"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "La La Land: Cantando Estações",
+   "OriginalTitle": "La La Land",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "3def5acd37ad02ff3041cd750b828e06",
+   "Etag": "68aca7dcc68dd54b5c3729d65026751c",
+   "DateCreated": "2026-10-25T20:33:14.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": false,
+   "Container": "mp4",
+   "SortName": "la la land: cantando estações",
+   "PremiereDate": "2016-12-09T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "3def5acd37ad02ff3041cd750b828e06",
+     "Path": "/media/Filmes/La La Land - Cantando Estações (2016)/La La Land - Cantando Estações (2016).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 6144000000,
+     "Name": "La La Land - Cantando Estações (2016)",
+     "IsRemote": false,
+     "ETag": "ec1c0b1a47e7d1be40af6b609e94181e",
+     "RunTimeTicks": 76800000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "por",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000"
+      },
+      {
+       "Index": 2,
+       "Type": "Audio",
+       "Codec": "ac3",
+       "Language": "por",
+       "Channels": 6,
+       "ChannelLayout": "5.1",
+       "SampleRate": 48000,
+       "BitRate": 448000,
+       "IsDefault": false,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Português - Dolby Digital - 5.1",
+       "TimeBase": "1/48000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1
+    }
+   ],
+   "CriticRating": 76,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/La La Land - Cantando Estações (2016)/La La Land - Cantando Estações (2016).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "L",
+   "ChannelId": null,
+   "Overview": "Em Los Angeles, uma aspirante a atriz e um pianista de jazz se apaixonam enquanto tentam realizar seus sonhos, entre números musicais e escolhas difíceis.",
+   "Taglines": [
+    "Sonhos têm trilha sonora."
+   ],
+   "Genres": [
+    "Romance",
+    "Drama",
+    "Música"
+   ],
+   "CommunityRating": 7.9,
+   "RunTimeTicks": 76800000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2016,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Carolina Matos",
+     "Id": "4cb84711d684da231c0f87c75989c5ce",
+     "Role": "Mia",
+     "Type": "Actor",
+     "PrimaryImageTag": "6e875cab1b43cba67f73a4c7323fa21b"
+    },
+    {
+     "Name": "Felipe Barreto",
+     "Id": "6200a4e85ed7db310924fa6ed7b0ccc0",
+     "Role": "Sebastian",
+     "Type": "Actor",
+     "PrimaryImageTag": "63800b2e06aa8e3b8edf2b8cb501bdd2"
+    },
+    {
+     "Name": "Renato Dias",
+     "Id": "49fd9c89c35b64e2af2b5fb315c1af4b",
+     "Role": "Keith",
+     "Type": "Actor",
+     "PrimaryImageTag": "3d8dcd7a436ce05cdb21f1657a583479"
+    },
+    {
+     "Name": "Igor Paiva",
+     "Id": "57fc23dba9beb7b7728dafeb58d3b0c1",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Igor Paiva",
+     "Id": "57fc23dba9beb7b7728dafeb58d3b0c1",
+     "Role": "",
+     "Type": "Writer"
+    },
+    {
+     "Name": "Lia Romano",
+     "Id": "e1087f08b88f4302cfe5873e4f6efb1c",
+     "Role": "",
+     "Type": "Composer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Summit Entertainment",
+     "Id": "28d5363ca1708fc8c5fa81ea034dbb2d"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Romance",
+     "Id": "a476752a6b1a0062a55919b471ae2db4"
+    },
+    {
+     "Name": "Drama",
+     "Id": "eba518aaa46a4bc0ef3eaffc2a0863e0"
+    },
+    {
+     "Name": "Música",
+     "Id": "d0f90c9ac61eae2ceed155000ddda983"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "cb877c31a160c5dc7cc89e1f7adfcb10",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "por",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000"
+    },
+    {
+     "Index": 2,
+     "Type": "Audio",
+     "Codec": "ac3",
+     "Language": "por",
+     "Channels": 6,
+     "ChannelLayout": "5.1",
+     "SampleRate": 48000,
+     "BitRate": 448000,
+     "IsDefault": false,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Português - Dolby Digital - 5.1",
+     "TimeBase": "1/48000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "286e5ad0f239fef24aed8fbec65c9b41",
+    "Logo": "7146781a981bac0dab272bbb516aeefb",
+    "Thumb": "d697e86968202f387b81307107120e7b"
+   },
+   "BackdropImageTags": [
+    "4bf583f7257e20a6d5e835f2098260e4"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  },
+  {
+   "Name": "Incêndios",
+   "OriginalTitle": "Incendies",
+   "ServerId": "c0ffee00c0ffee00c0ffee00c0ffee00",
+   "Id": "fadfda198a8699c81c87faf8a84849d1",
+   "Etag": "d901c02c0238bbcd44ae8968a7942a8a",
+   "DateCreated": "2026-11-02T21:21:21.0000000Z",
+   "CanDelete": true,
+   "CanDownload": true,
+   "HasSubtitles": true,
+   "Container": "mp4",
+   "SortName": "incêndios",
+   "PremiereDate": "2010-09-17T00:00:00.0000000Z",
+   "ExternalUrls": [],
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "fadfda198a8699c81c87faf8a84849d1",
+     "Path": "/media/Filmes/Incêndios (2010)/Incêndios (2010).mp4",
+     "Type": "Default",
+     "Container": "mp4",
+     "Size": 6288000000,
+     "Name": "Incêndios (2010)",
+     "IsRemote": false,
+     "ETag": "d1d070abee6ccf3a19aba818af597043",
+     "RunTimeTicks": 78600000000,
+     "ReadAtNativeFramerate": false,
+     "IgnoreDts": false,
+     "IgnoreIndex": false,
+     "GenPtsInput": false,
+     "SupportsTranscoding": true,
+     "SupportsDirectStream": true,
+     "SupportsDirectPlay": true,
+     "IsInfiniteStream": false,
+     "RequiresOpening": false,
+     "RequiresClosing": false,
+     "RequiresLooping": false,
+     "SupportsProbing": true,
+     "VideoType": "VideoFile",
+     "MediaStreams": [
+      {
+       "Index": 0,
+       "Type": "Video",
+       "Codec": "h264",
+       "Profile": "High",
+       "Level": 41,
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "16:9",
+       "BitRate": 6000000,
+       "RealFrameRate": 23.976,
+       "AverageFrameRate": 23.976,
+       "VideoRange": "SDR",
+       "VideoRangeType": "SDR",
+       "PixelFormat": "yuv420p",
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsAVC": true,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "1080p H264 SDR",
+       "TimeBase": "1/24000"
+      },
+      {
+       "Index": 1,
+       "Type": "Audio",
+       "Codec": "aac",
+       "Language": "fre",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "IsForced": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": false,
+       "SupportsExternalStream": false,
+       "DisplayTitle": "Français - AAC - Stereo - Padrão",
+       "TimeBase": "1/48000",
+       "Title": "Français"
+      },
+      {
+       "Index": 2,
+       "Type": "Subtitle",
+       "Codec": "subrip",
+       "Language": "por",
+       "IsDefault": false,
+       "IsForced": false,
+       "IsHearingImpaired": false,
+       "IsExternal": false,
+       "IsInterlaced": false,
+       "IsTextSubtitleStream": true,
+       "SupportsExternalStream": true,
+       "DeliveryMethod": "External",
+       "DisplayTitle": "Português - SUBRIP",
+       "LocalizedForced": "Forçada",
+       "LocalizedDefault": "Padrão",
+       "TimeBase": "1/1000"
+      }
+     ],
+     "MediaAttachments": [],
+     "Formats": [],
+     "Bitrate": 6400000,
+     "RequiredHttpHeaders": {},
+     "TranscodingSubProtocol": "http",
+     "HasSegments": false,
+     "DefaultAudioStreamIndex": 1,
+     "DefaultSubtitleStreamIndex": -1
+    }
+   ],
+   "CriticRating": 80,
+   "ProductionLocations": [],
+   "Path": "/media/Filmes/Incêndios (2010)/Incêndios (2010).mp4",
+   "EnableMediaSourceDisplay": true,
+   "OfficialRating": "18",
+   "ChannelId": null,
+   "Overview": "Após a morte da mãe, dois irmãos gêmeos viajam ao Oriente Médio para cumprir o último pedido dela e descobrem uma história familiar marcada pela guerra.",
+   "Taglines": [
+    "Algumas verdades atravessam gerações."
+   ],
+   "Genres": [
+    "Drama",
+    "Mistério"
+   ],
+   "CommunityRating": 8.3,
+   "RunTimeTicks": 78600000000,
+   "PlayAccess": "Full",
+   "ProductionYear": 2010,
+   "RemoteTrailers": [],
+   "ProviderIds": {},
+   "IsHD": true,
+   "IsFolder": false,
+   "ParentId": "f137a2dd21bbc1b99aa5c0f6bf02a805",
+   "Type": "Movie",
+   "People": [
+    {
+     "Name": "Laura Bastos",
+     "Id": "c8c9cc355ce5161e057d55da687706cd",
+     "Role": "Nawal Marwan",
+     "Type": "Actor",
+     "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+    },
+    {
+     "Name": "Simone Couto",
+     "Id": "19c77c2025a1cf7dc54a05f0795f3b56",
+     "Role": "Jeanne Marwan",
+     "Type": "Actor",
+     "PrimaryImageTag": "929586bc4691712fce8033659d9abc48"
+    },
+    {
+     "Name": "Marcelo Teles",
+     "Id": "7a86e8977ba023ce4a32f58c21ab9fa6",
+     "Role": "Simon Marwan",
+     "Type": "Actor",
+     "PrimaryImageTag": "d981a498c9d3452af63ae347cb5d7476"
+    },
+    {
+     "Name": "Jorge Pacheco",
+     "Id": "511009ebcf6eeb3800881e88467618cc",
+     "Role": "Notário Lebel",
+     "Type": "Actor"
+    },
+    {
+     "Name": "Denise Valadares",
+     "Id": "36ebd121e9a3273354303c74b3cf1efa",
+     "Role": "",
+     "Type": "Director"
+    },
+    {
+     "Name": "Denise Valadares",
+     "Id": "36ebd121e9a3273354303c74b3cf1efa",
+     "Role": "",
+     "Type": "Writer"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "micro_scope",
+     "Id": "2f776ec701bc2a908cf5ebc394a5748a"
+    }
+   ],
+   "GenreItems": [
+    {
+     "Name": "Drama",
+     "Id": "eba518aaa46a4bc0ef3eaffc2a0863e0"
+    },
+    {
+     "Name": "Mistério",
+     "Id": "21a3574e71168b3c35e37256615d49e2"
+    }
+   ],
+   "LocalTrailerCount": 0,
+   "SpecialFeatureCount": 0,
+   "DisplayPreferencesId": "946b5f1a5a3e219756444fe673ed94c7",
+   "Tags": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "MediaStreams": [
+    {
+     "Index": 0,
+     "Type": "Video",
+     "Codec": "h264",
+     "Profile": "High",
+     "Level": 41,
+     "Width": 1920,
+     "Height": 1080,
+     "AspectRatio": "16:9",
+     "BitRate": 6000000,
+     "RealFrameRate": 23.976,
+     "AverageFrameRate": 23.976,
+     "VideoRange": "SDR",
+     "VideoRangeType": "SDR",
+     "PixelFormat": "yuv420p",
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsAVC": true,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "1080p H264 SDR",
+     "TimeBase": "1/24000"
+    },
+    {
+     "Index": 1,
+     "Type": "Audio",
+     "Codec": "aac",
+     "Language": "fre",
+     "Channels": 2,
+     "ChannelLayout": "stereo",
+     "SampleRate": 48000,
+     "BitRate": 192000,
+     "IsDefault": true,
+     "IsForced": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": false,
+     "SupportsExternalStream": false,
+     "DisplayTitle": "Français - AAC - Stereo - Padrão",
+     "TimeBase": "1/48000",
+     "Title": "Français"
+    },
+    {
+     "Index": 2,
+     "Type": "Subtitle",
+     "Codec": "subrip",
+     "Language": "por",
+     "IsDefault": false,
+     "IsForced": false,
+     "IsHearingImpaired": false,
+     "IsExternal": false,
+     "IsInterlaced": false,
+     "IsTextSubtitleStream": true,
+     "SupportsExternalStream": true,
+     "DeliveryMethod": "External",
+     "DisplayTitle": "Português - SUBRIP",
+     "LocalizedForced": "Forçada",
+     "LocalizedDefault": "Padrão",
+     "TimeBase": "1/1000"
+    }
+   ],
+   "VideoType": "VideoFile",
+   "ImageTags": {
+    "Primary": "fd01990936ae5ff420a3beb6bc23813b",
+    "Logo": "8bfa489200b4f4c122124191597040df",
+    "Thumb": "64116342c4b9f31e978ccd2989f6744a"
+   },
+   "BackdropImageTags": [
+    "cd6df49c2d41ba665be9c6144a4a2ac9"
+   ],
+   "ImageBlurHashes": {},
+   "Chapters": [],
+   "LocationType": "FileSystem",
+   "MediaType": "Video",
+   "LockedFields": [],
+   "LockData": false,
+   "Width": 1920,
+   "Height": 1080
+  }
+ ],
+ "People": {
+  "edf1cc846a9b186ee390deee63d2f326": {
+   "Name": "Lucas Andrade",
+   "Id": "edf1cc846a9b186ee390deee63d2f326",
+   "PrimaryImageTag": null
+  },
+  "613bcba6e4de905122e06420be7897d1": {
+   "Name": "Bianca Torres",
+   "Id": "613bcba6e4de905122e06420be7897d1",
+   "PrimaryImageTag": "5ed579aa8371419261d0e448e106a778"
+  },
+  "30b8c27e00d83111bd1dec04f8c3bfdd": {
+   "Name": "Rafael Cunha",
+   "Id": "30b8c27e00d83111bd1dec04f8c3bfdd",
+   "PrimaryImageTag": null
+  },
+  "946480a37f159473f38355de46a9c36e": {
+   "Name": "Henrique Valente",
+   "Id": "946480a37f159473f38355de46a9c36e",
+   "PrimaryImageTag": "5b64286f947febf43e600f498fb04eed"
+  },
+  "8de7aea1d6d8998ca35cc2e11b8b0706": {
+   "Name": "Sérgio Lemos",
+   "Id": "8de7aea1d6d8998ca35cc2e11b8b0706",
+   "PrimaryImageTag": null
+  },
+  "5a433e98de9ae340c1455a930372afd8": {
+   "Name": "Marta Figueira",
+   "Id": "5a433e98de9ae340c1455a930372afd8",
+   "PrimaryImageTag": null
+  },
+  "32b1a8e57cfd02210ec6ee5ccfb2fb35": {
+   "Name": "Caio Mendes",
+   "Id": "32b1a8e57cfd02210ec6ee5ccfb2fb35",
+   "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+  },
+  "75763b6768ecf11596e8d5ef02acb83a": {
+   "Name": "Clara Monteiro",
+   "Id": "75763b6768ecf11596e8d5ef02acb83a",
+   "PrimaryImageTag": null
+  },
+  "df461ecae1578d40eedfdc118cfdc3e6": {
+   "Name": "Teresa Quintana",
+   "Id": "df461ecae1578d40eedfdc118cfdc3e6",
+   "PrimaryImageTag": null
+  },
+  "0396645720e3c89ef0ed4e277cffeda9": {
+   "Name": "Nelson Barros",
+   "Id": "0396645720e3c89ef0ed4e277cffeda9",
+   "PrimaryImageTag": null
+  },
+  "ad8da4659f284ef8edaef8f9f2b47cc7": {
+   "Name": "Vitor Albano",
+   "Id": "ad8da4659f284ef8edaef8f9f2b47cc7",
+   "PrimaryImageTag": "03479ccfbded2614443bfe242ee9d89f"
+  },
+  "2f4ee9bc5d5c60123c4e09d4436fd71b": {
+   "Name": "Alonso Ferraz",
+   "Id": "2f4ee9bc5d5c60123c4e09d4436fd71b",
+   "PrimaryImageTag": null
+  },
+  "eab7a82fd79efae206e8f8baa59bf3cb": {
+   "Name": "Diego Sarmento",
+   "Id": "eab7a82fd79efae206e8f8baa59bf3cb",
+   "PrimaryImageTag": null
+  },
+  "3051a1d53f766b1245cbcfaa7dcb588b": {
+   "Name": "Miguel Arantes",
+   "Id": "3051a1d53f766b1245cbcfaa7dcb588b",
+   "PrimaryImageTag": null
+  },
+  "8c7383360b2e81588c949a7b2628d199": {
+   "Name": "Paulo Vidal",
+   "Id": "8c7383360b2e81588c949a7b2628d199",
+   "PrimaryImageTag": null
+  },
+  "4eefef8edc905aebf570f2fb5649d777": {
+   "Name": "Gabriel Moura",
+   "Id": "4eefef8edc905aebf570f2fb5649d777",
+   "PrimaryImageTag": null
+  },
+  "a079a619d563b9574010e610851c0494": {
+   "Name": "Lívia Campos",
+   "Id": "a079a619d563b9574010e610851c0494",
+   "PrimaryImageTag": "26d0686e62fad384bdeda971d09dcdc3"
+  },
+  "a3af58ef0572199545935e00944ee7d4": {
+   "Name": "Helena Duarte",
+   "Id": "a3af58ef0572199545935e00944ee7d4",
+   "PrimaryImageTag": "c6cea4d74e687d9c0ec6c043f8f47637"
+  },
+  "09725747b0179b07766531e37f7dd8e8": {
+   "Name": "Rodrigo Sales",
+   "Id": "09725747b0179b07766531e37f7dd8e8",
+   "PrimaryImageTag": null
+  },
+  "9d8cfd5e3187e5d140c359f576312b4a": {
+   "Name": "Fernando Leal",
+   "Id": "9d8cfd5e3187e5d140c359f576312b4a",
+   "PrimaryImageTag": null
+  },
+  "6d50ddbbb01525e8da2f8c49aef02a83": {
+   "Name": "Beatriz Moraes",
+   "Id": "6d50ddbbb01525e8da2f8c49aef02a83",
+   "PrimaryImageTag": null
+  },
+  "3af58f3c11488d87dfdee8f8e0351f02": {
+   "Name": "Júlia Prado",
+   "Id": "3af58f3c11488d87dfdee8f8e0351f02",
+   "PrimaryImageTag": "e853f8dbbcf8d3b669871e6ecba2e5a2"
+  },
+  "fa5d0c675fd439db15b3e24e056be558": {
+   "Name": "Pedro Salles",
+   "Id": "fa5d0c675fd439db15b3e24e056be558",
+   "PrimaryImageTag": "3329418a45edb976f94895298f10b53c"
+  },
+  "0f8602dd90d7e42935fee96e9c57a6d1": {
+   "Name": "Tomás Ribeiro",
+   "Id": "0f8602dd90d7e42935fee96e9c57a6d1",
+   "PrimaryImageTag": null
+  },
+  "7862de0084169318a7437af9510e6961": {
+   "Name": "Augusto Lins",
+   "Id": "7862de0084169318a7437af9510e6961",
+   "PrimaryImageTag": null
+  },
+  "c9a5795eaac86d3b8f3e45c6bd289bd5": {
+   "Name": "Mateus Oliveira",
+   "Id": "c9a5795eaac86d3b8f3e45c6bd289bd5",
+   "PrimaryImageTag": null
+  },
+  "d60eb19b450db3151b4244a6578e5947": {
+   "Name": "Sofia Albuquerque",
+   "Id": "d60eb19b450db3151b4244a6578e5947",
+   "PrimaryImageTag": "c6cea4d74e687d9c0ec6c043f8f47637"
+  },
+  "4a5116d7ed84da9347d14662b69247bc": {
+   "Name": "Ricardo Nunes",
+   "Id": "4a5116d7ed84da9347d14662b69247bc",
+   "PrimaryImageTag": "5a48b3069321dfe2d59e236e54216a03"
+  },
+  "2a016480ceb1c4cd58e76c8db063f287": {
+   "Name": "Ana Beatriz Reis",
+   "Id": "2a016480ceb1c4cd58e76c8db063f287",
+   "PrimaryImageTag": null
+  },
+  "2425e9cd52eba6dc5b6248de403104fb": {
+   "Name": "Leonardo Pires",
+   "Id": "2425e9cd52eba6dc5b6248de403104fb",
+   "PrimaryImageTag": null
+  },
+  "d51cec740a2cfa99919ea4d2d478dc4f": {
+   "Name": "Camila Freitas",
+   "Id": "d51cec740a2cfa99919ea4d2d478dc4f",
+   "PrimaryImageTag": null
+  },
+  "702ff279da408c76d71c8b49ddb175b9": {
+   "Name": "Eduardo Prates",
+   "Id": "702ff279da408c76d71c8b49ddb175b9",
+   "PrimaryImageTag": null
+  },
+  "dd9ecef03c417e03555e0ebbd5d187fc": {
+   "Name": "Bruno Castilho",
+   "Id": "dd9ecef03c417e03555e0ebbd5d187fc",
+   "PrimaryImageTag": "0ec4ae98b849358e9ddad4122f8ca72a"
+  },
+  "e4e7579859280cbe01000a5f3a9413b3": {
+   "Name": "André Siqueira",
+   "Id": "e4e7579859280cbe01000a5f3a9413b3",
+   "PrimaryImageTag": null
+  },
+  "99970da9007a733414e32a9a9a5cc3fe": {
+   "Name": "Natália Borges",
+   "Id": "99970da9007a733414e32a9a9a5cc3fe",
+   "PrimaryImageTag": null
+  },
+  "7dbca631c53cf44128383e8f72049fa0": {
+   "Name": "Vicente Aguiar",
+   "Id": "7dbca631c53cf44128383e8f72049fa0",
+   "PrimaryImageTag": null
+  },
+  "4cb84711d684da231c0f87c75989c5ce": {
+   "Name": "Carolina Matos",
+   "Id": "4cb84711d684da231c0f87c75989c5ce",
+   "PrimaryImageTag": "6e875cab1b43cba67f73a4c7323fa21b"
+  },
+  "6200a4e85ed7db310924fa6ed7b0ccc0": {
+   "Name": "Felipe Barreto",
+   "Id": "6200a4e85ed7db310924fa6ed7b0ccc0",
+   "PrimaryImageTag": "63800b2e06aa8e3b8edf2b8cb501bdd2"
+  },
+  "49fd9c89c35b64e2af2b5fb315c1af4b": {
+   "Name": "Renato Dias",
+   "Id": "49fd9c89c35b64e2af2b5fb315c1af4b",
+   "PrimaryImageTag": "3d8dcd7a436ce05cdb21f1657a583479"
+  },
+  "57fc23dba9beb7b7728dafeb58d3b0c1": {
+   "Name": "Igor Paiva",
+   "Id": "57fc23dba9beb7b7728dafeb58d3b0c1",
+   "PrimaryImageTag": null
+  },
+  "e1087f08b88f4302cfe5873e4f6efb1c": {
+   "Name": "Lia Romano",
+   "Id": "e1087f08b88f4302cfe5873e4f6efb1c",
+   "PrimaryImageTag": null
+  },
+  "c8c9cc355ce5161e057d55da687706cd": {
+   "Name": "Laura Bastos",
+   "Id": "c8c9cc355ce5161e057d55da687706cd",
+   "PrimaryImageTag": "f332c314fad9542d9c3951a6340fc45f"
+  },
+  "19c77c2025a1cf7dc54a05f0795f3b56": {
+   "Name": "Simone Couto",
+   "Id": "19c77c2025a1cf7dc54a05f0795f3b56",
+   "PrimaryImageTag": "929586bc4691712fce8033659d9abc48"
+  },
+  "7a86e8977ba023ce4a32f58c21ab9fa6": {
+   "Name": "Marcelo Teles",
+   "Id": "7a86e8977ba023ce4a32f58c21ab9fa6",
+   "PrimaryImageTag": "d981a498c9d3452af63ae347cb5d7476"
+  },
+  "511009ebcf6eeb3800881e88467618cc": {
+   "Name": "Jorge Pacheco",
+   "Id": "511009ebcf6eeb3800881e88467618cc",
+   "PrimaryImageTag": null
+  },
+  "36ebd121e9a3273354303c74b3cf1efa": {
+   "Name": "Denise Valadares",
+   "Id": "36ebd121e9a3273354303c74b3cf1efa",
+   "PrimaryImageTag": null
+  }
+ },
+ "UserData": {
+  "a5515390f179d95a6c9c200b89b77da8": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": true,
+   "Played": false
+  },
+  "450b11e4c6299b2b07b44c707292aa03": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 1,
+   "IsFavorite": false,
+   "Played": true,
+   "LastPlayedDate": "2026-10-02T22:30:00.0000000Z"
+  },
+  "6bd956783de28894e7527f2f62a968f1": {
+   "PlaybackPositionTicks": 29100000000,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false,
+   "LastPlayedDate": "2026-12-01T22:14:05.0000000Z"
+  },
+  "d156e6ee009ea2a8d549218b7d6e65d2": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 2,
+   "IsFavorite": false,
+   "Played": true,
+   "LastPlayedDate": "2026-10-20T21:10:00.0000000Z"
+  },
+  "590f9db24c77d8d2377bd7c14df4ea71": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false
+  },
+  "f7312087ab2ae820480554829fbf2dcd": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false
+  },
+  "273bccefccf9fb0045ed4d12394abcf8": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false
+  },
+  "a55789a2c6ee0633c536ce576b96e437": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false
+  },
+  "54163fd9cf685d2c619f68ce8e06388f": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false
+  },
+  "d257d3f8fa6f920891f2080bdac7ba7b": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 1,
+   "IsFavorite": false,
+   "Played": true,
+   "LastPlayedDate": "2026-11-05T22:55:00.0000000Z"
+  },
+  "32252a0b4c8f526039130ba7e0e9274d": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": true,
+   "Played": false
+  },
+  "55f46e88f7000d90bec2a4861ed30c92": {
+   "PlaybackPositionTicks": 15000000000,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false,
+   "LastPlayedDate": "2026-11-29T21:40:12.0000000Z"
+  },
+  "2b3c5cb1813caab4ed29cd3c6b537e17": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": true,
+   "Played": false
+  },
+  "3def5acd37ad02ff3041cd750b828e06": {
+   "PlaybackPositionTicks": 42720000000,
+   "PlayCount": 0,
+   "IsFavorite": false,
+   "Played": false,
+   "LastPlayedDate": "2026-11-30T23:02:41.0000000Z"
+  },
+  "fadfda198a8699c81c87faf8a84849d1": {
+   "PlaybackPositionTicks": 0,
+   "PlayCount": 0,
+   "IsFavorite": true,
+   "Played": false
+  }
+ }
+}

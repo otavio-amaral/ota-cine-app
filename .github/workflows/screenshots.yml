@@ -1,0 +1,144 @@
+name: Capturas do simulador
+
+# Compila o app para o simulador do iPhone, sobe o Jellyfin de mentira
+# (tools/mockjf) e fotografa as telas de tools/screenshots/screens.json.
+# O contrato de argumentos que o app precisa entender: tools/screenshots/CONTRACT.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Só estas telas (pedaços do nome, separados por vírgula; vazio = todas)"
+        required: false
+        default: ""
+      device:
+        description: 'Modelo do simulador (ex. "iPhone 16 Pro"; vazio = iPhone Pro mais novo)'
+        required: false
+        default: ""
+      delay_scale:
+        description: "Multiplica as esperas antes de cada foto"
+        required: false
+        default: "1"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "spec/**"
+      - "referencia-web/**"
+      - "cine-capsula/**"
+      - "ipa/**"
+      - ".github/workflows/build.yml"
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      MOCK_PORT: "8099"
+      DEMO_SERVER: "http://127.0.0.1:8099/jf"
+      ONLY: ${{ github.event.inputs.only }}
+      DEVICE: ${{ github.event.inputs.device }}
+      DELAY_SCALE: ${{ github.event.inputs.delay_scale || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ferramentas
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+          if [ -f tools/mockjf/requirements.txt ]; then
+            python -m pip install -r tools/mockjf/requirements.txt
+          fi
+
+      - name: Gerar o projeto do Xcode
+        run: |
+          xcodegen generate
+          # Versões fixas dos pacotes (Google Cast e GTMSessionFetcher): build reproduzível.
+          mkdir -p OTACine.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp ci/Package.resolved OTACine.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+      - name: Compilar para o simulador
+        run: |
+          set -o pipefail
+          # -scheme (e não -target): o Google Cast vem por Swift Package Manager
+          xcodebuild -project OTACine.xcodeproj -scheme OTACine -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/dd" \
+            -clonedSourcePackagesDirPath "$PWD/spm" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build -quiet
+          APP="$PWD/build/Debug-iphonesimulator/OTACine.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::OTACine.app não apareceu em build/Debug-iphonesimulator"
+            find build -maxdepth 3 -name '*.app' -print
+            exit 1
+          fi
+          # assinatura ad hoc ("-"): não precisa de time nem de certificado
+          codesign --force --deep --sign - --timestamp=none "$APP"
+          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+
+      - name: Subir o Jellyfin de mentira
+        run: |
+          if [ ! -f tools/mockjf/server.py ]; then
+            echo "::error::tools/mockjf/server.py não existe"
+            exit 1
+          fi
+          nohup python tools/mockjf/server.py --port "$MOCK_PORT" > mockjf.log 2>&1 &
+          echo $! > mockjf.pid
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$MOCK_PORT/jf/System/Info/Public" || true)
+            if [ "$code" = "200" ]; then echo "mock respondeu em ${i}s"; exit 0; fi
+            if ! kill -0 "$(cat mockjf.pid)" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          echo "::error::o mock não respondeu em /jf/System/Info/Public"
+          cat mockjf.log
+          exit 1
+
+      - name: Ligar o simulador
+        run: python tools/screenshots/shoot.py boot --device "$DEVICE"
+
+      - name: Fotografar as telas
+        run: |
+          python tools/screenshots/shoot.py shoot \
+            --udid "$SIM_UDID" --app "$APP_PATH" --server "$DEMO_SERVER" \
+            --out shots --only "$ONLY" --delay-scale "$DELAY_SCALE"
+
+      - name: Enviar as capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OTACine-screens
+          path: shots/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Juntar os logs (falhou)
+        if: failure()
+        run: |
+          mkdir -p diag
+          TARGET="${SIM_UDID:-booted}"
+          xcrun simctl spawn "$TARGET" log show --last 10m --style compact \
+            --predicate 'process == "OTACine"' > diag/sim.log 2>&1 || true
+          cp mockjf.log diag/ 2>/dev/null || true
+          cp ~/Library/Logs/DiagnosticReports/OTACine* diag/ 2>/dev/null || true
+          cp -R shots/logs diag/launch-logs 2>/dev/null || true
+          xcrun simctl list devices booted > diag/simulators.txt 2>&1 || true
+
+      - name: Enviar os logs (falhou)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OTACine-screens-logs
+          path: diag/
+          retention-days: 14
+          if-no-files-found: ignore

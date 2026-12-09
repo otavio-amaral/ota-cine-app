@@ -1,0 +1,16 @@
+build/
+DerivedData/
+*.xcodeproj/
+Payload/
+*.ipa
+.DS_Store
+referencia-web/
+spec/_raw.json
+__pycache__/
+*.pyc
+
+# Cópia de trabalho do app web (outro trabalho edita; nunca vai para este repositório)
+cine-capsula/
+
+# Capturas baixadas para comparar com o web
+_parity/
