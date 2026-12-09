@@ -205,6 +205,33 @@ enum LocalPrefs {
         }
         set { set(newValue.map { NSNumber(value: min(1, max(0, $0))) }, volumeKey) }
     }
+
+    // MARK: Séries escondidas do Continue assistindo (spec/telas.md T12)
+
+    /// `cine.tvHide.<userId>`: `{seriesId: quando (ms)}`. "Tirar de Continue assistindo" da série
+    /// grava; tocar um episódio dela de novo apaga.
+    static func tvHideKey(_ userId: String) -> String { "cine.tvHide.\(userId)" }
+
+    static func tvHidden(userId: String?) -> [String: Double] {
+        guard let userId, !userId.isEmpty else { return [:] }
+        return decode([String: Double].self, tvHideKey(userId)) ?? [:]
+    }
+
+    static func isTVHidden(seriesId: String, userId: String?) -> Bool {
+        tvHidden(userId: userId)[seriesId] != nil
+    }
+
+    /// `tvHide(sid, on)`.
+    static func setTVHidden(_ hidden: Bool, seriesId: String, userId: String?) {
+        guard let userId, !userId.isEmpty, !seriesId.isEmpty else { return }
+        var map = tvHidden(userId: userId)
+        if hidden {
+            map[seriesId] = (Date().timeIntervalSince1970 * 1000).rounded()
+        } else {
+            map[seriesId] = nil
+        }
+        encode(map, tvHideKey(userId))
+    }
 }
 
 // MARK: - Prioridade de faixas (`getSel`, player.md)

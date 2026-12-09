@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Minha lista (telas.md §5): os favoritos do Jellyfin na ordem da biblioteca.
-/// Atualiza na hora quando um favorito é ligado/desligado (`library.myList`).
+/// Atualiza na hora quando um favorito é ligado/desligado (`library.myListWithSeries`: filmes e
+/// depois séries, spec/telas.md T10).
 struct MyListView: View {
     @EnvironmentObject private var library: LibraryStore
 
@@ -15,7 +16,7 @@ struct MyListView: View {
             case .failed:
                 OfflineCard(onRetry: { Task { await library.refresh() } })
             case .empty, .ready:
-                MyListContent(items: library.myList)
+                MyListContent(items: library.myListWithSeries)
                     .otaPageFadeIn()
                     .modifier(ScreensTabRefade(tab: .lista))
             }
@@ -35,11 +36,19 @@ struct MyListContent: View {
         self.items = items
     }
 
+    /// "{n} filme(s) guardado(s)"; com alguma série, "{n} título(s) guardado(s)" (web v34).
+    private var subtitle: String {
+        if items.contains(where: { $0.isSeries }) {
+            return OTAFormat.plural(items.count, "título guardado", "títulos guardados")
+        }
+        return OTAFormat.plural(items.count, "filme guardado", "filmes guardados")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScreensPageHeader(
                 title: "Minha lista",
-                subtitle: items.isEmpty ? nil : OTAFormat.plural(items.count, "filme guardado", "filmes guardados")
+                subtitle: items.isEmpty ? nil : subtitle
             )
 
             if items.isEmpty {

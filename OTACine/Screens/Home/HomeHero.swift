@@ -12,6 +12,7 @@ struct HomeHero: View {
 
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var playback: PlaybackLauncher
+    @EnvironmentObject private var session: SessionStore
     @Environment(\.metrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -61,6 +62,8 @@ struct HomeHero: View {
             }
         }
         .frame(width: w, height: h)
+        // Cor ambiente da Início (telas.md §2.15): o tom do slide à vista; muda com o carrossel.
+        .background(AmbientTintReporter(url: tintURL, key: AmbientKey.home))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Destaques")
         .onAppear {
@@ -88,6 +91,12 @@ struct HomeHero: View {
         .task(id: cycle) {
             await autoplay()
         }
+    }
+
+    /// A imagem do slide atual (a mesma do slide, já em cache quando ele aparece).
+    private var tintURL: URL? {
+        guard items.indices.contains(index) else { return nil }
+        return session.client?.wideURL(items[index], maxWidth: 1920)
     }
 
     // MARK: Pontinhos
@@ -335,23 +344,28 @@ private struct HomeHeroSlide: View {
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var playback: PlaybackLauncher
+    @Environment(\.metrics) private var metrics
     /// Logo que falhou ao carregar: o título volta a ser texto (home.md H11).
     @State private var logoFailedURL: URL?
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color.breu2
+            // `.slide__media` (web v32/33): some por máscara na cor ambiente da Início, com a
+            // cor a 85% por cima até a metade, e rola a 0,3× da página.
+            ZStack {
+                Color.breu2
 
-            RemoteImage(url: session.client?.wideURL(item, maxWidth: 1920),
-                        mode: .fill(UnitPoint(x: 0.5, y: 0.3)),
-                        fade: 0.8,
-                        curve: Animation.otaEase)
+                RemoteImage(url: session.client?.wideURL(item, maxWidth: 1920),
+                            mode: .fill(UnitPoint(x: 0.5, y: 0.3)),
+                            fade: 0.8,
+                            curve: Animation.otaEase)
 
-            LinearGradient(stops: [
-                .init(color: Color.breu, location: 0),
-                .init(color: Color(rgba: 14, 11, 12, 0.9), location: 0.18),
-                .init(color: Color(rgba: 14, 11, 12, 0), location: 0.56),
-            ], startPoint: .bottom, endPoint: .top)
+                AmbientShade(key: AmbientKey.home, opacity: 0.85, reach: 0.5)
+            }
+            .frame(width: width, height: height)
+            .clipped()
+            .ambientFadeMask(0.46)
+            .otaHeroParallax(viewport: viewport)
             .allowsHitTesting(false)
 
             // O slide inteiro abre o Detalhe (fora dos botões).
@@ -376,16 +390,9 @@ private struct HomeHeroSlide: View {
             MetaLine(item: item)
                 .allowsHitTesting(false)
 
-            if item.hasResume {
-                resumeLine
-                    .allowsHitTesting(false)
-            }
-
+            // O progresso e o "Faltam" ficam dentro do Continuar (home.md §c, web v32/33).
             HStack(spacing: 12) {
-                OTAButton(item.hasResume ? "Continuar" : "Assistir",
-                          icon: .play,
-                          kind: .white,
-                          width: min(240, width * 0.56)) {
+                OTAPlayButton(item: item, width: min(240, width * 0.56)) {
                     playback.play(itemId: item.id, origin: ToastFocus.hero(item.id))
                 }
                 .toastFocusTarget(ToastFocus.hero(item.id))
@@ -418,20 +425,5 @@ private struct HomeHeroSlide: View {
         }
     }
 
-    /// Barra de progresso (60…160) + "Faltam 1h 05min", centralizados em min(320, 100%).
-    private var resumeLine: some View {
-        HStack(spacing: 10) {
-            if item.pct > 0 {
-                OTAProgressBar(pct: item.pct)
-                    .frame(minWidth: 60, maxWidth: 160)
-            }
-            Text(OTAFormat.faltam(item.leftSec))
-                .lineLimit(1)
-                .fixedSize()
-        }
-        .font(.ui(14, .semibold))
-        .foregroundStyle(Color.gelo82)
-        .homeLineBox(1.45, fontSize: 14)
-        .frame(width: min(320, width - 2 * OTALayout.gutter))
-    }
+    private var viewport: CGFloat { metrics.height }
 }

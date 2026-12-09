@@ -135,7 +135,7 @@ struct ScreensGridCell: View {
             if let onPosterTap {
                 PosterCard(item: item, width: width, showsSeen: true) {
                     onPosterTap(item)
-                    router.openMovie(item.id)
+                    router.openItem(item)
                 }
             } else {
                 PosterCard(item: item, width: width, showsSeen: true)

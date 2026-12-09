@@ -548,7 +548,8 @@ struct PlayerBottomBar: View {
     var body: some View {
         let visible = model.controlsVisible
         VStack(alignment: .leading, spacing: 4) {
-            Text(model.item.name)
+            // Episódio: "Série · T1:E2 · Nome" (T11).
+            Text(model.item.fullName)
                 .font(.ui(17, .bold))
                 .foregroundStyle(Color.gelo)
                 .lineLimit(1)
@@ -816,7 +817,7 @@ struct PlayerNextCard: View {
                         .foregroundStyle(Color.cinza)
                         .lineLimit(1)
                         .statesLineHeight(1.45, size: 13, weight: .semibold)
-                    Text(next.name)
+                    Text(PlayerModel.nextTitle(next))
                         .font(.ui(16, .bold))
                         .foregroundStyle(Color.gelo)
                         .lineSpacing(1)
@@ -860,7 +861,7 @@ struct PlayerNextCard: View {
         .offset(y: appeared ? 0 : -4)
         .opacity(appeared ? 1 : 0)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Próximo, \(next.name)")
+        .accessibilityLabel("Próximo, \(PlayerModel.nextTitle(next))")
         .onAppear {
             if reduceMotion {
                 appeared = true

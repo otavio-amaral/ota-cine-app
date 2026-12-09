@@ -17,6 +17,9 @@ extension View {
 /// (não abre o Detalhe); tocar no texto abre o Detalhe.
 /// "Próximo filme" de uma saga (`entry.isNext`): sem a faixa de baixo (sem o glifo de play e
 /// sem a barra), a segunda linha diz "Próximo filme" e a arte toca do começo (não há ponto salvo).
+/// Episódio (spec/telas.md T10, `upNextEpisode` do web): a cena do episódio; a faixa de baixo só
+/// se estiver pela metade; o texto mostra o nome da série e "T1:E2 · Faltam 26min" /
+/// "T1:E3 · Próximo episódio" e leva à página da série; tocar a imagem toca o episódio.
 struct HomeUpNextCard: View {
     let entry: ContinueEntry
     let width: CGFloat
@@ -30,6 +33,11 @@ struct HomeUpNextCard: View {
         let height = width * 9 / 16
         let left = OTAFormat.runtime(item.leftSec)
         let shape = RoundedRectangle(cornerRadius: OTALayout.radius, style: .circular)
+        let episode = item.isEpisode
+        let showsStrip = episode ? item.hasResume : !entry.isNext
+        let artURL = episode ? session.client?.episodeStillURL(item, maxWidth: 720) : session.client?.upNextURL(item)
+        let title = episode ? (item.seriesName ?? item.name) : item.name
+        let subtitle = HomeUpNextCard.subtitle(entry: entry, left: left)
 
         VStack(alignment: .leading, spacing: 8) {
             Button {
@@ -37,14 +45,14 @@ struct HomeUpNextCard: View {
             } label: {
                 ZStack(alignment: .bottom) {
                     Color.breu3
-                    RemoteImage(url: session.client?.upNextURL(item), mode: .fill(.center),
+                    RemoteImage(url: artURL, mode: .fill(.center),
                                 fade: 0.5, curve: Animation.cssEase)
                     LinearGradient(stops: [
                         .init(color: Color.black.opacity(0.7), location: 0),
                         .init(color: Color.black.opacity(0), location: 0.45),
                     ], startPoint: .bottom, endPoint: .top)
                     .allowsHitTesting(false)
-                    if !entry.isNext {
+                    if showsStrip {
                         HStack(spacing: 9) {
                             OTAIcon(.play, size: 15)
                                 .foregroundStyle(Color.gelo)
@@ -67,16 +75,20 @@ struct HomeUpNextCard: View {
             .toastFocusTarget(ToastFocus.upNext(item.id))
 
             Button {
-                router.openMovie(item.id)
+                if episode, let sid = item.seriesPageId {
+                    router.openSeries(sid)
+                } else {
+                    router.openMovie(item.id)
+                }
             } label: {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(OTAText.nobrName(item.name))
+                    Text(OTAText.nobrName(title))
                         .font(.ui(15, .semibold))
                         .foregroundStyle(Color.gelo)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .homeLineBox(1.3, fontSize: 15)
-                    Text(entry.isNext ? "Próximo filme" : "Faltam " + left)
+                    Text(subtitle)
                         .font(.ui(13))
                         .foregroundStyle(Color.cinza)
                         .lineLimit(1)
@@ -87,9 +99,19 @@ struct HomeUpNextCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressLink)
-            .accessibilityLabel(item.name + ", " + (entry.isNext ? "Próximo filme" : "Faltam " + left))
+            .accessibilityLabel(title + ", " + subtitle)
         }
         .frame(width: width, alignment: .leading)
+    }
+
+    /// Segunda linha do texto: "Faltam 48min" / "Próximo filme"; episódio: "T1:E2 · Faltam 26min" /
+    /// "T1:E3 · Próximo episódio".
+    static func subtitle(entry: ContinueEntry, left: String) -> String {
+        let item = entry.item
+        if item.isEpisode {
+            return item.episodeLabel + " · " + (item.hasResume ? "Faltam " + left : "Próximo episódio")
+        }
+        return entry.isNext ? "Próximo filme" : "Faltam " + left
     }
 }
 

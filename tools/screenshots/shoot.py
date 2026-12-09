@@ -159,7 +159,8 @@ def resolve_ids(server, user, password):
     resume = None
     try:
         auth, uid = mock_login(server, user, password)
-        q = (f"/Items?userId={uid}&IncludeItemTypes=Movie&Recursive=true&SortBy=DateCreated"
+        # filmes, séries e episódios (os ids da série "Sinal Fraco" também estão em ids.json)
+        q = (f"/Items?userId={uid}&IncludeItemTypes=Movie,Series,Season,Episode&Recursive=true&SortBy=DateCreated"
              "&SortOrder=Descending&Fields=RunTimeTicks,MediaSources&EnableUserData=true")
         req = urllib.request.Request(server + q, headers={"Authorization": auth})
         items = json.load(urllib.request.urlopen(req, timeout=10)).get("Items", [])
@@ -169,7 +170,8 @@ def resolve_ids(server, user, password):
                 log(f"::warning::id de '{k}' ({v}) não está em /Items do mock")
         # o Azkaban já tem tela própria (04-detail-azkaban) e também tem "continuar" no mock;
         # sem excluí-lo, 05-detail-resume sairia igual à 04
-        res = [i for i in items if (i.get("UserData") or {}).get("PlaybackPositionTicks", 0) > 0
+        res = [i for i in items if i.get("Type", "Movie") == "Movie"
+               and (i.get("UserData") or {}).get("PlaybackPositionTicks", 0) > 0
                and not (i.get("UserData") or {}).get("Played") and i["Id"] != ids.get("azkaban")]
         res.sort(key=lambda i: (i.get("UserData") or {}).get("LastPlayedDate") or "", reverse=True)
         if res:

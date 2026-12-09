@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-// Topo do Detalhe (telas.md §2.3–§2.8): imagem, título (logo ou texto), meta, ações,
-// linha de "continuar" e sinopse.
+// Topo do Detalhe (telas.md §2.3–§2.8): imagem, título (logo ou texto), meta, ações
+// (com o Continuar de duas linhas e o ⋯, web v32/33) e sinopse.
 
 /// `.dhero` no celular: `padding-top: min(118vw, 64svh)`; a imagem fica atrás, do topo até
 /// esse valor + 120, e o bloco de informações começa 120 acima do fim dela (gap 14, centralizado).
@@ -22,6 +22,7 @@ struct DetailHero: View {
     /// Comunidade (recursos.md §11): a seção "Da comunidade" abaixo da sinopse.
     @EnvironmentObject var comunidade: ComunidadeStore
     @Environment(\.metrics) var metrics
+    @Environment(\.pageTab) var pageTab
 
     init(item: BaseItem, saga: DetailSaga? = nil) {
         self.item = item
@@ -45,10 +46,6 @@ struct DetailHero: View {
             ChegouCopiaLinha(item: item)
             actions
                 .padding(.top, 4)
-            if item.hasResume {
-                resumeRow
-                    .padding(.top, -4)
-            }
             // Nota do curador (recursos.md §3): entre os botões e a sinopse.
             NotaCuradorBloco(item: item)
             if let overview = OTAText.nonEmpty(item.overview) {
@@ -69,6 +66,9 @@ struct DetailHero: View {
         .background(alignment: .top) {
             media(height: top + 120)
         }
+        // Cor ambiente da página (§2.15): o tom da imagem do topo.
+        .background(AmbientTintReporter(url: session.client?.wideURL(item, maxWidth: 1920),
+                                        key: AmbientKey.movie(item.id, tab: pageTab)))
         .task(id: item.movieKey) {
             // Abrir o Detalhe tira a faixa "NOVO"/"CÓPIA NOVA" e busca o "Na casa".
             chegou.abriuDetalhe(item)
@@ -78,6 +78,8 @@ struct DetailHero: View {
 
     // MARK: Imagem (.dhero__media)
 
+    /// Desde a v32/33 a imagem some por máscara (transparente embaixo, inteira a partir de 46%)
+    /// e deixa ver a cor ambiente da página; por cima, a cor a 85% até a metade. Rola a 0,3×.
     private func media(height: CGFloat) -> some View {
         ZStack {
             Color.breu2
@@ -85,32 +87,30 @@ struct DetailHero: View {
                         mode: .fill(UnitPoint(x: 0.5, y: 0.22)),
                         fade: 0.8,
                         curve: Animation.otaEase)
-            // linear-gradient(to top, breu 0%, rgba(14,11,12,.9) 18%, rgba(14,11,12,0) 56%)
-            LinearGradient(stops: [
-                .init(color: Color.breu, location: 0),
-                .init(color: Color(rgba: 14, 11, 12, 0.9), location: 0.18),
-                .init(color: Color(rgba: 14, 11, 12, 0), location: 0.56),
-            ], startPoint: .bottom, endPoint: .top)
+            // linear-gradient(to top, tint@85% 0%, transparent 50%)
+            AmbientShade(key: AmbientKey.movie(item.id, tab: pageTab), opacity: 0.85, reach: 0.5)
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
         .clipped()
+        .ambientFadeMask(0.46)
+        .otaHeroParallax(viewport: metrics.height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
     // MARK: Ações (.dhero__actions)
 
-    /// [ Assistir/Continuar (cresce) ] [ ＋/✓ ] [ olho ] [ Assistir com… ]. Sem botão de
-    /// transmitir: no iPhone o AirPlay fica só dentro do player. O último é a Sessão a dois
-    /// (recursos.md §2.5.1). Com a API da casa entra o "＋ Nossa lista" (§8) depois do ＋; num
-    /// celular de até 420 de largura a fileira aperta (círculos de 42, gap 8), como o site.
+    /// [ Assistir / Continuar de duas linhas (cresce) ] [ ＋/✓ ] [ Nossa lista ] [ Assistir com… ]
+    /// [ ⋯ ] (telas.md §2.6, web v32/33). O olho, "Do começo", "Tirar de Continue assistindo" e
+    /// "Transmitir na TV" ficam no ⋯. "Assistir com…" é a Sessão a dois (recursos.md §2.5.1);
+    /// com a API da casa entra o "＋ Nossa lista" (§8) depois do ＋; num celular de até 420 de
+    /// largura a fileira aperta (círculos de 42, gap 8), como o site.
     private var actions: some View {
         let nossa = casa.temAPI == true
         let compacta = nossa && metrics.width <= 420
         return HStack(spacing: compacta ? 8 : 12) {
-            OTAButton(item.hasResume ? "Continuar" : "Assistir", icon: .play, kind: .white, width: .infinity,
-                      compact: compacta) {
+            OTAPlayButton(item: item, width: .infinity, compact: compacta) {
                 playback.play(itemId: item.id, origin: ToastFocus.play(item.id))
             }
             .toastFocusTarget(ToastFocus.play(item.id))
@@ -120,9 +120,9 @@ struct DetailHero: View {
                 NossaListaBotao(item: item)
                     .nossaListaCompacta(compacta)
             }
-            DetailSeenButton(item: item)
-                .nossaListaCompacta(compacta)
             SessaoAssistirComButton(item: item)
+                .nossaListaCompacta(compacta)
+            DetailMoreMenu(item: item)
                 .nossaListaCompacta(compacta)
         }
         .frame(maxWidth: .infinity)
@@ -155,69 +155,6 @@ struct DetailHero: View {
         .font(.ui(14, .semibold))
         .foregroundStyle(Color.gelo82)
         .statesLineHeight(1.45, size: 14, weight: .semibold)
-        .frame(maxWidth: .infinity)
-    }
-
-    // MARK: Continuar (.dhero__resume)
-
-    /// Linha 1: barra (60–160, cresce) + "Faltam 48min" + "Do começo" empurrado para a direita.
-    /// Linha 2: "Tirar de Continue assistindo" sozinho, à direita, 6 pt abaixo de "Do começo"
-    /// (o row-gap de 6 do web entre as duas caixas de 6 + 6 de padding; as áreas de toque
-    /// crescem 3 pt cada uma para dentro desse vão e se encontram no meio, como o `::before`).
-    /// 600 14pt, gelo 82%; os links são 600 14pt gelo (o de cima com o ícone de recomeçar, 17).
-    private var resumeRow: some View {
-        VStack(alignment: .trailing, spacing: 6) {
-            resumeLine
-            Button {
-                library.unresume(item)
-            } label: {
-                Text("Tirar de Continue assistindo")
-                    .font(.ui(14, .semibold))
-                    .lineLimit(1)
-                    .statesLineHeight(1.45, size: 14, weight: .semibold)
-                    .foregroundStyle(Color.gelo)
-                    .padding(.vertical, 6)
-                    .otaLinkHitArea(top: 3, bottom: 8)
-            }
-            .buttonStyle(.pressLink)
-            .fixedSize()
-            .toastFocusTarget(ToastFocus.unresume(item.id))
-        }
-        .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-
-    private var resumeLine: some View {
-        HStack(spacing: 12) {
-            if item.pct > 0 {
-                OTAProgressBar(pct: item.pct)
-                    .frame(minWidth: 60, maxWidth: 160)
-                    .layoutPriority(1)
-            }
-            Text(OTAFormat.faltam(item.leftSec))
-                .font(.ui(14, .semibold))
-                .foregroundStyle(Color.gelo82)
-                .lineLimit(1)
-                .fixedSize()
-            // margin-left: auto (um só gap de 12 antes do link, sem Spacer)
-            Button {
-                playback.play(itemId: item.id, start: 0, origin: ToastFocus.fromStart(item.id))
-            } label: {
-                HStack(spacing: 6) {
-                    OTAIcon(.restart, size: 17)
-                    Text("Do começo")
-                        .font(.ui(14, .semibold))
-                        .lineLimit(1)
-                        .statesLineHeight(1.45, size: 14, weight: .semibold)
-                }
-                .foregroundStyle(Color.gelo)
-                .padding(.vertical, 6)
-                .otaLinkHitArea(top: 8, bottom: 3)
-            }
-            .buttonStyle(.pressLink)
-            .fixedSize()
-            .toastFocusTarget(ToastFocus.fromStart(item.id))
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        }
         .frame(maxWidth: .infinity)
     }
 }

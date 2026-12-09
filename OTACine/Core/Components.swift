@@ -181,6 +181,11 @@ struct PosterCard: View {
     @EnvironmentObject private var chegou: ChegouStore
     /// A URL cuja imagem falhou (mostra o nome no lugar, `.poster__fallback`).
     @State private var failedURL: URL?
+    /// Zoom do cartaz para a página do filme (telas.md §2.15): o namespace da aba e o id
+    /// deste cartaz (o mesmo filme pode estar em várias fileiras).
+    @Environment(\.posterZoomNamespace) private var zoomNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var zoomID = UUID().uuidString
 
     /// - Parameters:
     ///   - width: largura fixa (fileiras: `metrics.posterWidth`); nil = ocupa a largura da célula.
@@ -198,20 +203,32 @@ struct PosterCard: View {
 
     var body: some View {
         let seen = showsSeen && library.isPlayed(item)
-        let faixa = chegou.faixa(item)
+        // Série (spec/telas.md T10): sem barra de progresso e sem faixas NOVO/CÓPIA NOVA.
+        let faixa = item.isMovie ? chegou.faixa(item) : nil
         let rotulo = item.posterAccessibilityLabel(seen: seen)
         Button {
             if let action {
                 action()
+            } else if zoomsToDetail {
+                // O cartaz cresce até virar a página do filme (só vindo de um toque no cartaz).
+                router.openMovieFromPoster(item, sourceID: zoomID)
             } else {
-                router.openMovie(item.id)
+                // Série → `#/serie/{id}`; filme → o Detalhe (`hrefOf(m)` do web).
+                router.openItem(item)
             }
         } label: {
             art(seen: seen, faixa: faixa)
+                .posterZoomSource(id: zoomID, in: zoomsToDetail ? zoomNamespace : nil)
         }
         .buttonStyle(.pressPoster)
         .accessibilityLabel(faixa.map { rotulo + ", " + $0.rotulo } ?? rotulo)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
+    /// Zoom ligado: filme, sem ação própria, com o namespace da aba, sem Reduzir movimento e
+    /// fora do modo demo (capturas).
+    private var zoomsToDetail: Bool {
+        action == nil && item.isMovie && zoomNamespace != nil && !reduceMotion && !DemoMode.isActive
     }
 
     private func art(seen: Bool, faixa: ChegouStore.Faixa?) -> some View {
@@ -234,7 +251,7 @@ struct PosterCard: View {
                     .foregroundStyle(Color.gelo)
                     .padding(12)
             }
-            if item.pct > 0 {
+            if item.isMovie && item.pct > 0 {
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
                     OTAProgressBar(pct: item.pct)
@@ -523,6 +540,76 @@ struct OTAButton: View {
             .contentShape(RoundedRectangle(cornerRadius: OTALayout.radius, style: .circular))
         }
         .buttonStyle(.pressBtn)
+    }
+}
+
+/// `playBtn(m)` (telas.md §2.6, web v32/33), no Detalhe e no destaque da Início:
+/// sem posição salva é o "▶ Assistir" de sempre; com posição, como no Apple TV, duas linhas no
+/// mesmo botão de 50: "▶ Continuar" (ícone 17) e, embaixo, a barra de 46×3 (trilho preto 16%,
+/// vermelho) + "Faltam 48min" em 600 11 preto 58% (gap 7, gap 5 entre as linhas, padding 0 22).
+struct OTAPlayButton: View {
+    let item: BaseItem
+    let width: CGFloat?
+    let compact: Bool
+    let action: () -> Void
+
+    init(item: BaseItem, width: CGFloat? = nil, compact: Bool = false, action: @escaping () -> Void) {
+        self.item = item
+        self.width = width
+        self.compact = compact
+        self.action = action
+    }
+
+    var body: some View {
+        if item.hasResume {
+            resumeButton
+        } else {
+            OTAButton("Assistir", icon: .play, kind: .white, width: width, compact: compact, action: action)
+        }
+    }
+
+    private var resumeButton: some View {
+        let fixed: CGFloat? = (width ?? 0).isFinite && (width ?? 0) > 0 ? width : nil
+        let grows = width == .infinity
+        let left = OTAFormat.faltam(item.leftSec)
+        let pct = item.pct
+        let shape = RoundedRectangle(cornerRadius: OTALayout.radius, style: .circular)
+        return Button(action: action) {
+            VStack(spacing: 5) {
+                HStack(spacing: compact ? 6 : 8) {
+                    OTAIcon(.play, size: 17)
+                    Text("Continuar")
+                        .font(.ui(compact ? 16 : 17, .bold))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(Color.black)
+                HStack(spacing: 7) {
+                    if pct > 0 {
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.black.opacity(0.16))
+                            Capsule().fill(Color.vermelho)
+                                .frame(width: 46 * CGFloat(min(100, max(0, pct)) / 100))
+                        }
+                        .frame(width: 46, height: 3)
+                        .clipShape(Capsule())
+                    }
+                    Text(left)
+                        .font(.ui(11, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.black.opacity(0.58))
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, compact ? 14 : 22)
+            .frame(height: 50)
+            .frame(width: fixed)
+            .frame(maxWidth: grows ? .infinity : nil)
+            .background(shape.fill(Color.gelo))
+            .contentShape(shape)
+        }
+        .buttonStyle(.pressBtn)
+        .accessibilityLabel("Continuar")
+        .accessibilityValue(left)
     }
 }
 

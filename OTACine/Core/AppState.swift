@@ -25,6 +25,10 @@ enum OTAStrings {
     static let updateFailed = "Não consegui atualizar."
     static let closeMovieFirst = "Feche o filme antes."
     static let undo = "Desfazer"
+    /// Série sem episódio (tocar a série, chamar para a série; spec/telas.md T12).
+    static let seriesNoEpisodes = "Esta série ainda não tem episódios."
+    /// Sessão a dois: a troca da fila para o próximo episódio falhou (sessao.js `requestNext`).
+    static let nextEpisodeFailed = "Não consegui passar para o próximo episódio."
 }
 
 /// Valores padrão (sem isolamento de ator, podem ser usados em qualquer lugar).
@@ -411,6 +415,17 @@ final class LibraryStore: ObservableObject {
     /// Todos os gêneros (para "Navegar por gênero" na Buscar).
     @Published private(set) var allGenres: [GenreGroup] = []
 
+    // Séries (spec/telas.md T10): carregadas na mesma carga dos filmes. Nada aqui mexe nas
+    // prateleiras de filmes; as telas juntam o que precisarem.
+    /// Séries na ordem de chegada (DateCreated decrescente), fileira "Séries" da Início.
+    @Published private(set) var series: [BaseItem] = []
+    /// "Continue assistindo" das séries: um episódio por série (o começado, senão o próximo do
+    /// `/Shows/NextUp`), sem as séries escondidas neste aparelho (`cine.tvHide.<userId>`). Para
+    /// a ordem junto dos filmes use `continueDate(episode:)`.
+    @Published private(set) var tvUpNext: [BaseItem] = []
+    /// Minha lista com séries (T10: filmes, depois séries). `myList` continua só com filmes.
+    @Published private(set) var myListWithSeries: [BaseItem] = []
+
     /// Hora da última carga bem-sucedida (a atualização silenciosa espera 5 min).
     private(set) var lastLoadedAt: Date?
 
@@ -423,6 +438,12 @@ final class LibraryStore: ObservableObject {
     /// Visto/tirar/desfazer/favorito feitos depois também são aplicados nela.
     private var pendingFresh: [BaseItem]?
     private var pendingUserId: String?
+    /// Séries e "Continue assistindo" das séries que chegaram junto com `pendingFresh`.
+    private var pendingSeries: [BaseItem]?
+    private var pendingTV: [BaseItem]?
+    private var seriesIndexById: [String: Int] = [:]
+    private var seriesHaystacks: [String] = []
+    private var tvTask: Task<Void, Never>?
 
     private let session: SessionStore
     private let toasts: ToastCenter
@@ -441,8 +462,9 @@ final class LibraryStore: ObservableObject {
         self.toasts = toasts
     }
 
+    /// T10: a biblioteca só está vazia quando não há filme **nem** série.
     var state: LibraryState {
-        if !movies.isEmpty { return .ready }
+        if !movies.isEmpty || !series.isEmpty { return .ready }
         switch phase {
         case .loaded: return .empty
         case .failed: return .failed
@@ -458,19 +480,33 @@ final class LibraryStore: ObservableObject {
     /// Favorito considerando a troca otimista: override → filme da biblioteca → o próprio item.
     func isFavorite(_ item: BaseItem) -> Bool {
         if let v = favoriteOverrides[item.id] { return v }
-        if let m = movie(id: item.id) { return m.isFavorite }
+        if let m = movie(id: item.id) ?? seriesItem(id: item.id) { return m.isFavorite }
         return item.isFavorite
     }
 
     func isFavorite(id: String) -> Bool {
         if let v = favoriteOverrides[id] { return v }
-        return movie(id: id)?.isFavorite ?? false
+        return (movie(id: id) ?? seriesItem(id: id))?.isFavorite ?? false
     }
 
-    /// UserData mais novo que este app conhece para o filme.
+    /// Uma série da lista pelo Id.
+    func seriesItem(id: String) -> BaseItem? {
+        guard let i = seriesIndexById[id], i < series.count else { return nil }
+        return series[i]
+    }
+
+    /// Filme ou série da biblioteca pelo Id (episódios não ficam em memória aqui, só em `tvUpNext`).
+    func libraryItem(id: String) -> BaseItem? {
+        movie(id: id) ?? seriesItem(id: id) ?? tvUpNext.first(where: { $0.id == id })
+    }
+
+    /// Filmes e depois séries (o `C.movies()` do web v35: Nossa lista, listas da Comunidade…).
+    var moviesAndSeries: [BaseItem] { movies + series }
+
+    /// UserData mais novo que este app conhece para o filme (ou série/episódio).
     func userData(for item: BaseItem) -> UserItemData? {
         if let ud = userDataOverrides[item.id] { return (item.userData ?? UserItemData()).merging(ud) }
-        if let m = movie(id: item.id) { return m.userData ?? item.userData }
+        if let m = movie(id: item.id) ?? seriesItem(id: item.id) { return m.userData ?? item.userData }
         return item.userData
     }
 
@@ -516,7 +552,11 @@ final class LibraryStore: ObservableObject {
     func reset() {
         loadTask?.cancel()
         loadTask = nil
+        tvTask?.cancel()
+        tvTask = nil
         movies = []
+        series = []
+        tvUpNext = []
         phase = .idle
         favoriteOverrides = [:]
         userDataOverrides = [:]
@@ -524,18 +564,27 @@ final class LibraryStore: ObservableObject {
         lastLoadedAt = nil
         pendingFresh = nil
         pendingUserId = nil
+        pendingSeries = nil
+        pendingTV = nil
         recompute()
+        recomputeSeries()
         revision += 1
     }
 
     private func performLoad() async {
         guard let client = session.client else { return }
         let userId = client.userId
-        if movies.isEmpty { phase = .loading }
+        if movies.isEmpty && series.isEmpty { phase = .loading }
         do {
+            // Séries e o "Continue assistindo" delas vêm na mesma carga (o web pede junto ao
+            // desenhar a Início); se falharem, ficam as que já estavam.
+            async let seriesList = try? client.series()
+            async let tvList = client.tvUpNext()
             let list = try await client.movies()
+            let newSeries = await seriesList
+            let newTV = await tvList
             guard session.isLoggedIn, session.client?.userId == userId else { return }
-            replaceMovies(list)
+            replaceMovies(list, series: newSeries, tv: newTV)
             phase = .loaded
         } catch let error as JellyfinError {
             switch error {
@@ -549,16 +598,175 @@ final class LibraryStore: ObservableObject {
         }
     }
 
-    private func replaceMovies(_ list: [BaseItem]) {
+    /// `series`/`tv` nil = ficam as que já estavam (a chamada falhou).
+    private func replaceMovies(_ list: [BaseItem], series newSeries: [BaseItem]? = nil, tv newTV: [BaseItem]? = nil) {
         movies = list
+        if let newSeries { series = newSeries }
+        if let newTV { tvUpNext = filterHiddenTV(newTV) }
         favoriteOverrides = [:]
         userDataOverrides = [:]
         seenOverrides = [:]
         lastLoadedAt = Date()
         pendingFresh = nil
         pendingUserId = nil
+        pendingSeries = nil
+        pendingTV = nil
         recompute()
+        recomputeSeries()
         revision += 1
+    }
+
+    // MARK: Séries (spec/telas.md T10/T12)
+
+    private func recomputeSeries() {
+        var index: [String: Int] = [:]
+        for (i, s) in series.enumerated() where index[s.id] == nil {
+            index[s.id] = i
+        }
+        seriesIndexById = index
+        seriesHaystacks = series.map { $0.searchHaystack }
+        recomputeMyList()
+    }
+
+    private func filterHiddenTV(_ list: [BaseItem]) -> [BaseItem] {
+        let hidden = LocalPrefs.tvHidden(userId: session.client?.userId)
+        guard !hidden.isEmpty else { return list }
+        return list.filter { hidden[$0.seriesId ?? ""] == nil }
+    }
+
+    /// Busca de novo só o "Continue assistindo" das séries (depois de visto/tirar/desfazer num
+    /// episódio, ou de esconder/mostrar uma série). Uma por vez; a mais nova vale.
+    func reloadTVUpNext() {
+        guard let client = session.client else { return }
+        let userId = client.userId
+        tvTask?.cancel()
+        tvTask = Task {
+            let list = await client.tvUpNext()
+            guard !Task.isCancelled, self.isCurrentUser(userId) else { return }
+            let filtered = self.filterHiddenTV(list)
+            if filtered != self.tvUpNext { self.tvUpNext = filtered }
+        }
+    }
+
+    /// A série está escondida do Continue assistindo neste aparelho (`tvHidden(sid)`).
+    func isTVHidden(seriesId: String) -> Bool {
+        LocalPrefs.isTVHidden(seriesId: seriesId, userId: session.client?.userId)
+    }
+
+    /// `tvHide(sid, on)`: esconde/mostra a série no Continue assistindo e busca a fileira de novo.
+    /// Esconder tira o cartão na hora. O player chama `setTVHidden(false, …)` ao tocar um episódio
+    /// de uma série escondida ("volta sozinha", T12).
+    func setTVHidden(_ hidden: Bool, seriesId: String) {
+        guard !seriesId.isEmpty else { return }
+        LocalPrefs.setTVHidden(hidden, seriesId: seriesId, userId: session.client?.userId)
+        if hidden { tvUpNext.removeAll { $0.seriesId == seriesId } }
+        reloadTVUpNext()
+    }
+
+    /// Data para ordenar o cartão do episódio junto dos filmes no Continue assistindo (T10,
+    /// `seriesAt(e)` do web): a maior entre a última vez do episódio e a da série.
+    func continueDate(episode: BaseItem) -> Date? {
+        let own = userData(for: episode).flatMap { JellyfinDate.parse($0.lastPlayedDate) }
+        let parent = episode.seriesId.flatMap { self.seriesItem(id: $0) }.flatMap { $0.lastPlayedValue }
+        switch (own, parent) {
+        case let (a?, b?): return max(a, b)
+        case let (a?, nil): return a
+        case let (nil, b?): return b
+        default: return nil
+        }
+    }
+
+    /// Episódios de uma série (T9), com o UserData mais novo deste app aplicado.
+    func episodes(seriesId: String) async throws -> [BaseItem] {
+        guard let client = session.client else { throw JellyfinError.notLoggedIn }
+        let list = try await client.episodes(seriesId: seriesId)
+        return list.map { patched($0) }
+    }
+
+    /// Temporadas de uma série (T9).
+    func seasons(seriesId: String) async throws -> [BaseItem] {
+        guard let client = session.client else { throw JellyfinError.notLoggedIn }
+        return try await client.seasons(seriesId: seriesId)
+    }
+
+    /// O episódio da vez de uma série (`Cine.playable(m)` do web): nil se não houver episódio.
+    func nextEpisode(seriesId: String) async throws -> NextEpisode? {
+        let eps = try await episodes(seriesId: seriesId)
+        return NextEpisode.pick(eps) { self.userData(for: $0) }
+    }
+
+    /// "Continue assistindo" da Início com as séries (T10): os cartões dos filmes
+    /// (`continueEntries`, com o "Próximo filme" das sagas) mais um cartão por série
+    /// (`tvUpNext`), todos pela data mais recente (`continueDate(episode:)` para os episódios),
+    /// estável como o `upNext.sort` do web.
+    var continueEntriesWithSeries: [ContinueEntry] {
+        guard !tvUpNext.isEmpty else { return continueEntries }
+        let epoch = Date(timeIntervalSince1970: 0)
+        let episodes = tvUpNext.map { e in
+            ContinueEntry(item: patched(e), at: continueDate(episode: e) ?? epoch, sagaName: nil)
+        }
+        let all = continueEntries + episodes
+        return all.enumerated().sorted { a, b in
+            if a.element.at != b.element.at { return a.element.at > b.element.at }
+            return a.offset < b.offset
+        }.map { $0.element }
+    }
+
+    /// Busca do web com séries (T10): filmes e depois séries, mesmos campos e regra de `search`.
+    func searchWithSeries(_ query: String) -> [BaseItem] {
+        let words = Catalog.searchWords(query)
+        guard !words.isEmpty else { return [] }
+        var out = search(query)
+        for (i, s) in series.enumerated() where i < seriesHaystacks.count {
+            let hay = seriesHaystacks[i]
+            if words.allSatisfy({ hay.contains($0) }) { out.append(s) }
+        }
+        return out
+    }
+
+    /// "Tirar de Continue assistindo" de uma série (T12, `unresumeSeries` do web): zera a posição
+    /// do episódio pela metade (se houver) e esconde a série neste aparelho. Toast
+    /// "Removido de Continue assistindo" com Desfazer (mostra de novo e devolve a posição).
+    func unresumeSeries(_ show: BaseItem, episodes knownEpisodes: [BaseItem]? = nil) {
+        guard let client = session.client else { return }
+        let userId = client.userId
+        let sid = show.id
+        Task {
+            var eps = knownEpisodes ?? []
+            if knownEpisodes == nil {
+                eps = ((try? await client.episodes(seriesId: sid)) ?? []).map { self.patched($0) }
+            }
+            guard self.isCurrentUser(userId) else { return }
+            let nx = NextEpisode.pick(eps) { self.userData(for: $0) }
+            var undo: (id: String, old: Int64)?
+            if let nx, nx.kind == .resume {
+                let ep = nx.episode
+                if self.refuseIfPlaying(ep.id) { return }
+                let old = self.userData(for: ep)?.playbackPositionTicks ?? 0
+                do {
+                    let ud = try await client.setPlaybackPosition(itemId: ep.id, ticks: 0)
+                    guard self.isCurrentUser(userId) else { return }
+                    self.apply(ud ?? UserItemData(playbackPositionTicks: 0), to: ep.id, tv: false)
+                    undo = (ep.id, old)
+                } catch {
+                    // Falhou: a série fica só escondida (como no web).
+                }
+            }
+            guard self.isCurrentUser(userId) else { return }
+            self.setTVHidden(true, seriesId: sid)
+            let undoPos = undo
+            self.toasts.show(OTAStrings.removedFromContinue,
+                             origin: ToastFocus.unresume(sid),
+                             fallback: ToastFocus.play(sid)) { [weak self] in
+                guard let self, self.isCurrentUser(userId) else { return }
+                self.setTVHidden(false, seriesId: sid)
+                if let undoPos {
+                    self.restoreUserData(id: undoPos.id,
+                                         snapshot: UserDataPatch(playbackPositionTicks: undoPos.old),
+                                         userId: userId, tv: true)
+                }
+            }
+        }
     }
 
     // MARK: Atualização silenciosa (home.md H4)
@@ -587,21 +795,35 @@ final class LibraryStore: ObservableObject {
         silentBusy = true
         defer { silentBusy = false }
         let userId = client.userId
+        // Séries e o "Continue assistindo" delas vêm junto (contam na assinatura).
+        async let seriesList = try? client.series()
+        async let tvList = client.tvUpNext()
         guard let fresh = try? await client.movies() else { return }
+        let freshSeries = await seriesList
+        let rawTV = await tvList
+        let freshTV = filterHiddenTV(rawTV)
         guard session.isLoggedIn, session.client?.userId == userId, loadTask == nil else { return }
         lastLoadedAt = Date()
-        let old = Self.signature(movies) { self.isFavorite($0) }
-        let new = Self.signature(fresh) { $0.isFavorite }
+        let old = [Self.signature(movies, favorite: { self.isFavorite($0) }),
+                   Self.signature(series, favorite: { self.isFavorite($0) }),
+                   Self.signature(tvUpNext, favorite: { _ in false })].joined(separator: "#")
+        let new = [Self.signature(fresh, favorite: { $0.isFavorite }),
+                   Self.signature(freshSeries ?? series, favorite: { $0.isFavorite }),
+                   Self.signature(freshTV, favorite: { _ in false })].joined(separator: "#")
         if old == new {
             pendingFresh = nil
             pendingUserId = nil
+            pendingSeries = nil
+            pendingTV = nil
             return
         }
         if stillQuiet() {
-            replaceMovies(fresh)
+            replaceMovies(fresh, series: freshSeries, tv: freshTV)
         } else {
             pendingFresh = fresh
             pendingUserId = userId
+            pendingSeries = freshSeries
+            pendingTV = freshTV
         }
     }
 
@@ -615,19 +837,27 @@ final class LibraryStore: ObservableObject {
             if session.client?.userId != pendingUserId {
                 pendingFresh = nil
                 pendingUserId = nil
+                pendingSeries = nil
+                pendingTV = nil
             }
             return
         }
-        replaceMovies(fresh)
+        replaceMovies(fresh, series: pendingSeries, tv: pendingTV)
     }
 
     /// Mudança feita aqui depois da lista guardada: vale também para ela.
     private func patchPending(_ ud: UserItemData, id: String) {
-        guard var list = pendingFresh else { return }
+        pendingFresh = Self.patching(pendingFresh, ud, id: id)
+        pendingSeries = Self.patching(pendingSeries, ud, id: id)
+        pendingTV = Self.patching(pendingTV, ud, id: id)
+    }
+
+    private static func patching(_ list: [BaseItem]?, _ ud: UserItemData, id: String) -> [BaseItem]? {
+        guard var list else { return nil }
         for i in list.indices where list[i].id == id {
             list[i] = list[i].withUserData((list[i].userData ?? UserItemData()).merging(ud))
         }
-        pendingFresh = list
+        return list
     }
 
     /// "Próximo filme" vale 30 dias desde o último visto da saga (home.md H10): o web refaz a
@@ -658,6 +888,7 @@ final class LibraryStore: ObservableObject {
 
     private func recomputeMyList() {
         myList = movies.filter { isFavorite($0) }
+        myListWithSeries = myList + series.filter { isFavorite($0) }
     }
 
     // MARK: Favoritos (home.md §4.5 / telas.md §5.2 / H2)
@@ -729,16 +960,29 @@ final class LibraryStore: ObservableObject {
 
     /// Aplica um UserData no cache da lista (no lugar) e no override do filme aberto,
     /// recalcula as prateleiras e avisa as telas (`revision`).
-    private func apply(_ ud: UserItemData, to id: String) {
+    /// `tv`: o item é série/temporada/episódio; o "próximo episódio" de cada série muda e o
+    /// Continue assistindo das séries é buscado de novo (o `cache.tv = null` do web).
+    private func apply(_ ud: UserItemData, to id: String, tv: Bool = false) {
         userDataOverrides[id] = (userDataOverrides[id] ?? UserItemData()).merging(ud)
         if let i = indexById[id], i < movies.count {
             var list = movies
             list[i] = list[i].withUserData((list[i].userData ?? UserItemData()).merging(ud))
             movies = list
         }
+        if let i = seriesIndexById[id], i < series.count {
+            var list = series
+            list[i] = list[i].withUserData((list[i].userData ?? UserItemData()).merging(ud))
+            series = list
+        }
+        if let i = tvUpNext.firstIndex(where: { $0.id == id }) {
+            var list = tvUpNext
+            list[i] = list[i].withUserData((list[i].userData ?? UserItemData()).merging(ud))
+            tvUpNext = list
+        }
         patchPending(ud, id: id)
         seenOverrides[id] = nil
         recompute()
+        if tv || tvUpNext.contains(where: { $0.id == id }) { reloadTVUpNext() }
         revision += 1
     }
 
@@ -751,17 +995,18 @@ final class LibraryStore: ObservableObject {
         if refuseIfPlaying(id) { return }
         let current = userData(for: item)
         let on = !isPlayed(item)
+        let tv = item.isTV
         let snapshot = UserDataPatch.snapshot(of: current)
         seenOverrides[id] = on
         Task {
             do {
                 let ud = try await client.setPlayed(on, itemId: id)
                 guard self.isCurrentUser(userId) else { return }
-                self.apply(ud ?? UserItemData(played: on, playbackPositionTicks: 0), to: id)
+                self.apply(ud ?? UserItemData(played: on, playbackPositionTicks: 0), to: id, tv: tv)
                 self.toasts.show(on ? OTAStrings.markedSeen : OTAStrings.markedUnseen,
                                  origin: ToastFocus.seen(id),
                                  fallback: ToastFocus.play(id)) { [weak self] in
-                    self?.restoreUserData(id: id, snapshot: snapshot, userId: userId)
+                    self?.restoreUserData(id: id, snapshot: snapshot, userId: userId, tv: tv)
                 }
             } catch {
                 guard self.isCurrentUser(userId) else { return }
@@ -780,17 +1025,18 @@ final class LibraryStore: ObservableObject {
         if refuseIfPlaying(id) { return }
         let current = userData(for: item)
         let old = current?.playbackPositionTicks ?? 0
+        let tv = item.isTV
         let patch = UserDataPatch(playbackPositionTicks: 0)
         Task {
             do {
                 let ud = try await client.postUserData(itemId: id, patch: patch)
                 guard self.isCurrentUser(userId) else { return }
-                self.apply(ud ?? patch.asUserData, to: id)
+                self.apply(ud ?? patch.asUserData, to: id, tv: tv)
                 self.toasts.show(OTAStrings.removedFromContinue,
                                  origin: ToastFocus.unresume(id),
                                  fallback: ToastFocus.play(id)) { [weak self] in
                     self?.restoreUserData(id: id, snapshot: UserDataPatch(playbackPositionTicks: old),
-                                          userId: userId)
+                                          userId: userId, tv: tv)
                 }
             } catch {
                 guard self.isCurrentUser(userId) else { return }
@@ -801,14 +1047,14 @@ final class LibraryStore: ObservableObject {
 
     /// "Desfazer": o mesmo POST de UserData com o retrato salvo antes da ação, só para a
     /// pessoa que fez a ação (`userId`).
-    func restoreUserData(id: String, snapshot: UserDataPatch, userId: String?) {
+    func restoreUserData(id: String, snapshot: UserDataPatch, userId: String?, tv: Bool = false) {
         guard isCurrentUser(userId), let client = session.client else { return }
         if refuseIfPlaying(id) { return }
         Task {
             do {
                 let ud = try await client.postUserData(itemId: id, patch: snapshot)
                 guard self.isCurrentUser(userId) else { return }
-                self.apply(ud ?? snapshot.asUserData, to: id)
+                self.apply(ud ?? snapshot.asUserData, to: id, tv: tv)
             } catch {
                 guard self.isCurrentUser(userId) else { return }
                 if Self.shouldReport(error) { self.toasts.show(OTAStrings.updateFailed) }
@@ -975,9 +1221,20 @@ final class PlaybackLauncher: ObservableObject {
         focusOrigin = origin
         Task {
             defer { self.isOpening = false }
-            let item: BaseItem
+            var item: BaseItem
             do {
                 item = try await client.item(id: itemId)
+                // Série (cartão da Nossa lista, de uma lista): toca o episódio da vez (T12,
+                // `Cine.playable` do web).
+                if item.isSeries {
+                    // Erro de rede vai para o `catch` de fora; só a lista vazia diz "sem episódios".
+                    let picked = try await self.library.nextEpisode(seriesId: item.id)
+                    guard let picked else {
+                        if self.session.isLoggedIn { self.toasts.show(OTAStrings.seriesNoEpisodes) }
+                        return
+                    }
+                    item = try await client.item(id: picked.episode.id)
+                }
             } catch {
                 let jf = error as? JellyfinError
                 if jf != JellyfinError.unauthorized && jf != JellyfinError.cancelled {
@@ -987,7 +1244,8 @@ final class PlaybackLauncher: ObservableObject {
             }
             guard self.session.isLoggedIn else { return }
             // Nossa lista (recursos.md §8, "sem trapaça"): sozinho, pergunta antes de tocar.
-            if let nossa = self.nossaLista {
+            // Só para filmes (spec/telas.md T12).
+            if let nossa = self.nossaLista, item.isMovie {
                 guard await nossa.semTrapaca(item: item) else { return }
                 guard self.session.isLoggedIn, self.request == nil else { return }
             }
@@ -1009,6 +1267,10 @@ final class PlaybackLauncher: ObservableObject {
                 cast.play(item: item, start: inicio)
                 return
             }
+            // Voltou a ver: a série escondida volta para o Continue assistindo (T12).
+            if item.isEpisode, let sid = item.seriesId, self.library.isTVHidden(seriesId: sid) {
+                self.library.setTVHidden(false, seriesId: sid)
+            }
             guard let source = item.firstMediaSource else {
                 self.toasts.show(OTAStrings.noVideoFile)
                 return
@@ -1028,7 +1290,10 @@ final class PlaybackLauncher: ObservableObject {
             return
         }
         focusOrigin = nil
-        var next = makeRequest(item: item, source: source, start: max(0, start), isAdvance: false)
+        // O grupo trocou de item com o player da sessão aberto (o próximo episódio, T12): o
+        // player novo fica na orientação em que a pessoa estava.
+        let trocando = request?.isSessao == true
+        var next = makeRequest(item: item, source: source, start: max(0, start), isAdvance: trocando)
         next.isSessao = true
         request = next
     }
@@ -1097,7 +1362,8 @@ final class PlaybackLauncher: ObservableObject {
                 return
             }
             self.request = self.makeRequest(item: item, source: source, start: nil, isAdvance: true)
-            self.onAdvanced?(previousId, nextId)
+            // Episódio: a página por baixo já é a da série (só a de um filme troca).
+            if !item.isEpisode { self.onAdvanced?(previousId, nextId) }
         }
     }
 
@@ -1217,12 +1483,16 @@ final class AppState: ObservableObject {
         library.playingItemId = { [weak playback] in playback?.request?.item.id }
         // O filme que este app está transmitindo também ("Pare a transmissão antes.").
         library.castingItemId = { [weak cast] in cast?.castingItemId }
+        // Série/episódio já em memória abre a página da série (spec/telas.md T9).
+        router.seriesPageFor = { [weak library] id in library?.libraryItem(id: id)?.seriesPageId }
         // "Assistir agora" do cartão "Próximo": a página por baixo vira a do novo filme.
         playback.onAdvanced = { [weak router] _, nextId in
             router?.replaceTopMovie(with: nextId)
         }
         // Parou de transmitir depois de 90%: o "E aí?" do Diário (recursos.md §5.3).
         cast.onOwnedStopped = { [weak diario] item, posicao, duracao in
+            // Só filmes (o `isMovie(c.m)` do web na TV).
+            guard item.isMovie else { return }
             diario?.talvezPerguntar(item: item, posicao: posicao, duracao: duracao)
         }
 

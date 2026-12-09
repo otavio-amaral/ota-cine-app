@@ -39,6 +39,10 @@ struct DemoConfig: Sendable {
     /// `OTADemoCasa`: recursos da casa de mentira (`nota`, `admin`, `editor`, `cena`, `chegou`,
     /// `copia`, `diario`, `eai`, `nacasa`; recursos.md §3–§5). Sem `/api`.
     var casaDemo: String? = nil
+    /// `OTADemoSeason`: número da temporada já escolhida na página da série (rota `serie:`).
+    var seasonDemo: Int? = nil
+    /// `OTADemoMenu`: abre sozinho o ⋯ da página (filme ou série) com os itens do menu.
+    var menuDemo: Bool = false
 
     /// Máscara (e pedido) de orientação forçados nesta abertura (§3.7).
     var orientationMask: UIInterfaceOrientationMask {
@@ -48,7 +52,8 @@ struct DemoConfig: Sendable {
     /// `player-tracks:` abre o menu "Áudio e legendas".
     var opensTracks: Bool { route.hasPrefix("player-tracks:") }
 
-    /// `player-next:` mostra o cartão "Próximo" (filme de saga com um seguinte).
+    /// `player-next:` mostra o cartão "Próximo" (filme de saga com um seguinte, ou o episódio
+    /// seguinte da série).
     var opensNext: Bool { route.hasPrefix("player-next:") }
 }
 
@@ -89,7 +94,9 @@ enum DemoMode {
             sessaoDemo: string(args["OTADemoSessao"]).map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
                 .flatMap { $0.isEmpty ? nil : $0 },
             casaDemo: string(args["OTADemoCasa"]).map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-                .flatMap { $0.isEmpty ? nil : $0 }
+                .flatMap { $0.isEmpty ? nil : $0 },
+            seasonDemo: number(args["OTADemoSeason"]).flatMap { n -> Int? in n.isFinite ? Int(n) : nil },
+            menuDemo: bool(args["OTADemoMenu"])
         )
         #else
         return nil
@@ -273,6 +280,17 @@ final class DemoDirector {
             go(tab: .inicio, path: [])
         case "detail" where knownMovie(arg):
             go(tab: .inicio, path: [.movie(id: arg)])
+        case "serie" where library.seriesItem(id: arg) != nil:
+            // Página da série (spec/telas.md T9). `OTADemoSeason N`: a temporada N já escolhida.
+            if let n = config.seasonDemo {
+                let seasons = (try? await library.seasons(seriesId: arg)) ?? []
+                if let season = seasons.first(where: { $0.indexNumber == n }) {
+                    SeriesSeasonMemory.picks[arg] = season.id
+                } else {
+                    DemoMode.log("OTADemo error unknown season \(n) in route '\(raw)'")
+                }
+            }
+            go(tab: .inicio, path: [.series(id: arg)])
         case "search":
             router.searchQuery = arg
             go(tab: .buscar, path: [])
@@ -324,6 +342,18 @@ final class DemoDirector {
                 go(tab: .inicio, path: [])
             }
         case "player", "player-tracks", "player-next":
+            // Episódio (T11): a página da série embaixo, o player do episódio por cima.
+            var episodeSeries: String?
+            if library.movie(id: arg) == nil, let client = session.client,
+               let episode = try? await client.item(id: arg), episode.isEpisode {
+                episodeSeries = episode.seriesPageId
+            }
+            if let sid = episodeSeries {
+                go(tab: .inicio, path: [.series(id: sid)])
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                playback.play(itemId: arg, start: config.playerTime)
+                return
+            }
             if knownMovie(arg) {
                 go(tab: .inicio, path: [.movie(id: arg)])
                 try? await Task.sleep(nanoseconds: 400_000_000)
@@ -334,7 +364,10 @@ final class DemoDirector {
             resolved = "home"
             go(tab: .inicio, path: [])
         default:
-            if !["detail", "resenha"].contains(name) {
+            if name == "serie" {
+                DemoMode.log("OTADemo error unknown series '\(arg)' in route '\(raw)', falling back to home")
+            }
+            if !["detail", "resenha", "serie"].contains(name) {
                 DemoMode.log("OTADemo error unknown route '\(raw)', falling back to home")
             }
             resolved = "home"
@@ -342,6 +375,10 @@ final class DemoDirector {
         }
 
         await applyScroll()
+        if config.menuDemo {
+            // O ⋯ abre sozinho (DemoMenuReplica): deixa o balão subir.
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+        }
         if let item = casaItem {
             switch config.casaDemo {
             case "eai"?:
@@ -692,5 +729,71 @@ final class DemoScrollProbeView: UIView {
             v = current.superview
         }
         return nil
+    }
+}
+
+// MARK: - ⋯ aberto nas capturas (OTADemoMenu)
+
+/// Um item do menu ⋯ como o sistema desenha (texto à esquerda, símbolo à direita).
+struct DemoMenuEntry: Hashable {
+    let title: String
+    let systemImage: String
+}
+
+/// O menu do sistema não abre por código: nas capturas, um balão com os mesmos itens, na
+/// mesma ordem, preso ao botão ⋯. Fora do modo demo com `OTADemoMenu`, não muda nada.
+struct DemoMenuReplicaModifier: ViewModifier {
+    let entries: [DemoMenuEntry]
+    @State private var shown = false
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if DemoMode.config?.menuDemo == true {
+            content
+                .popover(isPresented: $shown) {
+                    DemoMenuReplica(entries: entries)
+                        .presentationCompactAdaptation(.popover)
+                }
+                .task {
+                    // Depois da página (e da rolagem) assentar.
+                    try? await Task.sleep(nanoseconds: 1_200_000_000)
+                    shown = true
+                }
+        } else {
+            content
+        }
+    }
+}
+
+struct DemoMenuReplica: View {
+    let entries: [DemoMenuEntry]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { pair in
+                if pair.offset > 0 {
+                    Divider()
+                }
+                HStack(spacing: 12) {
+                    Text(pair.element.title)
+                        .font(.body)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 12)
+                    Image(systemName: pair.element.systemImage)
+                        .font(.body)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+            }
+        }
+        .frame(width: 270)
+    }
+}
+
+extension View {
+    /// `OTADemoMenu`: o ⋯ aparece aberto (só nas capturas).
+    func demoMenuReplica(_ entries: [DemoMenuEntry]) -> some View {
+        modifier(DemoMenuReplicaModifier(entries: entries))
     }
 }

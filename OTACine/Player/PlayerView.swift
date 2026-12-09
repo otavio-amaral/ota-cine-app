@@ -71,7 +71,7 @@ struct PlayerView: View {
                 PlayerSpinner(reduceMotion: reduceMotion)
             }
 
-            if model.nextVisible, let next = model.request.next {
+            if model.nextVisible, let next = model.nextItem {
                 PlayerNextCard(model: model, next: next, layout: layout)
             }
 
@@ -149,14 +149,21 @@ struct PlayerView: View {
         let launcher = playback
         let player = model
         let diarioStore = diario
+        let biblioteca = library
         model.start(client: client, toasts: toasts, tracks: tracks, onFinished: {
             // Onde parou (antes de sumir): o "E aí?" sobe depois de 90% do filme.
             let item = player.item
             let posicao = player.timeline.current
             let duracao = player.timeline.duration
+            // Episódio (T11/T12): o "E aí?" só depois do último disponível, sobre a série.
+            let alvo: BaseItem? = item.isEpisode
+                ? (player.isLastEpisode ? PlayerView.seriesOf(item, library: biblioteca) : nil)
+                : item
             // Some com o player, volta para retrato e recarrega a biblioteca (barras de progresso).
             launcher.dismiss()
-            diarioStore.talvezPerguntar(item: item, posicao: posicao, duracao: duracao)
+            if let alvo {
+                diarioStore.talvezPerguntar(item: alvo, posicao: posicao, duracao: duracao)
+            }
         }, onAdvance: { previousId, nextId, shouldClose in
             // "Assistir agora": o próximo filme abre no mesmo player (nova reprodução).
             launcher.advance(from: previousId, to: nextId, shouldClose: shouldClose)
@@ -172,6 +179,14 @@ struct PlayerView: View {
             try? await Task.sleep(nanoseconds: 60_000_000)
             OrientationController.rotate(to: .landscape)
         }
+    }
+
+    /// `seriesOf(e)` do web: a série do episódio (a da memória, ou o mínimo para a chave e o nome).
+    @MainActor
+    private static func seriesOf(_ episode: BaseItem, library: LibraryStore) -> BaseItem? {
+        guard let sid = OTAText.nonEmpty(episode.seriesId) else { return nil }
+        return library.seriesItem(id: sid)
+            ?? BaseItem(id: sid, name: episode.seriesName ?? "", type: "Series")
     }
 
     /// "Tela cheia": alterna entre deitado e em pé.

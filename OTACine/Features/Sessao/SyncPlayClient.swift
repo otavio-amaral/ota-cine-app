@@ -445,9 +445,17 @@ final class SyncPlayClient {
 
     /// `POST /SyncPlay/SetNewQueue {PlayingQueue:[itemId], PlayingItemPosition:0, StartPositionTicks}`.
     func setNewQueue(itemId: String, startTicks: Int64) async throws {
+        try await setNewQueue(itemIds: [itemId], position: 0, startTicks: startTicks)
+    }
+
+    /// `POST /SyncPlay/SetNewQueue {PlayingQueue, PlayingItemPosition, StartPositionTicks}`.
+    /// Próximo episódio na Sessão a dois (spec/telas.md T12, `requestNext` do sessao.js):
+    /// `setNewQueue(itemIds: [próximo], position: 0, startTicks: 0)`; o `PlayQueue` que volta
+    /// pela WebSocket abre o episódio em todo mundo ao mesmo tempo.
+    func setNewQueue(itemIds: [String], position: Int, startTicks: Int64) async throws {
         try await post("/SyncPlay/SetNewQueue", [
-            "PlayingQueue": [itemId],
-            "PlayingItemPosition": 0,
+            "PlayingQueue": itemIds,
+            "PlayingItemPosition": position,
             "StartPositionTicks": Int(startTicks),
         ])
     }

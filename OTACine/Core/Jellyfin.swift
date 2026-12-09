@@ -123,6 +123,10 @@ struct JellyfinClient: Sendable {
     /// Campos da lista de filmes (home.md §8, igual ao web; `ProviderIds` dá a chave do filme,
     /// recursos.md §0.1).
     static let movieFields = "Overview,Genres,ProductionYear,OfficialRating,CommunityRating,RunTimeTicks,Taglines,People,MediaSources,DateCreated,OriginalTitle,ProviderIds"
+    /// Campos da lista de séries (`SFIELDS` do web, spec/telas.md T9/T10).
+    static let seriesFields = "Overview,Genres,ProductionYear,OfficialRating,CommunityRating,DateCreated,OriginalTitle,People,ChildCount,Status,EndDate,Studios"
+    /// Campos dos episódios (`EFIELDS` do web).
+    static let episodeFields = "Overview,MediaSources,DateCreated"
 
     let baseURL: URL
     let deviceId: String
@@ -277,6 +281,108 @@ struct JellyfinClient: Sendable {
         return response.items
     }
 
+    // MARK: Séries (spec/telas.md T9/T10, `loadSeries`/`loadTvUpNext`/`loadEpisodes` do web)
+
+    /// Lista de séries: `/Items?userId=…&IncludeItemTypes=Series&Recursive=true&SortBy=DateCreated&
+    /// SortOrder=Descending&Fields=<seriesFields>&EnableUserData=true` (ordem de chegada).
+    func series() async throws -> [BaseItem] {
+        let uid = try requireUser()
+        let response = try await get(ItemsResponse.self, "/Items", query: [
+            URLQueryItem(name: "userId", value: uid),
+            URLQueryItem(name: "IncludeItemTypes", value: "Series"),
+            URLQueryItem(name: "Recursive", value: "true"),
+            URLQueryItem(name: "SortBy", value: "DateCreated"),
+            URLQueryItem(name: "SortOrder", value: "Descending"),
+            URLQueryItem(name: "Fields", value: JellyfinClient.seriesFields),
+            URLQueryItem(name: "EnableUserData", value: "true"),
+        ])
+        return response.items
+    }
+
+    /// Temporadas: `GET /Shows/{id}/Seasons?userId=…&EnableUserData=true` (ordem do Jellyfin).
+    func seasons(seriesId: String) async throws -> [BaseItem] {
+        let uid = try requireUser()
+        let response = try await get(ItemsResponse.self, "/Shows/\(seriesId)/Seasons", query: [
+            URLQueryItem(name: "userId", value: uid),
+            URLQueryItem(name: "EnableUserData", value: "true"),
+        ])
+        return response.items
+    }
+
+    /// Episódios: `GET /Shows/{id}/Episodes?userId=…[&seasonId=…]&Fields=Overview,MediaSources,
+    /// DateCreated&EnableUserData=true`, já na ordem temporada/episódio. Só `Type == "Episode"`.
+    /// O web pede a série inteira (sem `seasonId`) e agrupa por temporada no app.
+    func episodes(seriesId: String, seasonId: String? = nil) async throws -> [BaseItem] {
+        let uid = try requireUser()
+        var query = [URLQueryItem(name: "userId", value: uid)]
+        if let seasonId, !seasonId.isEmpty {
+            query.append(URLQueryItem(name: "seasonId", value: seasonId))
+        }
+        query += [
+            URLQueryItem(name: "Fields", value: JellyfinClient.episodeFields),
+            URLQueryItem(name: "EnableUserData", value: "true"),
+        ]
+        let response = try await get(ItemsResponse.self, "/Shows/\(seriesId)/Episodes", query: query)
+        return response.items.filter { $0.isEpisode }
+    }
+
+    /// Próximo episódio de cada série que a pessoa está vendo: `GET /Shows/NextUp?Limit=20&
+    /// disableFirstEpisode=true&enableResumable=false&userId=…&Fields=…&EnableUserData=true`.
+    func nextUp(limit: Int = 20) async throws -> [BaseItem] {
+        let uid = try requireUser()
+        let response = try await get(ItemsResponse.self, "/Shows/NextUp", query: [
+            URLQueryItem(name: "Limit", value: String(limit)),
+            URLQueryItem(name: "disableFirstEpisode", value: "true"),
+            URLQueryItem(name: "enableResumable", value: "false"),
+            URLQueryItem(name: "userId", value: uid),
+            URLQueryItem(name: "Fields", value: JellyfinClient.episodeFields),
+            URLQueryItem(name: "EnableUserData", value: "true"),
+        ])
+        return response.items
+    }
+
+    /// Episódios começados: `GET /Users/{u}/Items/Resume?IncludeItemTypes=Episode&MediaTypes=Video&
+    /// Limit=20&userId=…&Fields=…&EnableUserData=true`.
+    func resumeEpisodes(limit: Int = 20) async throws -> [BaseItem] {
+        let uid = try requireUser()
+        let response = try await get(ItemsResponse.self, "/Users/\(uid)/Items/Resume", query: [
+            URLQueryItem(name: "IncludeItemTypes", value: "Episode"),
+            URLQueryItem(name: "MediaTypes", value: "Video"),
+            URLQueryItem(name: "Limit", value: String(limit)),
+            URLQueryItem(name: "userId", value: uid),
+            URLQueryItem(name: "Fields", value: JellyfinClient.episodeFields),
+            URLQueryItem(name: "EnableUserData", value: "true"),
+        ])
+        return response.items
+    }
+
+    /// "Continue assistindo" das séries (`loadTvUpNext` do web, T10): os começados e depois os
+    /// próximos (as duas chamadas juntas; a que falhar conta como vazia), um episódio por série
+    /// (o primeiro que aparecer). Quem chama tira as séries escondidas neste aparelho
+    /// (`LocalPrefs.tvHidden`).
+    func tvUpNext() async -> [BaseItem] {
+        async let resumed = try? resumeEpisodes()
+        async let upNext = try? nextUp()
+        let first = (await resumed) ?? []
+        let second = (await upNext) ?? []
+        var seen = Set<String>()
+        var out: [BaseItem] = []
+        for e in first + second where e.isEpisode {
+            let sid = e.seriesId ?? ""
+            if seen.contains(sid) { continue }
+            seen.insert(sid)
+            out.append(e)
+        }
+        return out
+    }
+
+    /// Posição salva de um item (POST de UserData só com `PlaybackPositionTicks`): é o que o web
+    /// faz em "Tirar de Continue assistindo" da série (0) e no Desfazer (a posição antiga).
+    @discardableResult
+    func setPlaybackPosition(itemId: String, ticks: Int64) async throws -> UserItemData? {
+        try await postUserData(itemId: itemId, patch: UserDataPatch(playbackPositionTicks: max(0, ticks)))
+    }
+
     /// GET /Items/{id}?userId=…&Fields=Chapters; em 404/405 tenta GET /Users/{userId}/Items/{id}.
     /// `Chapters`: o Modo cama espera o fim da cena pelo próximo capítulo (recursos.md §7.3).
     func item(id: String) async throws -> BaseItem {
@@ -429,6 +535,20 @@ struct JellyfinClient: Sendable {
         thumbURL(item, maxWidth: 720) ?? wideURL(item, maxWidth: 720)
     }
 
+    /// Cena do episódio (`epStill(e, w)` do web): `Images/Primary` do episódio; sem ela, o fundo
+    /// da série (`/Items/{ParentBackdropItemId}/Images/Backdrop/0?…&tag={ParentBackdropImageTags[0]}`).
+    /// Larguras do web: Continue assistindo 720, lista de episódios 640, cartão Próximo 480.
+    func episodeStillURL(_ episode: BaseItem, maxWidth: Int) -> URL? {
+        if let own = primaryURL(episode, maxWidth: maxWidth) { return own }
+        guard let parent = episode.parentBackdropItemId,
+              let tag = OTAText.nonEmpty(episode.parentBackdropImageTags?.first) else { return nil }
+        return url("/Items/\(parent)/Images/Backdrop/0", [
+            URLQueryItem(name: "maxWidth", value: String(maxWidth)),
+            URLQueryItem(name: "quality", value: "88"),
+            URLQueryItem(name: "tag", value: tag),
+        ])
+    }
+
     /// Foto da pessoa: `/Items/{personId}/Images/Primary?maxWidth=260&quality=85&tag=…`.
     func personURL(_ person: Person, maxWidth: Int = 260) -> URL? {
         guard !person.id.isEmpty else { return nil }
@@ -464,6 +584,10 @@ struct JellyfinClient: Sendable {
             URLQueryItem(name: "SegmentContainer", value: "ts"),
             URLQueryItem(name: "MinSegments", value: "1"),
             URLQueryItem(name: "BreakOnNonKeyFrames", value: "True"),
+            // Vídeo sempre recodificado (player.md, atualização 2026-12-09): copiando, o Jellyfin só
+            // corta no quadro-chave e o relógio do HLS sai alguns segundos do filme quando começa no
+            // meio; a legenda ficava fora da fala.
+            URLQueryItem(name: "AllowVideoStreamCopy", value: "false"),
         ]
         guard let u = url("/Videos/\(item.id)/master.m3u8", query) else { return nil }
         return PlaybackStream(url: u, playMethod: .transcode)

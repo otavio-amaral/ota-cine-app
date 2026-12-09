@@ -541,13 +541,38 @@ struct BaseItem: Codable, Hashable, Identifiable, Sendable {
     /// próximo capítulo (recursos.md §7.3).
     var chapters: [ItemChapter]?
 
+    // MARK: Séries (spec/telas.md T9–T12)
+    // Episódio: `SeriesId`, `SeriesName`, `SeasonId`, `SeasonName`, `ParentIndexNumber` (temporada),
+    // `IndexNumber` (episódio), `IndexNumberEnd` (episódio duplo). Temporada: `IndexNumber`.
+    // Série: `Status` ("Continuing"/"Ended"), `EndDate`, `ChildCount`.
+    var seriesId: String?
+    var seriesName: String?
+    var seasonId: String?
+    var seasonName: String?
+    var indexNumber: Int?
+    var indexNumberEnd: Int?
+    var parentIndexNumber: Int?
+    var childCount: Int?
+    var recursiveItemCount: Int?
+    var status: String?
+    var endDate: String?
+    /// Fundo da série no episódio (`epStill` do web: sem cena própria, usa o fundo da série).
+    var parentBackdropItemId: String?
+    var parentBackdropImageTags: [String]?
+    var seriesPrimaryImageTag: String?
+
     init(id: String, name: String, originalTitle: String? = nil, overview: String? = nil,
          taglines: [String]? = nil, genres: [String]? = nil, productionYear: Int? = nil,
          officialRating: String? = nil, communityRating: Double? = nil, runTimeTicks: Int64? = nil,
          dateCreated: String? = nil, premiereDate: String? = nil, imageTags: ImageTags? = nil,
          backdropImageTags: [String]? = nil, userData: UserItemData? = nil, people: [Person]? = nil,
          mediaSources: [MediaSource]? = nil, studios: [NameIdPair]? = nil, type: String? = nil,
-         providerIds: ProviderIds? = nil, chapters: [ItemChapter]? = nil) {
+         providerIds: ProviderIds? = nil, chapters: [ItemChapter]? = nil,
+         seriesId: String? = nil, seriesName: String? = nil, seasonId: String? = nil,
+         seasonName: String? = nil, indexNumber: Int? = nil, indexNumberEnd: Int? = nil,
+         parentIndexNumber: Int? = nil, childCount: Int? = nil, recursiveItemCount: Int? = nil,
+         status: String? = nil, endDate: String? = nil, parentBackdropItemId: String? = nil,
+         parentBackdropImageTags: [String]? = nil, seriesPrimaryImageTag: String? = nil) {
         self.id = id
         self.name = name
         self.originalTitle = originalTitle
@@ -569,12 +594,29 @@ struct BaseItem: Codable, Hashable, Identifiable, Sendable {
         self.type = type
         self.providerIds = providerIds
         self.chapters = chapters
+        self.seriesId = seriesId
+        self.seriesName = seriesName
+        self.seasonId = seasonId
+        self.seasonName = seasonName
+        self.indexNumber = indexNumber
+        self.indexNumberEnd = indexNumberEnd
+        self.parentIndexNumber = parentIndexNumber
+        self.childCount = childCount
+        self.recursiveItemCount = recursiveItemCount
+        self.status = status
+        self.endDate = endDate
+        self.parentBackdropItemId = parentBackdropItemId
+        self.parentBackdropImageTags = parentBackdropImageTags
+        self.seriesPrimaryImageTag = seriesPrimaryImageTag
     }
 
     enum CodingKeys: String, CodingKey {
         case id, name, originalTitle, overview, taglines, genres, productionYear, officialRating
         case communityRating, runTimeTicks, dateCreated, premiereDate, imageTags, backdropImageTags
         case userData, people, mediaSources, studios, type, providerIds, chapters
+        case seriesId, seriesName, seasonId, seasonName, indexNumber, indexNumberEnd, parentIndexNumber
+        case childCount, recursiveItemCount, status, endDate
+        case parentBackdropItemId, parentBackdropImageTags, seriesPrimaryImageTag
     }
 
     static let ticksPerSecond: Double = 10_000_000
@@ -657,10 +699,11 @@ struct BaseItem: Codable, Hashable, Identifiable, Sendable {
         return parts.joined(separator: " · ")
     }
 
-    /// Rótulo do cartaz: "{Name}, {Year}" (sem ano: só o nome).
+    /// Rótulo do cartaz: "{Name}, {Year}" (sem ano: só o nome); série: "{Name}, série, {Year}".
     var posterAccessibilityLabel: String {
-        if let y = productionYear, y != 0 { return "\(name), \(y)" }
-        return name
+        let base = isSeries ? "\(name), série" : name
+        if let y = productionYear, y != 0 { return "\(base), \(y)" }
+        return base
     }
 
     /// Rótulo do cartaz com o tique de visto (grades e fileira da saga): "{Name}, {Year}, visto".
@@ -727,6 +770,156 @@ extension BaseItem {
         type = c.lenient(String.self, .type)
         providerIds = c.lenient(ProviderIds.self, .providerIds)
         chapters = c.lenient([FailableDecodable<ItemChapter>].self, .chapters)?.compactMap { $0.value }
+        seriesId = OTAText.nonEmpty(c.lenient(String.self, .seriesId))
+        seriesName = c.lenient(String.self, .seriesName)
+        seasonId = OTAText.nonEmpty(c.lenient(String.self, .seasonId))
+        seasonName = c.lenient(String.self, .seasonName)
+        indexNumber = c.lenient(Int.self, .indexNumber)
+        indexNumberEnd = c.lenient(Int.self, .indexNumberEnd)
+        parentIndexNumber = c.lenient(Int.self, .parentIndexNumber)
+        childCount = c.lenient(Int.self, .childCount)
+        recursiveItemCount = c.lenient(Int.self, .recursiveItemCount)
+        status = c.lenient(String.self, .status)
+        endDate = c.lenient(String.self, .endDate)
+        parentBackdropItemId = OTAText.nonEmpty(c.lenient(String.self, .parentBackdropItemId))
+        parentBackdropImageTags = c.lenient([String].self, .parentBackdropImageTags)
+        seriesPrimaryImageTag = c.lenient(String.self, .seriesPrimaryImageTag)
+    }
+}
+
+// MARK: - Séries e episódios (spec/telas.md T9–T12, `isEp`/`epCode`/`epTitle`/`fullName` do web)
+
+extension BaseItem {
+    /// `Type == "Series"`.
+    var isSeries: Bool { type == "Series" }
+    /// `Type == "Episode"`.
+    var isEpisode: Bool { type == "Episode" }
+    /// `Type == "Season"`.
+    var isSeason: Bool { type == "Season" }
+    /// Série, temporada ou episódio (a chave é sempre `item:<Id>`, T12).
+    var isTV: Bool { isSeries || isEpisode || isSeason }
+    /// `isMovie(m)` do web: nem episódio nem série.
+    var isMovie: Bool { !isEpisode && !isSeries }
+
+    /// `epCode(e)`: "T1:E2" ("?" no número que faltar).
+    var episodeLabel: String {
+        let s = parentIndexNumber.map { String($0) } ?? "?"
+        let e = indexNumber.map { String($0) } ?? "?"
+        return "T\(s):E\(e)"
+    }
+
+    /// `epTitle(e)`: "T1:E2 · Nome".
+    var episodeTitle: String { "\(episodeLabel) · \(name)" }
+
+    /// `fullName(m)`: episódio → "Série · T1:E2 · Nome"; o resto → o nome.
+    var fullName: String {
+        guard isEpisode else { return name }
+        return "\(seriesName ?? "") · \(episodeTitle)"
+    }
+
+    /// Página a abrir para este item: série → ela; episódio/temporada → a série dele; filme → nil.
+    var seriesPageId: String? {
+        if isSeries { return id }
+        if isEpisode || isSeason { return OTAText.nonEmpty(seriesId) }
+        return nil
+    }
+
+    /// `seasonName(s)` (temporada): 0 → "Especiais", n → "Temporada n", sem número → o nome.
+    var seasonDisplayName: String {
+        if let n = indexNumber { return n == 0 ? "Especiais" : "Temporada \(n)" }
+        return name
+    }
+
+    var endDateValue: Date? { JellyfinDate.parse(endDate) }
+
+    /// Anos da série (T9): "2019–2023" se `Status = Ended` e `EndDate` em outro ano; senão o ano
+    /// de estreia; "" sem ano.
+    var seriesYears: String {
+        guard let y0 = productionYear, y0 != 0 else { return "" }
+        if status == "Ended", let end = endDateValue {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+            let y1 = cal.component(.year, from: end)
+            if y1 != y0 { return "\(y0)–\(y1)" }
+        }
+        return String(y0)
+    }
+
+    /// Situação (Informações, T9): "Em exibição" / "Encerrada" / "".
+    var seriesStatusLabel: String {
+        switch status ?? "" {
+        case "Continuing": return "Em exibição"
+        case "Ended": return "Encerrada"
+        default: return ""
+        }
+    }
+}
+
+/// Que episódio ver agora numa série (`nextEpisode(eps)` do web, T9).
+enum NextEpisodeKind: String, Hashable, Sendable {
+    /// Nada começado: o primeiro ("Assistir T1:E1").
+    case start
+    /// O mais recente tem posição ("Continuar T1:E2").
+    case resume
+    /// O próximo não visto depois do último visto ("Assistir T1:E3").
+    case next
+    /// Tudo visto: o primeiro de novo, do zero ("Assistir de novo T1:E1").
+    case again
+}
+
+struct NextEpisode: Hashable, Sendable {
+    let episode: BaseItem
+    let kind: NextEpisodeKind
+
+    /// Começa do zero (só em `.again`, o `data-start="0"` do web); nil = do ponto salvo.
+    var start: Double? { kind == .again ? 0 : nil }
+
+    /// Linha acima do botão (T9): "Continuar: T1:E2 · Nome" / "A seguir: …" / "Você já viu tudo: …".
+    var headline: String {
+        let prefix: String
+        switch kind {
+        case .resume: prefix = "Continuar"
+        case .again: prefix = "Você já viu tudo"
+        case .start, .next: prefix = "A seguir"
+        }
+        return "\(prefix): \(episode.episodeTitle)"
+    }
+
+    /// Texto do botão principal: "Continuar T1:E2" / "Assistir de novo T1:E1" / "Assistir T1:E3".
+    var buttonTitle: String {
+        switch kind {
+        case .resume: return "Continuar \(episode.episodeLabel)"
+        case .again: return "Assistir de novo \(episode.episodeLabel)"
+        case .start, .next: return "Assistir \(episode.episodeLabel)"
+        }
+    }
+
+    /// Regra única (T9). `episodes` na ordem do `/Shows/{id}/Episodes` (temporada, episódio).
+    /// Entre os episódios com `LastPlayedDate`, visto ou com posição, pega o mais recente; com
+    /// posição → `.resume`; senão o próximo não visto depois dele (ou o primeiro não visto) →
+    /// `.next`; nada começado → `.start`; tudo visto → `.again` com o primeiro. Lista vazia → nil.
+    /// `userData` deixa quem chama aplicar o UserData mais novo (ex.: `library.userData(for:)`);
+    /// o episódio devolvido já vem com esse UserData.
+    static func pick(_ episodes: [BaseItem],
+                     userData: (BaseItem) -> UserItemData? = { $0.userData }) -> NextEpisode? {
+        guard !episodes.isEmpty else { return nil }
+        let list = episodes.map { $0.withUserData(userData($0)) }
+        func at(_ e: BaseItem) -> Double { e.lastPlayedValue?.timeIntervalSince1970 ?? 0 }
+        var lastIndex: Int?
+        for (i, e) in list.enumerated() where at(e) > 0 || e.isPlayed || e.resumeSec > 0 {
+            // `reduce((a, b) => t(b) > t(a) ? b : a)`: no empate fica o primeiro.
+            if let li = lastIndex {
+                if at(e) > at(list[li]) { lastIndex = i }
+            } else {
+                lastIndex = i
+            }
+        }
+        guard let li = lastIndex else { return NextEpisode(episode: list[0], kind: .start) }
+        let last = list[li]
+        if last.resumeSec > 0 { return NextEpisode(episode: last, kind: .resume) }
+        let after = list[(li + 1)...].first(where: { !$0.isPlayed }) ?? list.first(where: { !$0.isPlayed })
+        if let after { return NextEpisode(episode: after, kind: .next) }
+        return NextEpisode(episode: list[0], kind: .again)
     }
 }
 
@@ -810,7 +1003,12 @@ enum MovieKey {
 
 extension BaseItem {
     /// `tmdb:<id>` ou `item:<Id>` (recursos.md §0.1).
-    var movieKey: String { MovieKey.make(itemId: id, tmdb: providerIds?.tmdb) }
+    /// Série, temporada e episódio: sempre `item:<Id>` (spec/telas.md T12; o TMDB de série é outra
+    /// numeração e pode coincidir com o de um filme).
+    var movieKey: String {
+        if isTV { return "item:" + id }
+        return MovieKey.make(itemId: id, tmdb: providerIds?.tmdb)
+    }
 }
 
 /// `{ Items: [...] }`. Itens que não decodificam são pulados.
@@ -968,7 +1166,16 @@ struct ContinueEntry: Identifiable, Hashable, Sendable {
     var id: String { item.id }
     var isNext: Bool { sagaName != nil }
     /// "Assistir {Name}, próximo filme de {saga}" / "Continuar {Name}, faltam {tempo}".
+    /// Episódio (T10): "Continuar {Série}, T1:E2, {Nome}, faltam {tempo}" /
+    /// "Assistir {Série}, próximo episódio, T1:E3, {Nome}".
     var accessibilityLabel: String {
+        if item.isEpisode {
+            let show = item.seriesName ?? ""
+            if item.hasResume {
+                return "Continuar \(show), \(item.episodeLabel), \(item.name), faltam \(OTAFormat.runtime(item.leftSec))"
+            }
+            return "Assistir \(show), próximo episódio, \(item.episodeLabel), \(item.name)"
+        }
         if let saga = sagaName { return "Assistir \(item.name), próximo filme de \(saga)" }
         return "Continuar \(item.name), faltam \(OTAFormat.runtime(item.leftSec))"
     }

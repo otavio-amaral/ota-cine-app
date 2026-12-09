@@ -69,14 +69,21 @@ private struct HomeContent: View {
         let lib = library
         OTAScrollView {
             VStack(spacing: 0) {
-                HomeHero(items: library.featured)
+                // Biblioteca só com séries (T10): sem destaque, as prateleiras começam sob a barra.
+                if library.featured.isEmpty {
+                    Color.clear.frame(height: metrics.pageTopPadding)
+                        // Sem destaque, sem cor ambiente: a Início fica no breu.
+                        .background(AmbientTintReporter(url: nil, key: AmbientKey.home))
+                } else {
+                    HomeHero(items: library.featured)
+                }
 
                 // As prateleiras sobem 14 pt sobre o fim do destaque.
                 VStack(alignment: .leading, spacing: 0) {
                     shelves(layout)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, -14)
+                .padding(.top, library.featured.isEmpty ? 0 : -14)
 
                 // Diário de canhotos (recursos.md §5.2): atalho logo antes do rodapé.
                 DiarioAtalho()
@@ -84,6 +91,10 @@ private struct HomeContent: View {
                 OTAFooter()
 
                 Color.clear.frame(height: metrics.contentBottomPadding)
+            }
+            // Cor ambiente (telas.md §2.15, home.md §c): o tom do slide do destaque à vista.
+            .background(alignment: .top) {
+                AmbientBackdrop(key: library.featured.isEmpty ? nil : AmbientKey.home)
             }
             .otaPageFadeIn()
         }
@@ -108,9 +119,11 @@ private struct HomeContent: View {
         }
 
         // 1. Continue assistindo (cartões largos, toque toca direto), com o "Próximo filme"
-        //    das sagas (home.md H10), tudo pelo LastPlayedDate mais recente.
-        if !library.continueEntries.isEmpty {
-            Shelf("Continue assistindo", items: library.continueEntries, itemWidth: ww) { e in
+        //    das sagas (home.md H10) e um episódio por série (spec/telas.md T10), tudo pelo
+        //    LastPlayedDate mais recente.
+        let upNext = library.continueEntriesWithSeries
+        if !upNext.isEmpty {
+            Shelf("Continue assistindo", items: upNext, itemWidth: ww) { e in
                 HomeUpNextCard(entry: e, width: ww)
             }
         }
@@ -118,11 +131,18 @@ private struct HomeContent: View {
         // 1b. Chegou desde a sua última visita (recursos.md §4), só com chegados.
         ChegouPrateleira()
 
-        // 2. Minha lista › (aba Minha lista)
-        if !library.myList.isEmpty {
-            Shelf("Minha lista", items: library.myList, itemWidth: pw,
+        // 2. Minha lista › (aba Minha lista): filmes e depois séries (T10).
+        if !library.myListWithSeries.isEmpty {
+            Shelf("Minha lista", items: library.myListWithSeries, itemWidth: pw,
                   onTitleTap: { router.showRoot(.lista) }) { m in
                 PosterCard(item: m, width: pw)
+            }
+        }
+
+        // 2a. Séries (T10): pôsteres na ordem de chegada; o cartaz abre a página da série.
+        if !library.series.isEmpty {
+            Shelf("Séries", items: library.series, itemWidth: pw) { s in
+                PosterCard(item: s, width: pw)
             }
         }
 

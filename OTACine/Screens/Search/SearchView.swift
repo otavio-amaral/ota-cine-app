@@ -78,7 +78,7 @@ struct SearchPageContent: View {
                 TextField(
                     "",
                     text: $router.searchQuery,
-                    prompt: Text("Filmes, atores, diretores e gêneros")
+                    prompt: Text(library.series.isEmpty ? "Filmes, atores, diretores e gêneros" : "Filmes, séries, atores e gêneros")
                         .foregroundStyle(Color(rgba: 238, 240, 248, 0.45))
                 )
                 .font(.ui(17))
@@ -88,13 +88,13 @@ struct SearchPageContent: View {
                 .autocorrectionDisabled(true)
                 .onSubmit {
                     // Return/"Buscar": grava a busca se ela achou algo, e o teclado fecha.
-                    if !library.search(router.searchQuery).isEmpty {
+                    if !library.searchWithSeries(router.searchQuery).isEmpty {
                         addRecent(router.searchQuery)
                     }
                     focused = false
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityLabel("Buscar filmes")
+                .accessibilityLabel(library.series.isEmpty ? "Buscar filmes" : "Buscar filmes e séries")
             }
             .padding(.horizontal, 14)
             .frame(height: 46)
@@ -135,7 +135,7 @@ struct SearchPageContent: View {
                 addRecent(text)
             })
         } else {
-            let hits = library.search(query)
+            let hits = library.searchWithSeries(query)
             if hits.isEmpty {
                 // "Limpar busca" faz o mesmo que o "Limpar" do campo: esvazia e foca.
                 ScreensNoResults(

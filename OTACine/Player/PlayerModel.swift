@@ -68,6 +68,11 @@ final class PlayerModel: ObservableObject {
     @Published private(set) var nextVisible = false
     /// Passando para o próximo filme (a cortina volta enquanto isso).
     @Published private(set) var advancing = false
+    /// `P.next`: o filme seguinte da saga (do pedido) ou, num episódio, o episódio seguinte da
+    /// série (passa de temporada), que chega depois de abrir (spec/telas.md T11).
+    @Published private(set) var nextItem: BaseItem?
+    /// `P.lastEp`: este é o último episódio disponível da série (o "E aí?" pergunta da série).
+    private(set) var isLastEpisode = false
     /// Imagem em imagem ativa (ou começando).
     @Published private(set) var pipActive = false
     /// Ligado à Sessão a dois (recursos.md §2.5.4): play/pausa/pulos viram pedidos ao SyncPlay.
@@ -145,6 +150,8 @@ final class PlayerModel: ObservableObject {
     private var nextArmed = true
     /// Pediram para fechar no meio do avanço (`P.closeAfter`).
     private var closeAfterAdvance = false
+    /// Buscando os episódios da série para achar o próximo (T11).
+    private var proximoEpisodioTask: Task<Void, Never>?
     private var announceTask: Task<Void, Never>?
     private var cues: [PlayerCue] = []
     private var subtitleCache: [Int: [PlayerCue]] = [:]
@@ -215,6 +222,7 @@ final class PlayerModel: ObservableObject {
             // Não pula o clipe de teste; a posição mostrada é `demoTime`.
             pendingStart = 0
         }
+        nextItem = request.next
     }
 
     // MARK: Atalhos
@@ -296,6 +304,11 @@ final class PlayerModel: ObservableObject {
         if isDemo, CasaPlayerDemo.ligado, let pt = indicePt {
             // Capturas dos recursos do player: falas pt-BR de mentira em volta de `demoTime`.
             subtitleCache[pt] = CasaPlayerDemo.falas(perto: demoTime)
+        }
+
+        // Episódio: o próximo é o seguinte da lista da série (T11), buscado sem atrasar o vídeo.
+        if item.isEpisode, nextItem == nil, let sid = OTAText.nonEmpty(item.seriesId) {
+            carregarProximoEpisodio(client: client, seriesId: sid)
         }
 
         load(at: pendingStart, isAudioSwitch: false)
@@ -476,7 +489,7 @@ final class PlayerModel: ObservableObject {
             // OTADemoScrub: o dedo parado na barra nesse ponto (bolinha maior, balão e tempo ao vivo).
             timeline.scrubFraction = min(1, max(0, scrub / timeline.duration))
         }
-        if DemoMode.config?.opensNext == true, request.next != nil {
+        if DemoMode.config?.opensNext == true, nextItem != nil {
             // player-next: o cartão "Próximo" já aberto (mesmo pausado).
             nextArmed = false
             nextVisible = true
@@ -662,7 +675,7 @@ final class PlayerModel: ObservableObject {
     /// sem o dedo na barra e com o menu de faixas fechado. Voltar para antes do limite
     /// esconde e arma de novo.
     private func updateNextCard(position t: Double, duration d: Double) {
-        guard request.next != nil, d > 0, !advancing, !closing, !isDemo else { return }
+        guard nextItem != nil, d > 0, !advancing, !closing, !isDemo else { return }
         let near = d - t <= max(30, min(180, 0.03 * d))
         if !near {
             if !nextArmed {
@@ -675,7 +688,7 @@ final class PlayerModel: ObservableObject {
     }
 
     private func showNext() {
-        guard let next = request.next else { return }
+        guard let next = nextItem else { return }
         nextArmed = false
         nextVisible = true
         // O leitor de tela fica sabendo do cartão (o foco não sai de onde está).
@@ -684,7 +697,7 @@ final class PlayerModel: ObservableObject {
             try? await Task.sleep(nanoseconds: 60_000_000)
             if Task.isCancelled { return }
             guard let self, self.nextVisible else { return }
-            UIAccessibility.post(notification: .announcement, argument: "Próximo: \(next.name).")
+            UIAccessibility.post(notification: .announcement, argument: "Próximo: \(PlayerModel.nextTitle(next)).")
         }
     }
 
@@ -698,10 +711,36 @@ final class PlayerModel: ObservableObject {
         hideNext()
     }
 
-    /// Miniatura do cartão: Thumb 480, senão a larga 480.
+    /// Miniatura do cartão: Thumb 480, senão a larga 480 (episódio: a cena dele, `epStill`).
     var nextArtURL: URL? {
-        guard let next = request.next, let client else { return nil }
+        guard let next = nextItem, let client else { return nil }
+        if next.isEpisode { return client.episodeStillURL(next, maxWidth: 480) }
         return client.thumbURL(next, maxWidth: 480) ?? client.wideURL(next, maxWidth: 480)
+    }
+
+    /// Título do cartão "Próximo": episódio → "T1:E3 · Nome"; filme → o nome.
+    nonisolated static func nextTitle(_ next: BaseItem) -> String {
+        next.isEpisode ? next.episodeTitle : next.name
+    }
+
+    /// `P.next`/`P.lastEp` de um episódio: o seguinte na lista da série (a ordem do Jellyfin,
+    /// temporada por temporada). Sem resposta, fica sem cartão e sem "último".
+    private func carregarProximoEpisodio(client: JellyfinClient, seriesId: String) {
+        let atual = item.id
+        proximoEpisodioTask?.cancel()
+        proximoEpisodioTask = Task { [weak self] in
+            guard let eps = try? await client.episodes(seriesId: seriesId) else { return }
+            guard let self, !Task.isCancelled, !self.tornDown else { return }
+            guard let i = eps.firstIndex(where: { $0.id == atual }) else { return }
+            let next: BaseItem? = i + 1 < eps.count ? eps[i + 1] : nil
+            self.nextItem = next
+            self.isLastEpisode = next == nil
+            if next != nil, self.isDemo, DemoMode.config?.opensNext == true {
+                // player-next: com episódio o próximo chega depois do estado pausado; abre aqui.
+                self.nextArmed = false
+                self.nextVisible = true
+            }
+        }
     }
 
     /// `watched`: soma o tempo realmente tocado (a cada tique de 100 ms), só com o player
@@ -1299,8 +1338,9 @@ final class PlayerModel: ObservableObject {
         let d = timeline.duration
         let position = d > 0 ? min(d, max(0, logicalPosition)) : max(0, logicalPosition)
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: item.name,
-            MPMediaItemPropertyArtist: "OTA Cine",
+            // Episódio (T11): título "T1:E2 · Nome", artista = a série.
+            MPMediaItemPropertyTitle: item.isEpisode ? item.episodeTitle : item.name,
+            MPMediaItemPropertyArtist: item.isEpisode ? (OTAText.nonEmpty(item.seriesName) ?? "OTA Cine") : "OTA Cine",
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
             MPNowPlayingInfoPropertyPlaybackRate: isEffectivelyPaused ? 0.0 : 1.0,
@@ -1326,8 +1366,15 @@ final class PlayerModel: ObservableObject {
     /// com a proteção do "continuar", depois DELETE ActiveEncodings se transcodificava) e
     /// pede ao núcleo para abrir o próximo como uma reprodução nova (resumeAt e watched dele).
     func advance() {
-        guard started, !advancing, !closing, !tornDown, let next = request.next else { return }
-        // "Próximo" é local (§2.6): passar para o próximo filme sai da Sessão a dois.
+        guard started, !advancing, !closing, !tornDown, let next = nextItem else { return }
+        // Sessão a dois, próximo episódio (T12, `control 'next'` do web): troca a fila do grupo e
+        // todos abrem o episódio juntos; este player dá lugar ao novo quando a fila voltar.
+        if next.isEpisode, item.isEpisode, let s = sessaoAtiva, s.pedirProximo(next) {
+            hideNext()
+            nextItem = nil
+            return
+        }
+        // "Próximo" de filme é local (§2.6): passar para o próximo filme sai da Sessão a dois.
         leaveSessao()
         advancing = true
         closeAfterAdvance = false
@@ -1435,7 +1482,7 @@ final class PlayerModel: ObservableObject {
         let tasks: [Task<Void, Never>?] = [tickTask, progressTask, idleTask, curtainTask, tapTask,
                                            subtitleTask, mediaSelectionTask, demoFallbackTask,
                                            chainResetTask, announceTask, artworkTask, bufferTask,
-                                           falasPtTask]
+                                           falasPtTask, proximoEpisodioTask]
         for task in tasks { task?.cancel() }
         sono.desligar()
         saidaQuadros = nil
@@ -1599,6 +1646,44 @@ extension PlayerModel {
         guard !closing, !tornDown else { return }
         if player.rate != 0 { player.pause() }
         wake()
+    }
+
+    /// A fila do grupo mudou para outro item (o próximo episódio, T12): este player sai da
+    /// sessão sem avisá-la (ela continua no item novo), manda o Stopped do atual (marca o
+    /// episódio como visto) e para tudo; a cortina fica até o player novo tomar o lugar.
+    func sessaoDarLugar() {
+        guard started, !closing, !tornDown else { return }
+        emSessao = false
+        sessao = nil
+        requestedSeek = nil
+        bufferTask?.cancel()
+        bufferTask = nil
+        bufferReported = false
+        advancing = true
+        sono.desligar()
+        hideNext()
+        closeTracks()
+        curtainOpen = false
+        stopPictureInPicture()
+        tapTask?.cancel()
+        idleTask?.cancel()
+        progressTask?.cancel()
+        curtainTask?.cancel()
+        clearNowPlaying()
+        let report = makeReport(forcePaused: true)
+        let wasTranscode = playMethod == .transcode
+        let psid = playSessionId
+        let client = self.client
+        // A sessão de áudio continua ativa: o próximo começa em seguida.
+        teardown(keepAudioSession: true)
+        if let client {
+            Task {
+                await PlayerModel.sendStopped(client: client, report: report)
+                if wasTranscode {
+                    Task { await client.stopTranscoding(playSessionId: psid) }
+                }
+            }
+        }
     }
 
     /// O player está fechando (ou passando para o próximo): avisa a sessão, que sai do grupo.

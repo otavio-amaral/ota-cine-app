@@ -11,6 +11,8 @@ struct DetailView: View {
 
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var router: Router
+    @Environment(\.pageTab) private var pageTab
 
     @State private var item: BaseItem?
     /// `/Similar` (ou a biblioteca menos este filme), antes de tirar os filmes da saga.
@@ -66,6 +68,12 @@ struct DetailView: View {
             return
         }
         if Task.isCancelled { return }
+        // Série ou episódio num link de filme (Parecidos, links antigos): vai para a página da
+        // série sem empilhar (spec/telas.md T9).
+        if let seriesId = fetched.seriesPageId {
+            router.redirectMovieToSeries(movieId: itemId, seriesId: seriesId, in: pageTab)
+            return
+        }
         item = fetched
         failed = false
         await loadSimilar(client: client, for: fetched)
@@ -123,6 +131,7 @@ struct DetailPage: View {
     let similarLoaded: Bool
 
     @Environment(\.metrics) var metrics
+    @Environment(\.pageTab) var pageTab
 
     init(item: BaseItem, saga: DetailSaga?, similar: [BaseItem], similarLoaded: Bool) {
         self.item = item
@@ -165,5 +174,9 @@ struct DetailPage: View {
             Color.clear.frame(height: metrics.contentBottomPadding)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Cor ambiente atrás da página (telas.md §2.15): o tom da imagem do filme.
+        .background(alignment: .top) {
+            AmbientBackdrop(key: AmbientKey.movie(item.id, tab: pageTab))
+        }
     }
 }

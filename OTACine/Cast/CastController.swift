@@ -452,7 +452,7 @@ final class CastController: ObservableObject {
             if let v = GCKHLSVideoSegmentFormat(rawValue: 1) { builder.hlsVideoSegmentFormat = v }
         }
         let metadata = GCKMediaMetadata(metadataType: .movie)
-        metadata.setString(item.name, forKey: kGCKMetadataKeyTitle)
+        metadata.setString(item.fullName, forKey: kGCKMetadataKeyTitle)
         var line: [String] = []
         if let year = item.productionYear { line.append(String(year)) }
         if item.runtimeSec > 0 { line.append(OTAFormat.runtime(item.runtimeSec)) }
@@ -800,7 +800,7 @@ final class CastController: ObservableObject {
         var info: CastBarInfo
         let client = session.client
         if let o = owned {
-            info = CastBarInfo(title: o.item.name, device: device, owned: true,
+            info = CastBarInfo(title: o.item.fullName, device: device, owned: true,
                                audios: o.source.audioStreams.map { CastTrackOption(id: $0.index, name: $0.trackName) },
                                subtitles: o.source.subtitleStreams.map { CastTrackOption(id: $0.index, name: $0.trackName) },
                                audioSelected: o.selection.audio, subSelected: o.selection.sub,

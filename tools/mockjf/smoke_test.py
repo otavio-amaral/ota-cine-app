@@ -411,6 +411,59 @@ check('convidada: 403 oculta em toda a Comunidade', all(x == (403, {'error': 'oc
 s, ec = api('GET', '/estado', token=ctok)
 check('convidada: estado sem pessoas e sem avisos', s == 200 and ec['pessoas'] == [] and ec['avisos'] == 0)
 
+# ---------------------------------------------------------------- series (o que o app do iPhone pede, spec/telas.md T9-T12)
+SERIES_FIELDS = 'Overview,Genres,ProductionYear,OfficialRating,CommunityRating,People,Studios,DateCreated,OriginalTitle,ChildCount,RecursiveItemCount,Status,EndDate'
+s, _, b = req('GET', f'/jf/Items?userId={uid}&IncludeItemTypes=Series&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Fields={SERIES_FIELDS}&EnableUserData=true', token=tok)
+shows = json.loads(b)['Items'] if s == 200 else []
+sf = shows[0] if shows else {}
+check('series: "Sinal Fraco" (Type Series, ChildCount 2, Status)', s == 200 and len(shows) == 1 and sf.get('Name') == 'Sinal Fraco' and
+      sf.get('Type') == 'Series' and sf.get('ChildCount') == 2 and sf.get('Status') == 'Continuing' and 'UserData' in sf, s)
+sid = sf.get('Id', 'x')
+s, _, b = req('GET', f'/jf/Items?userId={uid}&IncludeItemTypes=Movie&Recursive=true', token=tok)
+check('series: a lista de filmes continua so com filmes', s == 200 and all(i.get('Type', 'Movie') == 'Movie' for i in json.loads(b)['Items']))
+s, _, b = req('GET', f'/jf/Shows/{sid}/Seasons?userId={uid}&EnableUserData=true', token=tok)
+seas = json.loads(b)['Items'] if s == 200 else []
+check('GET /Shows/{id}/Seasons: Temporada 1 e 2', [x.get('IndexNumber') for x in seas] == [1, 2] and all(x['Type'] == 'Season' for x in seas), s)
+EP_FIELDS = 'Overview,MediaSources,People,DateCreated,PremiereDate,RunTimeTicks'
+s, _, b = req('GET', f'/jf/Shows/{sid}/Episodes?userId={uid}&Fields={EP_FIELDS}&EnableUserData=true', token=tok)
+eps = json.loads(b)['Items'] if s == 200 else []
+check('GET /Shows/{id}/Episodes: 5 episodios em ordem, com SeriesId/SeasonId/MediaSources',
+      [(e.get('ParentIndexNumber'), e.get('IndexNumber')) for e in eps] == [(1, 1), (1, 2), (1, 3), (2, 1), (2, 2)] and
+      all(e['Type'] == 'Episode' and e['SeriesId'] == sid and e.get('SeasonId') and e.get('MediaSources') for e in eps), s)
+s2 = seas[1]['Id'] if len(seas) > 1 else 'x'
+s, _, b = req('GET', f'/jf/Shows/{sid}/Episodes?userId={uid}&seasonId={s2}&Fields={EP_FIELDS}&EnableUserData=true', token=tok)
+check('Episodes com seasonId (temporada 2) -> 2', s == 200 and [e['Name'] for e in json.loads(b)['Items']] == ['Frequência nova', 'Fim do sinal'])
+s, _, b = req('GET', f'/jf/Users/{uid}/Items/Resume?IncludeItemTypes=Episode&MediaTypes=Video&Limit=20&Fields={EP_FIELDS}&EnableUserData=true', token=tok)
+res_ep = json.loads(b)['Items'] if s == 200 else []
+check('Resume com IncludeItemTypes=Episode: so T1:E2 (20 min)', s == 200 and len(res_ep) == 1 and res_ep[0]['ParentIndexNumber'] == 1 and
+      res_ep[0]['IndexNumber'] == 2 and res_ep[0]['UserData']['PlaybackPositionTicks'] == 20 * 60 * 10_000_000, [e.get('Name') for e in res_ep])
+s, _, b = req('GET', f'/jf/Users/{uid}/Items/Resume?IncludeItemTypes=Movie&Limit=20', token=tok)
+check('Resume de filmes nao traz episodio', s == 200 and all(i.get('Type', 'Movie') == 'Movie' for i in json.loads(b)['Items']))
+s, _, b = req('GET', f'/jf/Shows/NextUp?Limit=20&disableFirstEpisode=true&enableResumable=false&userId={uid}&Fields={EP_FIELDS}&EnableUserData=true', token=tok)
+check('GET /Shows/NextUp (enableResumable=false): vazio enquanto T1:E2 esta pela metade', s == 200 and json.loads(b)['Items'] == [], s)
+ep = {(e['ParentIndexNumber'], e['IndexNumber']): e['Id'] for e in eps}
+s, _, b = req('GET', f'/jf/Items/{ep.get((1, 2), "x")}?userId={uid}', token=tok)
+one = json.loads(b) if s == 200 else {}
+check('GET /Items/{episodio}: SeriesName, numeros e ParentBackdropItemId', one.get('SeriesName') == 'Sinal Fraco' and one.get('IndexNumber') == 2 and
+      one.get('ParentIndexNumber') == 1 and one.get('ParentBackdropItemId') == sid, s)
+s, h, _ = req('GET', f'/jf/Items/{ep.get((2, 1), "x")}/Images/Primary?maxWidth=640&quality=85', token=tok)
+check('cena do episodio (Images/Primary) -> imagem', s == 200 and h.get('Content-Type', '').startswith('image/'), s)
+s, h, _ = req('GET', f'/jf/Items/{sid}/Images/Backdrop/0?maxWidth=1280&tag=tvbackdrop', token=tok)
+check('fundo da serie (Images/Backdrop/0) -> imagem', s == 200 and h.get('Content-Type', '').startswith('image/'), s)
+s, h, _ = req('GET', f'/jf/Items/{sid}/Images/Primary?maxWidth=300', token=tok)
+check('poster da serie -> imagem', s == 200 and h.get('Content-Type', '').startswith('image/'), s)
+s, _, b = req('POST', f'/jf/UserItems/{ep.get((1, 2), "x")}/UserData?userId={uid}', {'PlaybackPositionTicks': 0}, token=tok)
+check('"Tirar de Continue assistindo": UserData PlaybackPositionTicks 0', s == 200 and json.loads(b).get('PlaybackPositionTicks') == 0, s)
+s, _, b = req('GET', f'/jf/Users/{uid}/Items/Resume?IncludeItemTypes=Episode&MediaTypes=Video&Limit=20', token=tok)
+check('...e o episodio sai do Resume', s == 200 and json.loads(b)['Items'] == [])
+s, _, b = req('GET', f'/jf/Shows/NextUp?Limit=20&disableFirstEpisode=true&enableResumable=false&userId={uid}', token=tok)
+check('...e o NextUp passa a dar T1:E2 (depois do T1:E1 visto)', s == 200 and [i['Id'] for i in json.loads(b)['Items']] == [ep.get((1, 2))])
+s, _, b = req('POST', f'/jf/UserPlayedItems/{sid}?userId={uid}', token=tok)
+check('marcar a serie como vista (UserPlayedItems na serie) -> 200', s == 200, s)
+s, _, b = req('GET', f'/jf/Items?userId={uid}&IncludeItemTypes=Series&Recursive=true&EnableUserData=true', token=tok)
+check('...UserData da serie: Played', s == 200 and json.loads(b)['Items'][0]['UserData'].get('Played') is True, s)
+req('POST', '/mock/reset')
+
 req('POST', '/mock/reset')
 s, e = api('GET', '/estado', token=tok)
 check('/mock/reset volta a API ao exemplo', s == 200 and LLL not in e['notas'] and len(e['pedidos']) == 1 and

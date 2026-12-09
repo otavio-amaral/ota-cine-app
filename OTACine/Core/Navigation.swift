@@ -30,6 +30,8 @@ enum AppTab: String, CaseIterable, Hashable, Sendable {
 /// Páginas empilhadas dentro de uma aba (`#/filme/{id}`, `#/todos`, `#/genero/{g}`, `#/colecao/{key}`).
 enum Route: Hashable, Sendable {
     case movie(id: String)
+    /// Página da série (`#/serie/{id}`, spec/telas.md T9).
+    case series(id: String)
     case grid(GridKind)
     /// "Meu diário" (spec/recursos.md §5.2).
     case diario
@@ -149,9 +151,80 @@ final class Router: ObservableObject {
         setPath(currentPath + [route], for: tab)
     }
 
-    /// Abre o Detalhe de um filme na aba atual.
+    /// Diz se um Id é de série/episódio/temporada conhecido em memória e qual página de série abrir
+    /// (o AppState liga a `LibraryStore.libraryItem(id:)?.seriesPageId`).
+    var seriesPageFor: ((String) -> String?)?
+
+    /// Abre o Detalhe de um filme na aba atual. Id de série ou de episódio que já está em memória
+    /// abre a página da série; os outros o Detalhe resolve depois de carregar
+    /// (`redirectMovieToSeries`, o `location.replace` do web).
     func openMovie(_ id: String) {
+        if let sid = seriesPageFor?(id) {
+            push(.series(id: sid))
+            return
+        }
+        zoomSources[id] = nil
         push(.movie(id: id))
+    }
+
+    /// Origem do zoom do cartaz por filme (telas.md §2.15); só o cartaz tocado grava.
+    private var zoomSources: [String: String] = [:]
+
+    /// A origem do zoom da página `.movie(id)` (nil = a página entra sem zoom).
+    func zoomSource(for movieId: String) -> String? {
+        zoomSources[movieId]
+    }
+
+    /// Toque num cartaz de filme com o zoom ligado (iOS 18+, sem Reduzir movimento): empilha
+    /// com animação, e a página cresce a partir do cartaz `sourceID`. Série/episódio e os
+    /// aparelhos sem o zoom seguem o caminho de sempre (`openItem`, sem animação).
+    func openMovieFromPoster(_ item: BaseItem, sourceID: String) {
+        guard PosterZoom.isSupported, item.seriesPageId == nil, seriesPageFor?(item.id) == nil else {
+            openItem(item)
+            return
+        }
+        isAvatarMenuOpen = false
+        zoomSources[item.id] = sourceID
+        let p = currentPath + [.movie(id: item.id)]
+        switch tab {
+        case .inicio: homePath = p
+        case .buscar: searchPath = p
+        case .lista: listPath = p
+        }
+    }
+
+    /// Abre a página da série na aba atual (`#/serie/{id}`).
+    func openSeries(_ id: String) {
+        push(.series(id: id))
+    }
+
+    /// Cartaz/resultado de qualquer tipo (`hrefOf(m)` do web): série → a página dela; episódio ou
+    /// temporada → a página da série; filme → o Detalhe.
+    func openItem(_ item: BaseItem) {
+        if let sid = item.seriesPageId {
+            push(.series(id: sid))
+        } else {
+            openMovie(item.id)
+        }
+    }
+
+    /// `#/serie/{id}` que não era série (filme, ou episódio/temporada de outra série): troca a
+    /// página `.series(id)` da pilha de `tab` por `route`, sem empilhar (o
+    /// `location.replace(hrefOf(m))` do web na página da série).
+    func replaceSeriesRoute(seriesId: String, with route: Route, in tab: AppTab) {
+        var p = path(for: tab)
+        guard let i = p.lastIndex(of: .series(id: seriesId)) else { return }
+        p[i] = route
+        setPath(p, for: tab)
+    }
+
+    /// `#/filme/{id}` que era série ou episódio: troca a página `.movie(id)` da pilha de `tab` pela
+    /// da série, sem empilhar (o `location.replace(hrefOf(m))` do web).
+    func redirectMovieToSeries(movieId: String, seriesId: String, in tab: AppTab) {
+        var p = path(for: tab)
+        guard let i = p.lastIndex(of: .movie(id: movieId)) else { return }
+        p[i] = .series(id: seriesId)
+        setPath(p, for: tab)
     }
 
     /// Abre uma página em grade na aba atual.
@@ -209,6 +282,19 @@ final class ChromeState: ObservableObject {
 
     func isSolid(_ tab: AppTab) -> Bool { solid[tab] ?? false }
 
+    /// Cor ambiente (telas.md §2.15) por página (`AmbientKey`): a raiz da Início e cada filme.
+    @Published private(set) var tints: [String: AmbientRGB] = [:]
+
+    func setTint(_ tint: AmbientRGB?, key: String) {
+        if tints[key] != tint { tints[key] = tint }
+    }
+
+    /// A cor da página no topo da aba (nil = breu).
+    func tint(for tab: AppTab, route: Route?) -> AmbientRGB? {
+        guard let key = AmbientKey.make(tab: tab, route: route) else { return nil }
+        return tints[key]
+    }
+
     func setSolid(_ value: Bool, for tab: AppTab) {
         if (solid[tab] ?? false) != value || solid[tab] == nil {
             solid[tab] = value
@@ -251,6 +337,11 @@ extension EnvironmentValues {
 
 // MARK: - ScrollView padrão das páginas
 
+/// Nome do espaço de coordenadas da rolagem da página (o parallax do topo lê a rolagem nele).
+enum OTAPageScroll {
+    static let space = "ota.page.scroll"
+}
+
 /// ScrollView vertical de página. Use como raiz rolável de TODA tela (Home, Detalhe, Buscar,
 /// Minha lista, Grade). Ela:
 /// - ignora a área segura (o conteúdo começa no topo da tela, sob a status bar; use
@@ -268,7 +359,7 @@ struct OTAScrollView<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var solid = false
 
-    private let spaceName = "ota.page.scroll"
+    private let spaceName = OTAPageScroll.space
     private let topID = "ota.page.top"
 
     init(showsIndicators: Bool = true, @ViewBuilder content: () -> Content) {

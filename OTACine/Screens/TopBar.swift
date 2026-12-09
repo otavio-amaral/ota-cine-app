@@ -21,6 +21,9 @@ struct TopBar: View {
 
     var body: some View {
         let solid = chrome.isSolid(router.tab)
+        // Sólida na cor ambiente da página (tint 78%, telas.md §2.15); fora da Início e do
+        // Detalhe, o breu de sempre.
+        let tint = chrome.tint(for: router.tab, route: router.currentRoute) ?? AmbientRGB.breu
         let barHeight: CGFloat = 58 + metrics.safeTop
         let fade: Animation? = reduceMotion ? nil : Animation.cssEase(0.3)
 
@@ -41,9 +44,10 @@ struct TopBar: View {
                         .animation(nil, value: solid)
                 }
                 Rectangle()
-                    .fill(Color(rgba: 14, 11, 12, reduceTransparency ? 0.96 : 0.78))
+                    .fill(tint.color(reduceTransparency ? 0.96 : 0.78))
                     .opacity(solid ? 1 : 0)
                     .animation(fade, value: solid)
+                    .animation(reduceMotion ? nil : Animation.otaEase(1.1), value: tint)
             }
             .frame(height: barHeight)
             .overlay(alignment: .bottom) {

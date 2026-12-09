@@ -2757,8 +2757,9 @@ class Handler(BaseHTTPRequestHandler):
         self._list(ids[:limit] if limit else ids, len(ids))
 
     def next_up(self):
-        """Por série: o episódio depois do último visto; se o último mexido está pela metade, ele mesmo.
-        Série nunca começada só entra sem disableFirstEpisode."""
+        """Como o Jellyfin: por série, o primeiro episódio não visto depois do último visto (Played,
+        pela data). Se ele está pela metade, só entra com enableResumable (padrão true). Série sem
+        episódio visto só entra sem disableFirstEpisode (o primeiro episódio)."""
         lib, q = self.lib, self.q
         only = q.get('seriesid')
         first_ok = q.get('disablefirstepisode', 'false').lower() != 'true'
@@ -2768,21 +2769,22 @@ class Handler(BaseHTTPRequestHandler):
             if only and sid != only:
                 continue
             eps = lib.episodes_of(sid)
-            touched = [e for e in eps if lib.ud(e).get('LastPlayedDate')]
-            if not touched:
-                if first_ok and eps:
-                    out.append((eps[0], ''))
+            played = [e for e in eps if lib.ud(e).get('Played')]
+            if not played:
+                if not (first_ok and eps):
+                    continue
+                cand, when = eps[0], ''
+            else:
+                last = max(played, key=lambda e: lib.ud(e).get('LastPlayedDate') or '')
+                when = lib.ud(last).get('LastPlayedDate') or ''
+                nxt = [e for e in eps[eps.index(last) + 1:] if not lib.ud(e).get('Played')]
+                if not nxt:
+                    continue
+                cand = nxt[0]
+            u = lib.ud(cand)
+            if u.get('PlaybackPositionTicks') and not resumable_ok:
                 continue
-            last = max(touched, key=lambda e: lib.ud(e)['LastPlayedDate'])
-            u = lib.ud(last)
-            if not u.get('Played') and u.get('PlaybackPositionTicks'):
-                if resumable_ok:
-                    out.append((last, u['LastPlayedDate']))
-                continue
-            nxt = eps[eps.index(last) + 1:]
-            nxt = [e for e in nxt if not lib.ud(e).get('Played')]
-            if nxt:
-                out.append((nxt[0], u['LastPlayedDate']))
+            out.append((cand, max(when, u.get('LastPlayedDate') or '')))
         out.sort(key=lambda t: t[1], reverse=True)
         limit = int(q['limit']) if q.get('limit', '').isdigit() else None
         ids = [e for e, _ in out][:limit] if limit else [e for e, _ in out]
@@ -2809,6 +2811,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.not_found()
         self.drain()
         tok, user = self.me()
+        it = lib.items[iid]
+        if it.get('Type') in ('Series', 'Season') and self.command in ('POST', 'DELETE'):
+            # como o Jellyfin: marcar a série (ou a temporada) marca todos os episódios dela
+            eps = lib.episodes_of(it['SeriesId'], iid) if it['Type'] == 'Season' else lib.episodes_of(iid)
+            for e in eps:
+                if self.command == 'POST':
+                    lib.set_ud(e, Played=True, PlayCount=(lib.ud(e).get('PlayCount') or 0) + 1,
+                               PlaybackPositionTicks=0, LastPlayedDate=now_iso())
+                else:
+                    lib.set_ud(e, Played=False, PlaybackPositionTicks=0)
+            return self.json(lib.ud(iid))
         if self.command == 'POST':
             u = lib.ud(iid)
             self.casa.hist(user, 'visto', iid, None, self.device_name(tok))

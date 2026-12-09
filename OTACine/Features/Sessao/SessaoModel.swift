@@ -672,10 +672,28 @@ final class SessaoStore: ObservableObject {
 
     /// Liga a WebSocket, `POST /SyncPlay/New`, espera `GroupJoined`, manda um convite por pessoa
     /// (o mesmo `grupoId`, §2.8) e abre a sala. Sem pessoas: o grupo das Sessões abertas (§2.7).
-    private func criar(item: BaseItem, com pessoas: [CasaPessoa], inicio: Double = 0) async {
+    private func criar(item pedido: BaseItem, com pessoas: [CasaPessoa], inicio: Double = 0) async {
         guard let client = session.client else { return }
+        var item = pedido
+        // Série (Nossa lista, listas): a sessão é do episódio da vez (spec/telas.md T12).
+        if item.isSeries {
+            // Só a lista vazia diz "sem episódios"; erro de rede é o aviso de sempre.
+            do {
+                guard let escolhido = try await library.nextEpisode(seriesId: item.id) else {
+                    if session.isLoggedIn { toasts.show(OTAStrings.seriesNoEpisodes) }
+                    return
+                }
+                item = try await client.item(id: escolhido.episode.id)
+            } catch {
+                let jf = error as? JellyfinError
+                if jf != JellyfinError.unauthorized && jf != JellyfinError.cancelled {
+                    toasts.show(SessaoTexto.naoComecou)
+                }
+                return
+            }
+        }
         let g = comecar(client: client, criador: true, item: item, itemId: item.id,
-                        titulo: item.name, convidados: pessoas.map { $0.nome })
+                        titulo: item.fullName, convidados: pessoas.map { $0.nome })
         // Depois de `comecar` (que limpa o estado): o `SetNewQueue` sai daqui (§8).
         inicioSegundos = max(0, inicio)
         for p in pessoas {
@@ -685,8 +703,8 @@ final class SessaoStore: ObservableObject {
         let eu = SessaoTexto.nome(session.userName)
         // "Ota e Vi · Duna" / "Ota, Vi e Mãe · Duna": eu primeiro, com nome() (§0.3.2), como o site.
         let nome = pessoas.isEmpty
-            ? "\(eu) · \(item.name)"
-            : "\(SessaoTexto.nomes([eu] + pessoas.map { SessaoTexto.nome($0.nome) })) · \(item.name)"
+            ? "\(eu) · \(item.fullName)"
+            : "\(SessaoTexto.nomes([eu] + pessoas.map { SessaoTexto.nome($0.nome) })) · \(item.fullName)"
         aguardandoGrupo = true
         do {
             try await syncplay?.newGroup(name: nome)
@@ -699,7 +717,7 @@ final class SessaoStore: ObservableObject {
             var falharam: [String] = []
             for p in pessoas {
                 let id = try? await api.convidar(para: p.id, itemId: item.id, chave: item.movieKey,
-                                                 titulo: item.name, grupoId: grupo)
+                                                 titulo: String(item.fullName.prefix(200)), grupoId: grupo)
                 guard geracao == g else { return }
                 if let id {
                     enviados[p.nome.lowercased()] = id
@@ -1063,21 +1081,43 @@ final class SessaoStore: ObservableObject {
             p.sessaoReiniciar(em: start)
             return
         }
-        abrirPlayer(itemId: entry.itemId, start: start)
+        // A fila trocou de item com o player da sessão aberto (o próximo episódio, T12): ele
+        // sai sem encerrar a sessão (manda o Stopped dele) e o novo abre no lugar.
+        var substituido: PlayerModel?
+        if let p = player {
+            player = nil
+            p.sessaoDarLugar()
+            substituido = p
+        }
+        abrirPlayer(itemId: entry.itemId, start: start, substituido: substituido)
     }
 
-    private func abrirPlayer(itemId id: String, start: Double) {
-        guard let client = session.client else { return }
+    private func abrirPlayer(itemId id: String, start: Double, substituido: PlayerModel? = nil) {
+        guard let client = session.client else {
+            fecharSubstituido(substituido)
+            return
+        }
         itemId = id
         let g = geracao
         Task {
             do {
                 let full = try await client.item(id: id)
-                guard self.geracao == g, self.fase == .tocando else { return }
+                guard self.geracao == g, self.fase == .tocando else {
+                    self.fecharSubstituido(substituido)
+                    return
+                }
                 self.item = full
-                self.titulo = full.name
+                self.titulo = full.fullName
                 self.playback.playSessao(item: full, start: start)
+                // Não abriu (sem arquivo de vídeo, saiu da conta): o player que deu lugar já
+                // parou e não fecha sozinho; tira-o da tela e encerra a sessão, que ficou sem
+                // nada tocando.
+                if let substituido, self.playback.request?.item.id != full.id {
+                    self.fecharSubstituido(substituido)
+                    self.encerrar(avisarSaida: true)
+                }
             } catch {
+                self.fecharSubstituido(substituido)
                 guard self.geracao == g else { return }
                 let jf = error as? JellyfinError
                 if jf != JellyfinError.unauthorized && jf != JellyfinError.cancelled {
@@ -1086,6 +1126,29 @@ final class SessaoStore: ObservableObject {
                 self.encerrar(avisarSaida: true)
             }
         }
+    }
+
+    /// O player que deu lugar ao item novo já parou: se o novo não abriu, ele sai da tela.
+    private func fecharSubstituido(_ p: PlayerModel?) {
+        guard let p, playback.request?.id == p.request.id else { return }
+        playback.dismiss()
+    }
+
+    /// Próximo episódio (spec/telas.md T12, `requestNext` do web): troca a fila do grupo com o
+    /// episódio na posição 0; o `PlayQueue` que volta abre o episódio em todo mundo ao mesmo
+    /// tempo e a sessão continua. false = não está tocando numa sessão (o player avança sozinho).
+    func pedirProximo(_ next: BaseItem) -> Bool {
+        guard fase == .tocando, let sp = syncplay else { return false }
+        let g = geracao
+        Task {
+            do {
+                try await sp.setNewQueue(itemIds: [next.id], position: 0, startTicks: 0)
+            } catch {
+                guard self.geracao == g else { return }
+                self.toasts.show(OTAStrings.nextEpisodeFailed)
+            }
+        }
+        return true
     }
 
     // MARK: Player

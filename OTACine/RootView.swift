@@ -233,6 +233,8 @@ private struct TabStack<Root: View>: View {
     let root: Root
 
     @EnvironmentObject private var router: Router
+    /// Zoom do cartaz para a página do filme (telas.md §2.15), um por aba.
+    @Namespace private var zoomNamespace
 
     init(tab: AppTab, path: Binding<[Route]>, @ViewBuilder root: () -> Root) {
         self.tab = tab
@@ -257,6 +259,7 @@ private struct TabStack<Root: View>: View {
                 }
         }
         .environment(\.pageTab, tab)
+        .environment(\.posterZoomNamespace, zoomNamespace)
         .opacity(active ? 1 : 0)
         .allowsHitTesting(active)
         .accessibilityHidden(!active)
@@ -268,6 +271,9 @@ private struct TabStack<Root: View>: View {
         switch route {
         case .movie(let id):
             DetailView(itemId: id)
+                .posterZoomDestination(sourceID: router.zoomSource(for: id), in: zoomNamespace)
+        case .series(let id):
+            SeriesView(seriesId: id)
         case .grid(let kind):
             GridView(kind: kind)
         case .diario:

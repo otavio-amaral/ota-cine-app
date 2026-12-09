@@ -284,11 +284,13 @@ struct DetailPill: View {
 
 // MARK: - "Informações" (§2.12)
 
-private enum DetailFactValue {
+/// (Também usado nas Informações da página da série, `SeriesInfoBlock`.)
+enum DetailFactValue {
     case text(String)
     case rating(String)
-    /// Duração de um filme não começado, com "termina às HH:MM" (agora + duração).
-    case runtimeEnd(Double)
+    /// Duração com "termina às HH:MM" (agora + `endsIn`: a duração, ou o que falta num filme
+    /// começado; web v32/33, telas.md §2.7).
+    case runtimeEnd(Double, endsIn: Double)
 }
 
 /// "termina às 07:43" (`endAt(sec)`: agora + sec, pt-BR, 24 h com 2 dígitos).
@@ -305,7 +307,7 @@ enum DetailEndTime {
     }
 }
 
-private struct DetailFact: Identifiable {
+struct DetailFact: Identifiable {
     let term: String
     let value: DetailFactValue
     var id: String { term }
@@ -337,12 +339,10 @@ struct DetailInfoBlock: View {
             add("Lançamento", String(year))
         }
         if let ticks = item.runTimeTicks, ticks != 0 {
-            // Filme não começado: "2h 32min · termina às 07:43" (o horário anda a cada 20 s).
-            if item.hasResume {
-                add("Duração", OTAFormat.runtime(item.runtimeSec))
-            } else {
-                out.append(DetailFact(term: "Duração", value: .runtimeEnd(item.runtimeSec)))
-            }
+            // "2h 32min · termina às 07:43" (o horário anda a cada 20 s); num filme começado o
+            // horário conta o que falta (web v32/33: saiu da linha de continuar e veio para cá).
+            let endsIn = item.hasResume ? item.leftSec : item.runtimeSec
+            out.append(DetailFact(term: "Duração", value: .runtimeEnd(item.runtimeSec, endsIn: endsIn)))
         }
         if let code = item.ratingCode {
             out.append(DetailFact(term: "Classificação", value: .rating(code)))
@@ -401,7 +401,7 @@ struct DetailInfoBlock: View {
     }
 }
 
-private struct DetailFactRow: View {
+struct DetailFactRow: View {
     let fact: DetailFact
 
     init(fact: DetailFact) {
@@ -422,10 +422,10 @@ private struct DetailFactRow: View {
                     .multilineTextAlignment(.leading)
                     .screensLineBox(1.4, 15)
                     .fixedSize(horizontal: false, vertical: true)
-            case .runtimeEnd(let seconds):
+            case .runtimeEnd(let seconds, let endsIn):
                 // Os `[data-endat]` do web se atualizam a cada 20 s.
                 TimelineView(.periodic(from: .now, by: 20)) { context in
-                    Text(OTAFormat.runtime(seconds) + " · " + DetailEndTime.label(seconds: seconds, from: context.date))
+                    Text(OTAFormat.runtime(seconds) + " · " + DetailEndTime.label(seconds: endsIn, from: context.date))
                         .font(.ui(15))
                         .foregroundStyle(Color.gelo)
                         .multilineTextAlignment(.leading)

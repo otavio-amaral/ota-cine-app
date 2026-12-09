@@ -17,7 +17,8 @@ from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IDS = json.load(open(os.path.join(HERE, '..', 'screenshots', 'ids.json'), encoding='utf-8'))
-IDS = {k: v for k, v in IDS.items() if not k.startswith('_')}
+# so os filmes: as chaves tv_* sao da serie de teste (Sinal Fraco), usadas pelas capturas do iPhone
+IDS = {k: v for k, v in IDS.items() if not k.startswith('_') and not k.startswith('tv_')}
 # igual ao app.js
 FIELDS = 'Overview,Genres,ProductionYear,OfficialRating,CommunityRating,RunTimeTicks,Taglines,People,MediaSources,DateCreated,OriginalTitle'
 DEVICE = 'replaydevice0000000000000000000'

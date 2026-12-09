@@ -66,8 +66,10 @@ Como é HTTP, o app nativo precisa de `NSAllowsLocalNetworking` (ou de uma exce�
 | `GET /Items/{id}`, `GET /Users/{uid}/Items/{id}` | item completo, com `UserData` (ids de pessoas devolvem um item `Person`) |
 | `GET /Items/{id}/Similar`, `/Movies/{id}/Similar` | por gêneros em comum + mesma coleção; `limit` (padrão 12) |
 | `GET /UserItems/Resume`, `/Users/{uid}/Items/Resume`, `/Items/Latest`, `/UserViews`, `/Genres` | extras para o nativo |
+| `GET /Shows/{id}/Seasons`, `GET /Shows/{id}/Episodes` | série de teste "Sinal Fraco": temporadas em ordem; episódios temporada a temporada (`seasonId`, `season`, `startItemId`, `Limit`) |
+| `GET /Shows/NextUp` | como o Jellyfin: por série, o primeiro episódio não visto depois do último visto; pela metade só com `enableResumable` (padrão true); série sem episódio visto só sem `disableFirstEpisode`. `Resume` aceita `IncludeItemTypes=Episode` |
 | `POST\|DELETE /UserFavoriteItems/{id}`, `/Users/{uid}/FavoriteItems/{id}` | liga ou desliga `IsFavorite` na memória; devolve o `UserData` |
-| `POST\|DELETE /UserPlayedItems/{id}`, `/Users/{uid}/PlayedItems/{id}` | assistido / não assistido |
+| `POST\|DELETE /UserPlayedItems/{id}`, `/Users/{uid}/PlayedItems/{id}` | assistido / não assistido (numa série ou temporada, marca todos os episódios dela, como o Jellyfin) |
 | `GET\|POST /UserItems/{id}/UserData` | ler / gravar UserData |
 | `POST /Sessions/Playing`, `/Playing/Progress`, `/Playing/Stopped` | grava `PositionTicks` na memória (o log mostra filme, posição, áudio, legenda e modo). Ao parar com 90% ou mais do `RunTimeTicks`, marca como assistido |
 | `POST /Sessions/Logout`, `/Library/Refresh`, `/Sessions/Capabilities[/Full]`, `/Sessions/Playing/Ping`; `DELETE /Videos/ActiveEncodings` | 204 |
@@ -155,6 +157,8 @@ python tools/mockjf/make_fixtures.py --no-video   # só JSON + imagens
 python tools/mockjf/make_fixtures.py --no-images  # só JSON + vídeo, mantendo as imagens
 ```
 
+- **Série "Sinal Fraco"** (criada pelo `server.py`, fora do `library.json`): 2 temporadas, 5 episódios; T1:E1 visto e T1:E2 parado
+  em 20 min (voltam assim no `/mock/reset`). Ids estáveis (md5 de `tv:<nome>`), com as chaves `tv_*` em `ids.json`.
 - **Ids:** vêm de `tools/screenshots/ids.json` (chave curta → id de 32 hex), o mesmo arquivo que o CI usa.
 - **15 filmes**, com os títulos da biblioteca real: os 8 Harry Potter, Jogos Vorazes (Cantiga 2023, Esperança - O Final 2015),
   Homem-Aranha (No Aranhaverso 2018, Através do Aranhaverso 2023), Devoradores de Estrelas 2026, La La Land 2016, Incêndios 2010.

@@ -784,4 +784,4 @@ Chave de série, temporada e episódio: **sempre `item:<Id>`**, nunca `tmdb:` (o
 - **⋯ da série**: "Assistir T1:E2 do começo" (se pela metade), "Marcar a série como vista/não vista", "Tirar de Continue assistindo", "Transmitir T1:E2 na TV".
 - **Tirar de Continue assistindo**: zera a posição do episódio pela metade e esconde a série do Continue assistindo neste aparelho (`cine.tvHide.<userId>`), com Desfazer (devolve a posição). Volta sozinha quando a pessoa toca um episódio dela.
 - **"Você dormiu em…"** (Modo cama) vale também para episódios.
-- **Continua só para filmes**: Diário/vistos do ano, Chegou e Pedidos, "Sem trapaça".
+- **Continua só para filmes**: Diário/vistos do ano, Chegou e Pedidos, "Sem trapaça". *Divergência conhecida:* o site (web v35, `play()`) pergunta o "Sem trapaça" também ao tocar um episódio sozinho, usando a série (`item:<IdDaSérie>`) quando ela está na Nossa lista; o app do iPhone segue esta spec e só pergunta para filmes. Não "corrigir" o iPhone para igualar o site sem antes mudar esta linha.

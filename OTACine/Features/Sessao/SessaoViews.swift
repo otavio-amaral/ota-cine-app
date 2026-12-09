@@ -102,7 +102,7 @@ struct SessaoPessoasSheet: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 28)
                 .padding(.horizontal, OTALayout.gutter)
-            Text(item.name)
+            Text(item.fullName)
                 .font(.ui(15, .semibold))
                 .foregroundStyle(Color.cinza)
                 .lineLimit(1)

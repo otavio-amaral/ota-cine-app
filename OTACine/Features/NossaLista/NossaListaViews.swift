@@ -267,7 +267,8 @@ struct NossaListaPrateleiras: View {
     @Environment(\.metrics) private var metrics
 
     var body: some View {
-        let lista = nossa.prateleiras(library.movies)
+        // Filmes e séries (`homeAfterList` com `movies.concat(series)` do web v35, T12).
+        let lista = nossa.prateleiras(library.moviesAndSeries)
         let pw = metrics.posterWidth
         ForEach(lista) { p in
             Shelf(NossaListaTexto.prateleira(p.nome), items: p.itens, itemWidth: pw) { m in

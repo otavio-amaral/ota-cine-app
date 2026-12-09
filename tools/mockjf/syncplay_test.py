@@ -452,6 +452,17 @@ def main():
     check('B fechou a WebSocket: A recebe UserLeft "Vi"', ul and ul['Data']['Data'] == 'Vi', ul)
     s, b = A.http('GET', f'/jf/SyncPlay/{g2}')
     check('...e o grupo segue so com ota', s == 200 and json.loads(b)['Participants'] == ['ota'])
+    # proximo episodio na Sessao (T12): fila nova com os episodios, do comeco
+    s, b = A.http('GET', '/jf/Items?IncludeItemTypes=Series&Recursive=true')
+    sid = (json.loads(b)['Items'] or [{}])[0].get('Id', 'x') if s == 200 else 'x'
+    s, b = A.http('GET', f'/jf/Shows/{sid}/Episodes')
+    eids = [e['Id'] for e in json.loads(b)['Items']][3:] if s == 200 else []
+    check('SetNewQueue com dois episodios -> 204', len(eids) == 2 and
+          A.sp('SetNewQueue', {'PlayingQueue': eids, 'PlayingItemPosition': 0, 'StartPositionTicks': 0}) == 204)
+    q = wa.expect(upd('PlayQueue'))
+    qd = (q or {}).get('Data', {}).get('Data', {})
+    check('...PlayQueue NewPlaylist com os episodios, no primeiro', qd.get('Reason') == 'NewPlaylist' and
+          [x.get('ItemId') for x in qd.get('Playlist') or []] == eids and qd.get('PlayingItemIndex') == 0, qd)
     A.sp('Leave')
     wa.expect(upd('GroupLeft'))
     s, b = A.http('GET', f'/jf/SyncPlay/{g2}')

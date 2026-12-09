@@ -277,15 +277,17 @@ final class ComunidadeStore: ObservableObject {
 
     /// O filme na biblioteca pelo `itemId` ou, se o arquivo foi trocado, pela chave (§0.1).
     func item(itemId: String?, chave: String?) -> BaseItem? {
-        if let itemId, let m = library.movie(id: itemId) { return m }
+        // Filmes e séries (o `C.movies()` do web v35: listas e resenhas de séries, spec/telas.md T12).
+        if let itemId, let m = library.movie(id: itemId) ?? library.seriesItem(id: itemId) { return m }
         guard let chave, !chave.isEmpty else { return nil }
-        if indiceRevisao != library.revision || (indicePorChave.isEmpty && !library.movies.isEmpty) {
+        if indiceRevisao != library.revision || (indicePorChave.isEmpty && !library.moviesAndSeries.isEmpty) {
             var idx: [String: String] = [:]
             for m in library.movies { idx[m.movieKey] = m.id }
+            for s in library.series where idx[s.movieKey] == nil { idx[s.movieKey] = s.id }
             indicePorChave = idx
             indiceRevisao = library.revision
         }
-        return indicePorChave[chave].flatMap { library.movie(id: $0) }
+        return indicePorChave[chave].flatMap { library.movie(id: $0) ?? library.seriesItem(id: $0) }
     }
 
     /// Já vi o filme (o spoiler aparece direto): visto no Jellyfin ou a própria resenha existe.
