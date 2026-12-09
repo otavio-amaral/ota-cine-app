@@ -551,12 +551,15 @@ struct OTAPlayButton: View {
     let item: BaseItem
     let width: CGFloat?
     let compact: Bool
+    /// Texto da linha de cima com posição salva ("Continuar"; na série, "Continuar T1:E2").
+    let resumeTitle: String
     let action: () -> Void
 
-    init(item: BaseItem, width: CGFloat? = nil, compact: Bool = false, action: @escaping () -> Void) {
+    init(item: BaseItem, width: CGFloat? = nil, compact: Bool = false, resumeTitle: String = "Continuar", action: @escaping () -> Void) {
         self.item = item
         self.width = width
         self.compact = compact
+        self.resumeTitle = resumeTitle
         self.action = action
     }
 
@@ -578,9 +581,10 @@ struct OTAPlayButton: View {
             VStack(spacing: 5) {
                 HStack(spacing: compact ? 6 : 8) {
                     OTAIcon(.play, size: 17)
-                    Text("Continuar")
+                    Text(resumeTitle)
                         .font(.ui(compact ? 16 : 17, .bold))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
                 .foregroundStyle(Color.black)
                 HStack(spacing: 7) {
@@ -608,7 +612,7 @@ struct OTAPlayButton: View {
             .contentShape(shape)
         }
         .buttonStyle(.pressBtn)
-        .accessibilityLabel("Continuar")
+        .accessibilityLabel(resumeTitle)
         .accessibilityValue(left)
     }
 }

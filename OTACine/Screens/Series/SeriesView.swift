@@ -303,10 +303,6 @@ struct SeriesHero: View {
             }
             actions
                 .padding(.top, 4)
-            if let next, next.kind == .resume {
-                resumeLine(next.episode)
-                    .padding(.top, -4)
-            }
             // Nota do curador (recursos.md §3, `detailNote` do web): embaixo dos botões, com a
             // chave da série (`item:<Id>`, T12).
             NotaCuradorBloco(item: series)
@@ -355,8 +351,18 @@ struct SeriesHero: View {
         let compacta = nossa && metrics.width <= 420
         return HStack(spacing: compacta ? 8 : 12) {
             if let next {
-                OTAButton(next.buttonTitle, icon: .play, kind: .white, width: .infinity, compact: compacta) {
-                    playback.play(itemId: next.episode.id, start: next.start, origin: ToastFocus.play(series.id))
+                // Pela metade: o botão de duas linhas do Detalhe ("Continuar T1:E2" + barra e
+                // "Faltam …" dentro), como o `btn--resume` do web.
+                Group {
+                    if next.kind == .resume {
+                        OTAPlayButton(item: next.episode, width: .infinity, compact: compacta, resumeTitle: next.buttonTitle) {
+                            playback.play(itemId: next.episode.id, start: next.start, origin: ToastFocus.play(series.id))
+                        }
+                    } else {
+                        OTAButton(next.buttonTitle, icon: .play, kind: .white, width: .infinity, compact: compacta) {
+                            playback.play(itemId: next.episode.id, start: next.start, origin: ToastFocus.play(series.id))
+                        }
+                    }
                 }
                 .accessibilityLabel(SeriesHero.playLabel(next))
                 .toastFocusTarget(ToastFocus.play(series.id))
@@ -846,7 +852,7 @@ struct SeriesMoreMenu: View {
                 Button {
                     library.unresumeSeries(series, episodes: episodes)
                 } label: {
-                    Label("Tirar de Continue assistindo", systemImage: "minus.circle")
+                    Label("Tirar de Continue assistindo", systemImage: "trash")
                 }
             }
             if let episode, cast.showsButton {
@@ -890,7 +896,7 @@ struct SeriesMoreMenu: View {
         out.append(DemoMenuEntry(title: seen ? "Marcar a série como não vista" : "Marcar a série como vista",
                                  systemImage: seen ? "eye.slash" : "eye"))
         if inContinue {
-            out.append(DemoMenuEntry(title: "Tirar de Continue assistindo", systemImage: "minus.circle"))
+            out.append(DemoMenuEntry(title: "Tirar de Continue assistindo", systemImage: "trash"))
         }
         if let episodeLabel, cast {
             out.append(DemoMenuEntry(title: "Transmitir \(episodeLabel) na TV", systemImage: "tv"))
