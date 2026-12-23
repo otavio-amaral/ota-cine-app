@@ -202,7 +202,9 @@ struct HomeSeriesTile: View {
 
     var body: some View {
         let episode = library.tvUpNext.first(where: { $0.seriesId == series.id })
-        HomeArtTile(item: series, width: width, subtitle: HomeSeriesText.subtitle(series),
+        // Com a pílula ao lado só cabe o número de temporadas.
+        HomeArtTile(item: series, width: width,
+                    subtitle: HomeSeriesText.subtitle(series, short: episode != nil),
                     playTitle: episode.map { HomeSeriesText.playTitle($0) },
                     playFocus: "arte:" + series.id) {
             if let episode {
@@ -215,7 +217,8 @@ struct HomeSeriesTile: View {
 /// Textos das séries no destaque e nas artes.
 enum HomeSeriesText {
     /// "2024 · 2 temporadas"
-    static func subtitle(_ s: BaseItem) -> String {
+    static func subtitle(_ s: BaseItem, short: Bool = false) -> String {
+        if short, let n = s.childCount, n > 0 { return OTAFormat.plural(n, "temporada", "temporadas") }
         var parts: [String] = []
         if let y = s.productionYear { parts.append(String(y)) }
         if let n = s.childCount, n > 0 { parts.append(OTAFormat.plural(n, "temporada", "temporadas")) }

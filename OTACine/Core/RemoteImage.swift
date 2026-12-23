@@ -113,11 +113,14 @@ struct RemoteImage: View {
                 }
             }
         case .fit:
-            if let image, loadedURL == url {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .opacity(visible ? 1 : 0)
+            // O ZStack existe mesmo vazio: sem ele o `.task` não dispara e a imagem nunca baixa.
+            ZStack {
+                if let image, loadedURL == url {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .opacity(visible ? 1 : 0)
+                }
             }
         }
     }

@@ -204,8 +204,8 @@ struct ComunidadePerfilView: View {
                             .disabled(filme == nil)
                             .accessibilityLabel(filme?.name ?? f.titulo ?? "")
                         }
-                        Spacer(minLength: 0)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding(.horizontal, OTALayout.gutter)

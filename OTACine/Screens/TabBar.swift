@@ -60,6 +60,8 @@ private struct TabBarItem: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 OTAIcon(tab.glyph, size: 24, strokeWidth: CGFloat(active ? 2.3 : 1.9))
+                    // Ativa: ícone em vermelho claro e nome em gelo (styles v40).
+                    .foregroundStyle(active ? Color(rgba: 255, 90, 98, 1) : Color(rgba: 238, 240, 248, 0.78))
                     .overlay(alignment: .topTrailing) {
                         if ponto {
                             Circle().fill(Color.vermelho).frame(width: 8, height: 8).offset(x: 4, y: -2)
@@ -75,7 +77,7 @@ private struct TabBarItem: View {
             .padding(.horizontal, pequena ? 0 : 4)
             .padding(.bottom, 6)
             .frame(maxWidth: .infinity)
-            .foregroundStyle(active ? Color.vermelho : Color(rgba: 238, 240, 248, 0.78))
+            .foregroundStyle(active ? Color.gelo : Color(rgba: 238, 240, 248, 0.78))
             .background(Capsule().fill(active ? Color.otaFill : Color.clear))
             .contentShape(Capsule())
             .animation(reduceMotion ? nil : Animation.cssEase(0.25), value: active)

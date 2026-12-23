@@ -530,13 +530,13 @@ private struct SeriesEpisodesRow: View {
     let cardWidth: CGFloat
 
     @State private var position: String?
+    /// O episódio da vez em que a fileira já parou (voltar para a página mantém a rolagem).
+    @State private var aligned: String?
 
-    init(episodes: [BaseItem], nextId: String?, cardWidth: CGFloat) {
-        self.episodes = episodes
-        self.nextId = nextId
-        self.cardWidth = cardWidth
-        let start = episodes.first(where: { $0.id == nextId })?.id
-        _position = State(initialValue: start)
+    /// O episódio da vez, se é desta temporada e não é o primeiro (que já está na margem).
+    private var start: String? {
+        guard let i = episodes.firstIndex(where: { $0.id == nextId }), i > 0 else { return nil }
+        return episodes[i].id
     }
 
     var body: some View {
@@ -554,6 +554,14 @@ private struct SeriesEpisodesRow: View {
         .contentMargins(.horizontal, OTALayout.gutter, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollPosition(id: $position)
+        // Depois do primeiro desenho: antes dele a posição pedida se perde.
+        .task(id: start) {
+            guard let start, start != aligned else { return }
+            try? await Task.sleep(nanoseconds: 60_000_000)
+            guard !Task.isCancelled else { return }
+            aligned = start
+            position = start
+        }
     }
 }
 

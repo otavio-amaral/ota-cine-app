@@ -115,6 +115,8 @@ enum HomeCatalog {
         t = t.replacingOccurrences(of: "[:,\\-]+$", with: "", options: .regularExpression)
         t = t.replacingOccurrences(of: "( (e|o|a|de|do|da|no|na))+$", with: "",
                                    options: [.regularExpression, .caseInsensitive])
+        // "Jogos Vorazes: A" perde o "A" e deixaria os dois-pontos soltos.
+        t = t.replacingOccurrences(of: "[:,\\- ]+$", with: "", options: .regularExpression)
         t = t.trimmingCharacters(in: .whitespacesAndNewlines)
         return t.count > c.name.count ? t : c.name
     }

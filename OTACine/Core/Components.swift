@@ -589,24 +589,14 @@ struct OTAPlayButton: View {
                         .minimumScaleFactor(0.8)
                 }
                 .foregroundStyle(Color.black)
-                HStack(spacing: 7) {
-                    if pct > 0 {
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.black.opacity(0.16))
-                            Capsule().fill(Color.vermelho)
-                                .frame(width: 46 * CGFloat(min(100, max(0, pct)) / 100))
-                        }
-                        .frame(width: 46, height: 3)
-                        .clipShape(Capsule())
-                    }
-                    Text(left)
-                        .font(.ui(11, .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.black.opacity(0.58))
-                        .lineLimit(1)
+                // Botão estreito (quatro ações ao lado): a barra encolhe antes de cortar o texto.
+                ViewThatFits(in: .horizontal) {
+                    leftRow(left, pct: pct, bar: 46)
+                    leftRow(left, pct: pct, bar: 26)
+                    leftRow(left, pct: 0, bar: 0)
                 }
             }
-            .padding(.horizontal, compact ? 14 : 22)
+            .padding(.horizontal, compact || grows ? 14 : 22)
             .frame(height: 50)
             .frame(width: fixed)
             .frame(maxWidth: grows ? .infinity : nil)
@@ -616,6 +606,26 @@ struct OTAPlayButton: View {
         .buttonStyle(.pressBtn)
         .accessibilityLabel(resumeTitle)
         .accessibilityValue(left)
+    }
+
+    /// A barra (`bar` pt de largura) e "Faltam 48min".
+    private func leftRow(_ left: String, pct: Double, bar: CGFloat) -> some View {
+        HStack(spacing: 7) {
+            if pct > 0 {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.black.opacity(0.16))
+                    Capsule().fill(Color.vermelho)
+                        .frame(width: bar * CGFloat(min(100, max(0, pct)) / 100))
+                }
+                .frame(width: bar, height: 3)
+                .clipShape(Capsule())
+            }
+            Text(left)
+                .font(.ui(11, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Color.black.opacity(0.58))
+                .lineLimit(1)
+        }
     }
 }
 

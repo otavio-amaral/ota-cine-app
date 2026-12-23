@@ -383,7 +383,7 @@ struct ComunidadeEscreverSheet: View {
                     .foregroundStyle(Color.cinza)
                     .padding(.top, 28)
                 (Text(OTAText.nobrName(escrita.titulo)).foregroundColor(Color.gelo)
-                    + Text(escrita.ano.map { "  \($0)" } ?? "").font(.ui(17, .medium)).foregroundColor(Color.cinza))
+                    + Text(verbatim: escrita.ano.map { "  " + String($0) } ?? "").font(.ui(17, .medium)).foregroundColor(Color.cinza))
                     .font(.ui(26, .heavy))
                     .tracking(-0.4)
                     .fixedSize(horizontal: false, vertical: true)
