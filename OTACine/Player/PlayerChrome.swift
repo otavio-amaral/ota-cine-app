@@ -123,6 +123,8 @@ struct PlayerTopBar: View {
     @EnvironmentObject private var sessao: SessaoStore
     /// O administrador tem "Marcar cena pós-créditos aqui" no menu (recursos.md §3).
     @EnvironmentObject private var casa: CasaStore
+    @EnvironmentObject private var dublagem: DublagemStore
+    @EnvironmentObject private var bolao: BolaoStore
 
     /// `#pPip` só aparece com suporte no aparelho (nas capturas, `-OTADemoShowPiP` o mostra
     /// mesmo no simulador, que não tem PiP, para conferir a pílula com três botões).
@@ -224,10 +226,12 @@ struct PlayerTopBar: View {
                     model.abrirElenco()
                 }
             }
-            PlayerAcaoBotao(forma: .cena, titulo: CenaTexto.guardar,
+            // Com a dublagem ou o bolão no servidor, "Esta cena" abre as opções (§14 e §15).
+            let temOpcoes = dublagem.disponivel || bolao.disponivel
+            PlayerAcaoBotao(forma: .cena, titulo: temOpcoes ? EstaCenaTexto.titulo : CenaTexto.guardar,
                             mostraTexto: mostraTexto,
                             ocupado: model.guardandoCena) {
-                model.guardarCena()
+                if temOpcoes { model.abrirEstaCena() } else { model.guardarCena() }
             }
         }
     }

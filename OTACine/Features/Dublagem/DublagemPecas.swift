@@ -323,8 +323,8 @@ struct DublagemTitulo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(titulo)
-                .font(.ui(33.6, .heavy))
-                .tracking(-0.84)
+                .font(.ui(33.6, .bold))
+                .tracking(-1.18)
                 .foregroundStyle(Color.gelo)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

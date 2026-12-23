@@ -42,7 +42,7 @@ final class DublagemRelogio: NSObject {
 final class DublagemOuvinte {
     private let token: NSObjectProtocol
 
-    init(_ nome: Notification.Name, objeto: Any? = nil, _ acao: @escaping (Notification) -> Void) {
+    init(_ nome: Notification.Name, objeto: Any? = nil, _ acao: @escaping @Sendable (Notification) -> Void) {
         token = NotificationCenter.default.addObserver(forName: nome, object: objeto, queue: .main, using: acao)
     }
 
@@ -78,6 +78,9 @@ final class DublagemPalco: ObservableObject {
 
     private let relogio = DublagemRelogio()
     private var alvo: Double?
+    /// Busca pedida antes de o vídeo abrir (o AVPlayer só aceita depois), e se é para tocar em seguida.
+    private var aoAbrir: Double?
+    private var seguirAoAbrir = false
     private var senha = 0
     private var fundo: DublagemOuvinte?
     private var fimDoItem: DublagemOuvinte?
@@ -98,7 +101,7 @@ final class DublagemPalco: ObservableObject {
         relogio.ligar()
         guard fundo == nil else { return }
         fundo = DublagemOuvinte(UIApplication.didEnterBackgroundNotification) { [weak self] _ in
-            Task { @MainActor in self?.pausar() }
+            Task { @MainActor [weak self] in self?.pausar() }
         }
     }
 
@@ -113,13 +116,13 @@ final class DublagemPalco: ObservableObject {
     func carregar(_ url: URL, em ponto: Double = 0, seguir: Bool = false) {
         let item = AVPlayerItem(url: url)
         fimDoItem = DublagemOuvinte(.AVPlayerItemDidPlayToEndTime, objeto: item) { [weak self] _ in
-            Task { @MainActor in self?.acabou = true }
+            Task { @MainActor [weak self] in self?.acabou = true }
         }
         player.replaceCurrentItem(with: item)
         falhou = false
         pronto = true
+        seguirAoAbrir = seguir
         buscar(ponto)
-        if seguir { player.play() }
     }
 
     func naoCarregou() { falhou = true }
@@ -132,6 +135,7 @@ final class DublagemPalco: ObservableObject {
     }
 
     func pausar() {
+        seguirAoAbrir = false
         if player.rate != 0 { player.pause() }
     }
 
@@ -145,11 +149,17 @@ final class DublagemPalco: ObservableObject {
         let s = max(0, segundos)
         alvo = s
         if preso == nil { t = s }
+        guard player.currentItem?.status == .readyToPlay else {
+            aoAbrir = s
+            tira?.pintar(t)
+            return
+        }
+        aoAbrir = nil
         senha += 1
         let minha = senha
         player.seek(to: CMTime(seconds: s, preferredTimescale: 600), toleranceBefore: .zero,
                     toleranceAfter: .zero) { [weak self] _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 guard let self, self.senha == minha else { return }
                 self.alvo = nil
             }
@@ -186,9 +196,25 @@ final class DublagemPalco: ObservableObject {
     /// Escreve o instante mostrado agora (a gravação conta o próprio tempo).
     func mostrar(tempo: Double) { t = tempo }
 
+    /// O vídeo acabou de abrir: faz a busca que esperava.
+    private func conferirAbertura() {
+        guard let ponto = aoAbrir, let item = player.currentItem else { return }
+        if item.status == .failed {
+            aoAbrir = nil
+            alvo = nil
+            falhou = true
+        } else if item.status == .readyToPlay {
+            let seguir = seguirAoAbrir
+            seguirAoAbrir = false
+            buscar(ponto)
+            if seguir { player.play() }
+        }
+    }
+
     private func quadro() {
+        conferirAbertura()
         t = preso ?? posicao
-        let on = player.rate != 0
+        let on = player.rate != 0 || seguirAoAbrir
         if tocando != on { tocando = on }
         aCadaQuadro?(t)
         tira?.pintar(t)

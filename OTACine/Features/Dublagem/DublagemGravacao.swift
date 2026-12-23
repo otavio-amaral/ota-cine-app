@@ -148,13 +148,13 @@ final class DublagemGravacao: ObservableObject {
     private func observar() {
         guard observadores.isEmpty else { return }
         observadores.append(DublagemOuvinte(UIApplication.didEnterBackgroundNotification) { [weak self] _ in
-            Task { @MainActor in self?.interromper() }
+            Task { @MainActor [weak self] in self?.interromper() }
         })
         // Ligação, Siri ou outro app tomou o áudio.
         observadores.append(DublagemOuvinte(AVAudioSession.interruptionNotification) { [weak self] n in
             let bruto = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             guard bruto == AVAudioSession.InterruptionType.began.rawValue else { return }
-            Task { @MainActor in self?.interromper() }
+            Task { @MainActor [weak self] in self?.interromper() }
         })
     }
 

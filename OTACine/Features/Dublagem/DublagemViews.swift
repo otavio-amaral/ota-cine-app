@@ -57,12 +57,14 @@ struct DublagemPagina: View {
     @State private var confirmar = false
 
     var body: some View {
-        OTAScrollView {
-            VStack(spacing: 0) {
-                conteudo
-                Color.clear.frame(height: metrics.contentBottomPadding)
+        ScrollViewReader { rolagem in
+            OTAScrollView {
+                VStack(spacing: 0) {
+                    conteudo(rolagem)
+                    Color.clear.frame(height: metrics.contentBottomPadding)
+                }
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
         .task(id: tentativa) { await carregar() }
@@ -75,7 +77,7 @@ struct DublagemPagina: View {
     }
 
     @ViewBuilder
-    private var conteudo: some View {
+    private func conteudo(_ rolagem: ScrollViewProxy) -> some View {
         switch fase {
         case .carregando:
             LoadingSkeleton(kind: .grid)
@@ -94,7 +96,7 @@ struct DublagemPagina: View {
             .padding(.top, metrics.pageTopPadding)
         case .pronta(let d):
             VStack(spacing: 0) {
-                telaDa(d)
+                telaDa(d, rolagem)
                     .id(versao)
                 OTAFooter()
             }
@@ -104,7 +106,7 @@ struct DublagemPagina: View {
     }
 
     @ViewBuilder
-    private func telaDa(_ d: DublagemCena) -> some View {
+    private func telaDa(_ d: DublagemCena, _ rolagem: ScrollViewProxy) -> some View {
         switch d.estado {
         case .preparando:
             preparando(d)
@@ -115,7 +117,11 @@ struct DublagemPagina: View {
             case .falas:
                 DublagemFalasView(cena: d, store: dublagem) { confirmar = true }
             case .gravar:
-                DublagemGravarView(cena: d, store: dublagem)
+                DublagemGravarView(cena: d, store: dublagem) {
+                    withAnimation(reduceMotion ? nil : Animation.otaEase(0.4)) {
+                        rolagem.scrollTo(DublagemGravarView.ancora, anchor: .center)
+                    }
+                }
             case .cena:
                 DublagemCenaView(cena: d, store: dublagem) { confirmar = true }
             }
@@ -140,8 +146,8 @@ struct DublagemPagina: View {
                 .frame(width: 44, height: 44)
                 .padding(.bottom, 6)
             Text("Separando a cena")
-                .font(.ui(33.6, .heavy))
-                .tracking(-0.84)
+                .font(.ui(33.6, .bold))
+                .tracking(-1.18)
                 .foregroundStyle(Color.gelo)
                 .accessibilityAddTraits(.isHeader)
             Text("Recortando \(d.filme.isEmpty ? "o filme" : d.filme) e tirando as vozes. Pode sair daqui, ela fica guardada.")

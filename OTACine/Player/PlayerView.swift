@@ -20,6 +20,8 @@ struct PlayerView: View {
     /// Elenco (recursos.md §7.1): tocar num filme fecha o player e abre o Detalhe dele.
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: LibraryStore
+    /// Bolão do filme (recursos.md §15): a pergunta que para o filme e os palpites do fim.
+    @EnvironmentObject private var bolao: BolaoStore
     @Environment(\.metrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -35,6 +37,8 @@ struct PlayerView: View {
 
     var body: some View {
         let layout = PlayerLayout(metrics: metrics)
+        // Com uma pergunta do bolão na tela, os controles do player somem.
+        let perguntando = bolao.aberta != nil
         ZStack {
             Color.black
 
@@ -47,7 +51,7 @@ struct PlayerView: View {
             })
 
             PlayerShade()
-                .opacity(model.controlsVisible ? 1 : 0)
+                .opacity(model.controlsVisible && !perguntando ? 1 : 0)
                 .animation(reduceMotion ? nil : .cssEase(0.35), value: model.controlsVisible)
                 .allowsHitTesting(false)
 
@@ -66,6 +70,7 @@ struct PlayerView: View {
                              panelWidth: layout.rippleWidth, reduceMotion: reduceMotion)
 
             PlayerCenterControls(model: model, layout: layout)
+                .modifier(PlayerSomeNaPergunta(some: perguntando))
 
             if model.isLoading {
                 PlayerSpinner(reduceMotion: reduceMotion)
@@ -73,21 +78,32 @@ struct PlayerView: View {
 
             if model.nextVisible, let next = model.nextItem {
                 PlayerNextCard(model: model, next: next, layout: layout)
+                    .modifier(PlayerSomeNaPergunta(some: perguntando))
             }
 
             // Nota do curador (recursos.md §3): "Pular para a cena" no canto do "Próximo".
             CenaPosCreditosPilula(model: model, timeline: model.timeline, layout: layout)
+                .modifier(PlayerSomeNaPergunta(some: perguntando))
 
             PlayerBottomBar(model: model, timeline: model.timeline, layout: layout)
+                .modifier(PlayerSomeNaPergunta(some: perguntando))
 
             // Sessão a dois (recursos.md §2.5.4): "Juntos com Vi", avisos e pílulas do motivo.
             if sessao.cobre(itemId: model.item.id) {
                 SessaoPlayerOverlay(model: model, layout: layout)
+                    .modifier(PlayerSomeNaPergunta(some: perguntando))
             }
 
             PlayerTopBar(model: model, layout: layout, onFullscreen: {
                 toggleOrientation()
             })
+            .modifier(PlayerSomeNaPergunta(some: perguntando))
+
+            // Bolão (recursos.md §15): a pergunta por cima de tudo.
+            if let pergunta = bolao.aberta {
+                BolaoPerguntaView(pergunta: pergunta, layout: layout)
+                    .id(pergunta.id)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
@@ -109,6 +125,7 @@ struct PlayerView: View {
             .environmentObject(library)
             .environmentObject(session)
         }
+        .modifier(EstaCenaFolhas(model: model))
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .accessibilityElement(children: .contain)
@@ -150,6 +167,8 @@ struct PlayerView: View {
         let player = model
         let diarioStore = diario
         let biblioteca = library
+        let bolaoStore = bolao
+        let rotas = router
         model.start(client: client, toasts: toasts, tracks: tracks, onFinished: {
             // Onde parou (antes de sumir): o "E aí?" sobe depois de 90% do filme.
             let item = player.item
@@ -161,13 +180,25 @@ struct PlayerView: View {
                 : item
             // Some com o player, volta para retrato e recarrega a biblioteca (barras de progresso).
             launcher.dismiss()
-            if let alvo {
-                diarioStore.talvezPerguntar(item: alvo, posicao: posicao, duracao: duracao)
-            }
+            // Bolão (recursos.md §15): os palpites abrem antes do "E aí?".
+            bolaoStore.fimDoFilme(podeMostrar: { launcher.request == nil }, depois: {
+                if let alvo {
+                    diarioStore.talvezPerguntar(item: alvo, posicao: posicao, duracao: duracao)
+                }
+            })
         }, onAdvance: { previousId, nextId, shouldClose in
             // "Assistir agora": o próximo filme abre no mesmo player (nova reprodução).
             launcher.advance(from: previousId, to: nextId, shouldClose: shouldClose)
         }, sessao: request.isSessao ? sessao : nil)
+        bolaoStore.comecou(item: player.item, controle: BolaoControle(
+            parar: { [weak player] in player?.pararParaPergunta() },
+            seguir: { [weak player] in player?.seguirDaPergunta() },
+            abrirPagina: { [weak player] chave in
+                player?.close()
+                rotas.push(.bolao(chave: chave))
+            }))
+        player.aoTique = { [weak bolaoStore] t, dur in bolaoStore?.tique(t: t, dur: dur) }
+        player.aoTocar = { [weak bolaoStore] in bolaoStore?.tocou() }
         // Abre deitado; a rotação continua livre enquanto o player estiver aberto.
         OrientationController.allowLandscape(true)
         if DemoMode.isActive || request.isAdvance {

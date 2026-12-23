@@ -5,26 +5,31 @@ import UIKit
 // texto corre até a linha vermelha; dá para ouvir, refazer e adiantar ou atrasar.
 
 struct DublagemGravarView: View {
+    /// Âncora do vídeo na rolagem da página.
+    static let ancora = "dublagem.palco"
+
+    /// Rola a página até o vídeo.
+    let irAoVideo: () -> Void
+
     @StateObject private var m: DublagemGravacao
     @EnvironmentObject private var dublagem: DublagemStore
     @EnvironmentObject private var router: Router
 
-    init(cena: DublagemCena, store: DublagemStore) {
+    init(cena: DublagemCena, store: DublagemStore, irAoVideo: @escaping () -> Void) {
+        self.irAoVideo = irAoVideo
         _m = StateObject(wrappedValue: DublagemGravacao(cena: cena, store: store))
     }
 
     var body: some View {
-        ScrollViewReader { rolagem in
-            VStack(alignment: .leading, spacing: 0) {
-                cabecalho
-                    .padding(.horizontal, OTALayout.gutter)
-                    .padding(.bottom, 22)
-                DublagemPalcoView(palco: m.palco, cena: m.cena, eu: m.eu, capa: dublagem.capa(m.cena))
-                    .id("palco")
-                DublagemGravarControles(m: m, palco: m.palco)
-                if m.semPermissao { ajustes }
-                lista(rolagem)
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            cabecalho
+                .padding(.horizontal, OTALayout.gutter)
+                .padding(.bottom, 22)
+            DublagemPalcoView(palco: m.palco, cena: m.cena, eu: m.eu, capa: dublagem.capa(m.cena))
+                .id(DublagemGravarView.ancora)
+            DublagemGravarControles(m: m, palco: m.palco)
+            if m.semPermissao { ajustes }
+            lista
         }
         .onAppear { m.entrar() }
         .onDisappear { m.sair() }
@@ -67,14 +72,14 @@ struct DublagemGravarView: View {
         .padding(.top, 12)
     }
 
-    private func lista(_ rolagem: ScrollViewProxy) -> some View {
+    private var lista: some View {
         VStack(spacing: 4) {
             ForEach(Array(m.cena.falas.enumerated()), id: \.element.id) { par in
                 DublagemGravarLinha(numero: par.offset + 1, fala: par.element,
                                     personagem: m.cena.personagem(par.element.p),
                                     eu: m.eu, escolhida: m.sel == par.element.id) {
                     m.escolher(par.element.id)
-                    withAnimation(.otaEase(0.4)) { rolagem.scrollTo("palco", anchor: .center) }
+                    irAoVideo()
                 }
             }
         }

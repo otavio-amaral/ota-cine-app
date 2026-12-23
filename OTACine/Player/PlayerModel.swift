@@ -88,6 +88,12 @@ final class PlayerModel: ObservableObject {
     @Published private(set) var guardandoCena = false
     /// Folha "Elenco" aberta (recursos.md §7.1).
     @Published var elencoAberto = false
+    /// Folhas do botão "Esta cena" (recursos.md §14 e §15).
+    @Published var folhaCena: FolhaCena?
+    /// Bolão (recursos.md §15): a cada tique com o filme andando (posição, duração) e quando ele
+    /// volta a tocar.
+    var aoTique: ((Double, Double) -> Void)?
+    var aoTocar: (() -> Void)?
     /// Modo cama: o timer de "Dormir" (a lua observa direto).
     let sono: SonoTimer
     /// Falas da legenda pt-BR do arquivo, mesmo com ela escondida (Modo inglês, cartão da
@@ -528,6 +534,7 @@ final class PlayerModel: ObservableObject {
             if !closing { wake() }
             updateNowPlaying(force: true)
             sessaoVoltouATocar()
+            if !closing { aoTocar?() }
         case .waitingToPlayAtSpecifiedRate:
             if player.currentItem != nil { isLoading = true }
             isPaused = false
@@ -667,6 +674,9 @@ final class PlayerModel: ObservableObject {
         tickSono()
         updateNextCard(position: position, duration: duration)
         updateNowPlaying(force: false)
+        if started, !closing, !isDemo, !awaitingAutoplay, seekTarget == nil {
+            aoTique?(position, duration)
+        }
     }
 
     // MARK: Cartão "Próximo" (player.md P1)
@@ -1957,6 +1967,41 @@ extension PlayerModel {
         return await ImageLoader.load(url)
     }
 
+    // MARK: Esta cena e bolão (§14 e §15)
+
+    /// Onde o filme está.
+    var posicaoCena: Double { logicalPosition }
+
+    /// O quadro na tela, para a prévia da pergunta.
+    func quadroDaCena() async -> UIImage? {
+        if isDemo { return await quadroDemo() }
+        guard player.currentItem?.status == .readyToPlay, timeline.videoSize != .zero else { return nil }
+        return await capturarQuadro()
+    }
+
+    /// Abre a folha "Esta cena".
+    func abrirEstaCena() {
+        guard !closing, !tornDown else { return }
+        closeTracks()
+        wake()
+        folhaCena = .menu
+    }
+
+    /// Uma pergunta do bolão: o filme para (na sessão, para os dois) e sai da Imagem em imagem.
+    func pararParaPergunta() {
+        guard !closing, !tornDown else { return }
+        closeTracks()
+        stopPictureInPicture()
+        if !isEffectivelyPaused { userPause() }
+    }
+
+    /// A pergunta saiu da tela: o filme segue.
+    func seguirDaPergunta() {
+        guard !closing, !tornDown else { return }
+        if isEffectivelyPaused { userPlay() }
+        wake()
+    }
+
     // MARK: Modo cama (§7.3)
 
     /// Menu "Dormir": liga (`modo`) ou desliga (nil).
@@ -2040,6 +2085,11 @@ extension PlayerModel {
             Task { [weak self] in
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 self?.guardarCena()
+            }
+        case "estacena", "bolaocriar":
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                self?.folhaCena = modo == "estacena" ? .menu : .criar
             }
         default:
             break

@@ -46,7 +46,8 @@ final class DublagemVer: ObservableObject {
     }
 
     func sair() {
-        guard vivo else { return }
+        // A tela cheia por cima não é sair.
+        guard vivo, !palco.cheia else { return }
         vivo = false
         troca?.cancel()
         palco.desligar()
