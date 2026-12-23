@@ -13,6 +13,8 @@ import UIKit
 final class DublagemRelogio: NSObject {
     private var link: CADisplayLink?
     var aCadaQuadro: (() -> Void)?
+    /// Quem usa: se sumir sem desligar, o link se desliga sozinho.
+    weak var dono: AnyObject?
 
     func ligar() {
         guard link == nil else { return }
@@ -27,7 +29,24 @@ final class DublagemRelogio: NSObject {
         link = nil
     }
 
-    @objc private func quadro() { aCadaQuadro?() }
+    @objc private func quadro() {
+        if dono == nil {
+            desligar()
+            return
+        }
+        aCadaQuadro?()
+    }
+}
+
+/// Guarda um observador de notificação e o tira ao sumir.
+final class DublagemOuvinte {
+    private let token: NSObjectProtocol
+
+    init(_ nome: Notification.Name, objeto: Any? = nil, _ acao: @escaping (Notification) -> Void) {
+        token = NotificationCenter.default.addObserver(forName: nome, object: objeto, queue: .main, using: acao)
+    }
+
+    deinit { NotificationCenter.default.removeObserver(token) }
 }
 
 // MARK: - Modelo
@@ -60,21 +79,15 @@ final class DublagemPalco: ObservableObject {
     private let relogio = DublagemRelogio()
     private var alvo: Double?
     private var senha = 0
-    private var observadores: [NSObjectProtocol] = []
-    private var fimDoItem: NSObjectProtocol?
+    private var fundo: DublagemOuvinte?
+    private var fimDoItem: DublagemOuvinte?
 
     init() {
         player.automaticallyWaitsToMinimizeStalling = false
         player.allowsExternalPlayback = false
         player.preventsDisplaySleepDuringVideoPlayback = true
+        relogio.dono = self
         relogio.aCadaQuadro = { [weak self] in self?.quadro() }
-    }
-
-    deinit {
-        let link = relogio
-        let obs = observadores + [fimDoItem].compactMap { $0 }
-        for o in obs { NotificationCenter.default.removeObserver(o) }
-        Task { @MainActor in link.desligar() }
     }
 
     // MARK: Vida
@@ -83,12 +96,10 @@ final class DublagemPalco: ObservableObject {
     func ligar() {
         guard !DemoMode.isActive else { return }
         relogio.ligar()
-        guard observadores.isEmpty else { return }
-        let o = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
-                                                       object: nil, queue: .main) { [weak self] _ in
+        guard fundo == nil else { return }
+        fundo = DublagemOuvinte(UIApplication.didEnterBackgroundNotification) { [weak self] _ in
             Task { @MainActor in self?.pausar() }
         }
-        observadores.append(o)
     }
 
     /// A tela saiu: para o vídeo e o relógio.
@@ -100,10 +111,8 @@ final class DublagemPalco: ObservableObject {
 
     /// Troca o vídeo, no ponto `em`; `seguir` continua tocando.
     func carregar(_ url: URL, em ponto: Double = 0, seguir: Bool = false) {
-        if let fimDoItem { NotificationCenter.default.removeObserver(fimDoItem) }
         let item = AVPlayerItem(url: url)
-        fimDoItem = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
-                                                           object: item, queue: .main) { [weak self] _ in
+        fimDoItem = DublagemOuvinte(.AVPlayerItemDidPlayToEndTime, objeto: item) { [weak self] _ in
             Task { @MainActor in self?.acabou = true }
         }
         player.replaceCurrentItem(with: item)

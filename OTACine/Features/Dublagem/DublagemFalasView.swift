@@ -551,6 +551,7 @@ private struct DublagemEscolha: View {
 }
 
 /// Uma fala: de quem é, o tempo, o texto e, escolhida, os botões de começo e fim.
+@MainActor
 private struct DublagemFalaLinha: View {
     let numero: Int
     let fala: DublagemFala

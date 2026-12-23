@@ -389,17 +389,27 @@ private struct CanalLinha: View {
     private func tocar() {
         if noAr {
             canal.entrar()
-        } else if item.ehEpisodio, let serie = OTAText.nonEmpty(item.serieId) {
-            router.openSeries(serie)
         } else {
-            router.openMovie(item.itemId)
+            router.abrirDoCanal(item)
+        }
+    }
+}
+
+private extension Router {
+    /// Página do título: a da série, num episódio.
+    func abrirDoCanal(_ x: CanalItem) {
+        if x.ehEpisodio, let serie = OTAText.nonEmpty(x.serieId) {
+            openSeries(serie)
+        } else {
+            openMovie(x.itemId)
         }
     }
 }
 
 // MARK: - Início
 
-/// Bloco "No ar no Canal OTA" da Início (`homeCanal`): inteiro é o botão de entrar.
+/// Bloco "No ar no Canal OTA" da Início (`homeCanal`, site v46): o cartão entra no canal e a
+/// linha "A seguir" abre a página do próximo título.
 struct CanalInicioFaixa: View {
     @EnvironmentObject private var canal: CanalStore
     @EnvironmentObject private var router: Router
@@ -441,92 +451,146 @@ struct CanalInicioFaixa: View {
 
     @ViewBuilder
     private var conteudo: some View {
-        if canal.grade == nil {
-            if canal.disponivel && !canal.falhou && !DemoMode.isActive {
-                // Ainda lendo: guarda o lugar.
-                RoundedRectangle(cornerRadius: 18, style: .circular)
-                    .fill(Color.breu3)
-                    .frame(height: 148)
-                    .padding(.horizontal, OTALayout.gutter)
-                    .padding(.top, 40)
-                    .accessibilityHidden(true)
-            } else {
-                Color.clear.frame(height: 0)
-            }
-        } else if let x = sit.no ?? sit.prox {
-            Button { canal.entrar() } label: { CanalFaixaDesenho(sit: sit, item: x) }
-                .buttonStyle(.pressTile)
+        // Lendo, sem canal ou sem nada na grade: não ocupa espaço.
+        if canal.grade != nil, let x = sit.no ?? sit.prox {
+            CanalFaixaCartao(sit: sit, item: x)
                 .padding(.horizontal, OTALayout.gutter)
-                .padding(.top, 40)
-                .accessibilityHint("Entrar no canal")
+                .padding(.top, 22)
         } else {
             Color.clear.frame(height: 0)
         }
     }
 }
 
-private struct CanalFaixaDesenho: View {
+/// `.cfaixa` no celular: imagem 16:9 sumindo para baixo e o resto encostado nela.
+private struct CanalFaixaCartao: View {
     let sit: CanalSituacao
     let item: CanalItem
 
     @EnvironmentObject private var canal: CanalStore
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 5) {
-                CanalNoAr(texto: sit.no != nil ? "No ar no Canal OTA" : "Já já no Canal OTA")
-                Text(item.nome)
-                    .font(.ui(21, .bold))
-                    .tracking(-0.42)
-                    .foregroundStyle(Color.gelo)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(linha)
-                    .font(.ui(15))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.gelo82)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(spacing: 12) {
-                CanalGente(pessoas: canal.vendo, frase: CanalConta.fraseVendo(canal.vendo, eu: canal.eu))
-                Spacer(minLength: 0)
-                CanalPilulaTexto(titulo: "Entrar", branco: true)
+        VStack(alignment: .leading, spacing: 0) {
+            imagem
+            texto
+                .padding(.horizontal, 18)
+                .padding(.bottom, 18)
+                .padding(.top, -58)
+            if let p = canal.seguintes(a: item, 1).first {
+                CanalFaixaProximo(item: p)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 14)
             }
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 148, alignment: .leading)
-        .background { fundo }
-        .overlay(alignment: .bottom) { barra }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.breu2)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .circular))
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .circular))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
-    private var linha: String {
-        guard sit.no != nil else { return "Começa às " + CanalConta.hora(item.a) }
-        let desde = "Desde " + CanalConta.hora(item.a)
-        guard let p = sit.prox else { return desde }
-        return desde + " · a seguir, " + p.nome
-    }
-
-    private var fundo: some View {
-        ZStack {
-            Color.breu3
-            RemoteImage(url: canal.imagem(item.fundo, 1280), mode: .fill(UnitPoint(x: 0.5, y: 0.28)))
-                .id(item.s)
-            LinearGradient(stops: [
-                .init(color: Color(rgba: 11, 9, 10, 0.94), location: 0.18),
-                .init(color: Color(rgba: 11, 9, 10, 0.3), location: 1),
-            ], startPoint: .leading, endPoint: .trailing)
+    /// Tocar na imagem também entra (o VoiceOver usa o botão).
+    private var imagem: some View {
+        Button { canal.entrar() } label: {
+            Color.clear
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .overlay {
+                    RemoteImage(url: canal.imagem(item.fundo, 1280), curve: Animation.otaEase)
+                        .id(item.s)
+                }
+                .clipped()
+                .mask {
+                    LinearGradient(stops: [
+                        .init(color: Color.black, location: 0.55),
+                        .init(color: Color.black.opacity(0), location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.pressNone)
         .accessibilityHidden(true)
     }
 
-    private var barra: some View {
-        TimelineView(.periodic(from: Date(), by: 1)) { _ in
-            CanalBarra(fracao: sit.no != nil ? (canal.agora() - item.a) / max(1, item.b - item.a) : 0, reta: true)
+    private var texto: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // Por cima da imagem: o toque passa para ela.
+            VStack(alignment: .leading, spacing: 14) {
+                CanalNoAr(texto: sit.no != nil ? "No ar no Canal OTA" : "Já já no Canal OTA")
+                VStack(alignment: .leading, spacing: 8) {
+                    CanalFaixaTitulo(item: item)
+                        .id(item.s)
+                    if item.ehEpisodio {
+                        Text([item.numero ?? "", item.titulo].filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(.ui(15, .semibold))
+                            .foregroundStyle(CanalCor.gelo84)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+            CanalPalcoTempo(sit: sit, item: item)
+            VStack(alignment: .leading, spacing: 12) {
+                OTAButton("Entrar agora", kind: .white, width: .infinity) { canal.entrar() }
+                CanalGente(pessoas: canal.vendo, frase: CanalConta.fraseVendo(canal.vendo, eu: canal.eu))
+            }
         }
-        .frame(height: 4)
+    }
+}
+
+/// Logo até 66 de altura e 74% da largura, ou o nome.
+private struct CanalFaixaTitulo: View {
+    let item: CanalItem
+
+    @EnvironmentObject private var canal: CanalStore
+    @Environment(\.metrics) private var metrics
+    @State private var semLogo = false
+
+    var body: some View {
+        if let url = canal.imagem(item.logo, 560), !semLogo {
+            RemoteImage(url: url, mode: .fit, curve: Animation.otaEase, onFailure: { semLogo = true })
+                .frame(width: max(0, metrics.width - OTALayout.gutter * 2 - 36) * 0.74, height: 66, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(item.nome)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            Text(item.ehEpisodio ? (item.serie ?? item.nome) : item.titulo)
+                .font(.ui(24, .bold))
+                .tracking(-0.72)
+                .foregroundStyle(Color.gelo)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+/// "A seguir, 6h05": quadro e nome; abre a página do título.
+private struct CanalFaixaProximo: View {
+    let item: CanalItem
+
+    @EnvironmentObject private var canal: CanalStore
+    @EnvironmentObject private var router: Router
+
+    var body: some View {
+        Button { router.abrirDoCanal(item) } label: {
+            HStack(spacing: 14) {
+                CanalQuadro(url: canal.imagem(item.quadro, 320), largura: 104, raio: 8)
+                    .id(item.s)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("A seguir, " + CanalConta.hora(item.a))
+                        .font(.ui(13))
+                        .monospacedDigit()
+                        .foregroundStyle(Color(rgba: 238, 240, 248, 0.72))
+                    Text(item.nome)
+                        .font(.ui(15, .semibold))
+                        .foregroundStyle(Color.gelo)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressTile)
+        .accessibilityElement(children: .combine)
     }
 }

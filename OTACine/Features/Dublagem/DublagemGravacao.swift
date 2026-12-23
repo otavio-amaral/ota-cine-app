@@ -78,7 +78,7 @@ final class DublagemGravacao: ObservableObject {
     }
     private var ouvindo: Ouvindo?
     private var ouvirTask: Task<Void, Never>?
-    private var observadores: [NSObjectProtocol] = []
+    private var observadores: [DublagemOuvinte] = []
 
     init(cena: DublagemCena, store: DublagemStore) {
         self.cena = cena
@@ -87,10 +87,6 @@ final class DublagemGravacao: ObservableObject {
         let minhas = DublagemConta.minhasFalas(cena, store.meuId)
         self.sel = (minhas.first { !$0.gravada } ?? minhas.first)?.id ?? ""
         palco.aCadaQuadro = { [weak self] t in self?.quadro(t) }
-    }
-
-    deinit {
-        for o in observadores { NotificationCenter.default.removeObserver(o) }
     }
 
     // MARK: Estado
@@ -138,7 +134,6 @@ final class DublagemGravacao: ObservableObject {
         palco.preso = nil
         palco.mostrar(contagem: nil, gravando: false)
         palco.desligar()
-        for o in observadores { NotificationCenter.default.removeObserver(o) }
         observadores.removeAll()
         if !store.emDemo { DublagemSom.soltar() }
     }
@@ -152,14 +147,11 @@ final class DublagemGravacao: ObservableObject {
 
     private func observar() {
         guard observadores.isEmpty else { return }
-        let c = NotificationCenter.default
-        observadores.append(c.addObserver(forName: UIApplication.didEnterBackgroundNotification,
-                                          object: nil, queue: .main) { [weak self] _ in
+        observadores.append(DublagemOuvinte(UIApplication.didEnterBackgroundNotification) { [weak self] _ in
             Task { @MainActor in self?.interromper() }
         })
         // Ligação, Siri ou outro app tomou o áudio.
-        observadores.append(c.addObserver(forName: AVAudioSession.interruptionNotification,
-                                          object: nil, queue: .main) { [weak self] n in
+        observadores.append(DublagemOuvinte(AVAudioSession.interruptionNotification) { [weak self] n in
             let bruto = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             guard bruto == AVAudioSession.InterruptionType.began.rawValue else { return }
             Task { @MainActor in self?.interromper() }

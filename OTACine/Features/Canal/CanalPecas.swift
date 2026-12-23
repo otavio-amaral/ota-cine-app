@@ -43,7 +43,6 @@ struct CanalNoAr: View {
 struct CanalBarra: View {
     /// 0…1
     let fracao: Double
-    var reta = false
 
     var body: some View {
         GeometryReader { g in
@@ -53,7 +52,7 @@ struct CanalBarra: View {
             }
         }
         .frame(height: 4)
-        .clipShape(RoundedRectangle(cornerRadius: reta ? 0 : 2, style: .circular))
+        .clipShape(RoundedRectangle(cornerRadius: 2, style: .circular))
         .accessibilityHidden(true)
     }
 }
@@ -110,7 +109,7 @@ struct CanalBotaoPequeno: View {
     }
 }
 
-/// Só o desenho (dentro da faixa da Início, que já é um botão inteiro).
+/// O desenho do botão pequeno.
 struct CanalPilulaTexto: View {
     let titulo: String
     var branco = false
