@@ -121,9 +121,9 @@ private struct DetailLoadKey: Hashable {
     let retry: Int
 }
 
-/// A página carregada, de cima para baixo (telas.md §2.2 e T1): topo, elenco, "Na saga {nome}",
-/// "Você também pode gostar" (sem os filmes da saga; esqueleto `.shelf` até chegar),
-/// áudio e legendas, informações e rodapé.
+/// A página carregada, na ordem do web v40 no celular: topo, "Da comunidade", elenco, "Na saga
+/// {nome}", "Você também pode gostar" (sem os filmes da saga; esqueleto `.shelf` até chegar),
+/// Feito em casa, áudio e legendas, informações e rodapé.
 struct DetailPage: View {
     let item: BaseItem
     let saga: DetailSaga?
@@ -131,7 +131,6 @@ struct DetailPage: View {
     let similarLoaded: Bool
 
     @Environment(\.metrics) var metrics
-    @Environment(\.pageTab) var pageTab
 
     init(item: BaseItem, saga: DetailSaga?, similar: [BaseItem], similarLoaded: Bool) {
         self.item = item
@@ -147,6 +146,8 @@ struct DetailPage: View {
         let others = similar.filter { !sagaIds.contains($0.id) }
         VStack(alignment: .leading, spacing: 0) {
             DetailHero(item: item, saga: saga)
+
+            DetailComunidadeBloco(item: item)
 
             if !people.isEmpty {
                 DetailPeopleShelf(people: people)
@@ -167,6 +168,9 @@ struct DetailPage: View {
                 .otaPageFadeIn()
             }
 
+            // Dublagens e bolões do filme (`#cenasFilme` do web), só com a API da casa.
+            FeitoEmCasaDetalhe(item: item)
+
             DetailTracksBlock(item: item)
             DetailInfoBlock(item: item)
 
@@ -174,9 +178,29 @@ struct DetailPage: View {
             Color.clear.frame(height: metrics.contentBottomPadding)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Cor ambiente atrás da página (telas.md §2.15): o tom da imagem do filme.
-        .background(alignment: .top) {
-            AmbientBackdrop(key: AmbientKey.movie(item.id, tab: pageTab))
+    }
+}
+
+/// "Da comunidade" (recursos.md §11.4) no lugar de "Na casa" (§5.3); sem a Comunidade (servidor
+/// antigo), fica o "Na casa"; quem está oculto (§11.0) não vê nenhum dos dois. 40 acima (v40).
+struct DetailComunidadeBloco: View {
+    let item: BaseItem
+
+    @EnvironmentObject private var comunidade: ComunidadeStore
+
+    init(item: BaseItem) {
+        self.item = item
+    }
+
+    var body: some View {
+        if comunidade.disponivel {
+            ComunidadeDaComunidade(item: item)
+                .padding(.horizontal, OTALayout.gutter)
+                .padding(.top, 40)
+        } else if !comunidade.oculta {
+            DiarioNaCasa(item: item)
+                .padding(.horizontal, OTALayout.gutter)
+                .padding(.top, 40)
         }
     }
 }

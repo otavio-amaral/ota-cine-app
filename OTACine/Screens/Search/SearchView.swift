@@ -185,8 +185,9 @@ struct SearchBrowse: View {
 
     var body: some View {
         let layout = ScreensGridMath.genreColumns(screenWidth: metrics.width)
-        let columns = Array(repeating: GridItem(.fixed(layout.width), spacing: 12, alignment: .top),
+        let columns = Array(repeating: GridItem(.fixed(layout.width), spacing: OTALayout.gap, alignment: .top),
                             count: layout.count)
+        let covers = SearchGenreCovers.pick(library.allGenres)
         let _ = recentsVersion
         let recents = LocalPrefs.recentSearches(userId: session.user?.id)
         VStack(alignment: .leading, spacing: 0) {
@@ -204,9 +205,9 @@ struct SearchBrowse: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($genresHeadFocused)
 
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: OTALayout.gap) {
                 ForEach(library.allGenres) { genre in
-                    SearchGenreTile(genre: genre, width: layout.width)
+                    SearchGenreTile(genre: genre, cover: covers[genre.name], width: layout.width)
                 }
             }
             .padding(.horizontal, OTALayout.gutter)
@@ -284,27 +285,45 @@ struct SearchRecentPill: View {
     }
 }
 
-/// `.genretile`: 16:9, raio 12, fundo breu-3, imagem larga @560 do primeiro filme do gênero,
-/// degradê de baixo, nome embaixo à esquerda (700 17/1.2). Toque .97 e abre a grade do gênero.
+/// A imagem de cada gênero sem repetir filme: o primeiro que nenhum bloco anterior usou (se todos
+/// já foram usados, o primeiro do gênero).
+enum SearchGenreCovers {
+    static func pick(_ genres: [GenreGroup]) -> [String: BaseItem] {
+        var used = Set<String>()
+        var out: [String: BaseItem] = [:]
+        for g in genres {
+            guard let m = g.items.first(where: { !used.contains($0.id) }) ?? g.items.first else { continue }
+            used.insert(m.id)
+            out[g.name] = m
+        }
+        return out
+    }
+}
+
+/// `.genretile` (v40): 16:9, raio 14, fundo breu-3, imagem larga @640, degradê de baixo e, embaixo
+/// à esquerda, o nome (700 18) e "12 filmes". Toque .97 e abre a grade do gênero.
 struct SearchGenreTile: View {
     let genre: GenreGroup
+    let cover: BaseItem?
     let width: CGFloat
 
     @EnvironmentObject var session: SessionStore
     @EnvironmentObject var router: Router
 
-    init(genre: GenreGroup, width: CGFloat) {
+    init(genre: GenreGroup, cover: BaseItem?, width: CGFloat) {
         self.genre = genre
+        self.cover = cover
         self.width = width
     }
 
     private var imageURL: URL? {
-        guard let first = genre.items.first else { return nil }
-        return session.client?.wideURL(first, maxWidth: 560)
+        guard let cover else { return nil }
+        return session.client?.wideURL(cover, maxWidth: 640)
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: OTALayout.radius, style: .circular)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
+        let count = OTAFormat.plural(genre.items.count, "filme", "filmes")
         Button {
             router.openGrid(.genero(genre.name))
         } label: {
@@ -312,24 +331,31 @@ struct SearchGenreTile: View {
                 Color.breu3
                 RemoteImage(url: imageURL, mode: .fill(.center), fade: 0.5, curve: Animation.cssEase)
                 LinearGradient(stops: [
-                    .init(color: Color(rgba: 14, 11, 12, 0.9), location: 0),
-                    .init(color: Color(rgba: 14, 11, 12, 0.15), location: 0.7),
+                    .init(color: Color(rgba: 11, 9, 10, 0.9), location: 0),
+                    .init(color: Color(rgba: 11, 9, 10, 0.15), location: 0.7),
                 ], startPoint: .bottom, endPoint: .top)
                 .allowsHitTesting(false)
-                Text(genre.name)
-                    .font(.ui(17, .bold))
-                    .foregroundStyle(Color.gelo)
-                    .multilineTextAlignment(.leading)
-                    .screensLineBox(1.2, 17)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(genre.name)
+                        .font(.ui(18, .bold))
+                        .tracking(-0.27)
+                        .foregroundStyle(Color.gelo)
+                        .multilineTextAlignment(.leading)
+                        .screensLineBox(1.2, 18)
+                    Text(count)
+                        .font(.ui(13, .medium))
+                        .foregroundStyle(Color(rgba: 238, 240, 248, 0.75))
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
             }
             .frame(width: width, height: width * 9 / 16)
             .clipShape(shape)
             .contentShape(shape)
         }
         .buttonStyle(.pressTile)
-        .accessibilityLabel(genre.name)
+        .accessibilityLabel(genre.name + ", " + count)
     }
 }
 

@@ -41,6 +41,9 @@ enum OTAGlyph: String, CaseIterable, Sendable {
     case eyeOn         // i-eyeon: olho com o tique no lugar da pupila (visto)
     // Sessão a dois (recursos.md §2.5): "Assistir com…"
     case people        // duas pessoas
+    // Barra de abas do layout novo
+    case tv            // aba Canal
+    case peopleTab     // aba Comunidade
 }
 
 /// Uma parte de um ícone.
@@ -128,6 +131,14 @@ extension OTAGlyph {
         case .eyeOn:
             return [.stroke("M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"),
                     .stroke("M8.6 12.2l2.3 2.3 4.5-4.6")]
+        case .tv:
+            // rect 3,7.5 18×12.5 rx 2.5 + antenas
+            return [.stroke("M5.5 7.5h13a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5h-13a2.5 2.5 0 0 1-2.5-2.5v-7.5a2.5 2.5 0 0 1 2.5-2.5z"),
+                    .stroke("m8 3 4 4.5L16 3")]
+        case .peopleTab:
+            return [.circle(cx: 9, cy: 8, r: 3.2),
+                    .stroke("M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"),
+                    .stroke("M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.8.6 3 2.2 3.4 4.9")]
         case .people:
             return [.circle(cx: 9, cy: 7.5, r: 3.5),
                     .stroke("M2.5 19.5v-.8A4.7 4.7 0 0 1 7.2 14h3.6a4.7 4.7 0 0 1 4.7 4.7v.8"),

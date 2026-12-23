@@ -51,6 +51,17 @@ struct AvatarMenu: View {
                     app.router.push(.comunidade)
                 }
             }
+            // Feito em casa (recursos.md §14 e §15) e Painel do admin (§12).
+            if casa.temAPI == true {
+                AvatarMenuItem(title: "Feito em casa") {
+                    app.router.push(.dublagens)
+                }
+            }
+            if casa.souAdmin {
+                AvatarMenuItem(title: "Painel") {
+                    app.router.push(.painel)
+                }
+            }
             // Pedidos (recursos.md §9.1): "Pedir um filme"; o admin vê "Pedidos (3)". Só com a API.
             if casa.temAPI == true {
                 AvatarMenuItem(title: PedidosTexto.menu(admin: casa.souAdmin,

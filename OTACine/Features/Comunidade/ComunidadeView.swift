@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
 
-// Tela "Comunidade" (spec/recursos.md §11.4): título com o sino de avisos, a fileira de avatares
-// (eu primeiro, "Você") e as abas "Atividade" (o feed) e "Listas". Também a tela de avisos.
+// Tela "Comunidade" (spec/recursos.md §11.3 e §11.4), a raiz da aba: título com o sino de avisos,
+// as pessoas ("Você" primeiro, "N no ano"), "Assistindo agora", "Em alta na casa", "Vistos na
+// casa" e as abas "Atividade" (resenhas e listas) e "Listas". Também a tela de avisos.
 
 struct ComunidadeView: View {
     enum Aba: Hashable {
@@ -13,10 +14,16 @@ struct ComunidadeView: View {
     @EnvironmentObject private var comunidade: ComunidadeStore
     @EnvironmentObject private var router: Router
     @Environment(\.metrics) private var metrics
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var aba: Aba = .atividade
 
     init() {}
+
+    /// Todas as abas ficam vivas: só lê e só atualiza com esta à vista e o app na frente.
+    private var aVista: Bool {
+        router.tab == .comunidade && router.comunidadePath.isEmpty && scenePhase == .active
+    }
 
     var body: some View {
         let store = comunidade
@@ -24,17 +31,18 @@ struct ComunidadeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 cabecalho
                     .padding(.top, metrics.pageTopPadding)
-                avatares
-                    .padding(.top, 18)
-                ComunidadeAbas(valores: [Aba.atividade, Aba.listas],
-                               titulo: { $0 == .atividade ? ComunidadeTexto.atividade : ComunidadeTexto.listas },
-                               selecao: $aba)
+                pessoas
                     .padding(.top, 22)
-                    .padding(.bottom, 6)
+                if aba == .atividade {
+                    ComunidadeDestaques(largura: metrics.width)
+                }
+                abas
+                    .padding(.top, 28)
+                    .padding(.bottom, 16)
 
                 switch aba {
                 case .atividade:
-                    atividade
+                    ComunidadeConversa(largura: metrics.width)
                 case .listas:
                     listas
                 }
@@ -47,124 +55,99 @@ struct ComunidadeView: View {
         // Puxar para atualizar (a ação é @Sendable: usa a loja capturada, com await).
         .refreshable {
             await store.carregarFeed()
+            await store.carregarVivos()
             await store.carregarListas()
         }
-        .task {
+        .task(id: aVista) {
+            guard aVista else { return }
             if comunidade.demoAbaListas { aba = .listas }
-            await comunidade.carregarFeed()
+            await comunidade.abriuComunidade()
+        }
+        .task(id: aVista) {
+            // "Assistindo agora", de 15 em 15 s (nas capturas não há relógio).
+            guard aVista, !DemoMode.isActive else { return }
+            while !Task.isCancelled {
+                await store.carregarVivos()
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+            }
         }
         .onChange(of: aba) { _, nova in
             if nova == .listas {
                 Task { await store.carregarListas() }
             }
         }
+        .onChange(of: comunidade.oculta) { _, fora in
+            // 403 `oculta` no meio: a aba some da barra e a tela volta ao Início.
+            if fora && router.tab == .comunidade { router.goHome() }
+        }
     }
 
     // MARK: Cabeçalho
 
     private var cabecalho: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Text(ComunidadeTexto.titulo)
-                .font(.ui(33.6, .heavy))
-                .tracking(-0.84)
-                .foregroundStyle(Color.gelo)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
+        let resumo = ComunidadeTexto.resumoCasa(comunidade.pessoas, ano: ComunidadeData.anoAtual())
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(ComunidadeTexto.titulo)
+                    .font(.ui(34, .bold))
+                    .tracking(-1.19)
+                    .foregroundStyle(Color.gelo)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                if !resumo.isEmpty {
+                    Text(resumo)
+                        .font(.ui(16, .medium))
+                        .foregroundStyle(Color.cinza)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
             Spacer(minLength: 0)
             ComunidadeSinoBotao()
         }
         .padding(.horizontal, OTALayout.gutter)
     }
 
-    // MARK: Avatares
+    // MARK: Pessoas
 
     @ViewBuilder
-    private var avatares: some View {
-        let pessoas = comunidade.pessoas
-        if !pessoas.isEmpty {
+    private var pessoas: some View {
+        let lista = comunidade.pessoas
+        if !lista.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(pessoas) { p in
-                        let eu = comunidade.ehEu(p.id)
-                        let nome = eu ? ComunidadeTexto.voce : ComunidadeTexto.nome(p.pessoa)
-                        Button {
-                            router.push(.pessoa(uid: p.id))
-                        } label: {
-                            VStack(spacing: 7) {
-                                ComunidadeAvatar(pessoa: p.pessoa, size: 60)
-                                    .overlay(
-                                        Circle().strokeBorder(eu ? Color.vermelho : Color.clear, lineWidth: 2)
-                                            .padding(-3)
-                                    )
-                                Text(nome)
-                                    .font(.ui(13, .semibold))
-                                    .foregroundStyle(Color.gelo)
-                                    .lineLimit(1)
-                            }
-                            .frame(width: 70)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.pressRound)
-                        .accessibilityLabel(nome)
-                        .accessibilityValue(ComunidadeTexto.filmes(p.vistos))
+                HStack(alignment: .top, spacing: 22) {
+                    ForEach(lista) { p in
+                        ComunidadePessoaBotao(pessoa: p, primeira: p.id == lista.first?.id)
                     }
                 }
                 .padding(.horizontal, OTALayout.gutter)
                 .padding(.vertical, 4)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(ComunidadeTexto.pessoasDaCasa)
         }
     }
 
-    // MARK: Atividade
+    // MARK: Abas
 
-    @ViewBuilder
-    private var atividade: some View {
-        let feed = comunidade.feed
-        if feed.isEmpty {
-            switch comunidade.feedCarga {
-            case .falhou:
-                ComunidadeErro {
-                    Task { await comunidade.carregarFeed() }
-                }
-            case .pronto, .sumiu:
-                ScreensNoResults(title: ComunidadeTexto.feedVazio, message: ComunidadeTexto.feedVazioTexto,
-                                 topPadding: 32)
-            case .nada, .carregando:
-                ComunidadeCarregando()
-                    .padding(.top, 24)
-            }
-        } else {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(feed.enumerated()), id: \.element.id) { i, item in
-                    ComunidadeFeedLinha(item: item)
-                        .onAppear {
-                            if i >= feed.count - 5 {
-                                Task { await comunidade.carregarMaisFeed() }
-                            }
-                        }
-                }
-                if comunidade.feedCarregandoMais {
-                    ComunidadeCarregando()
+    private var abas: some View {
+        ComunidadeAbas(valores: [Aba.atividade, Aba.listas],
+                       titulo: { $0 == .atividade ? ComunidadeTexto.atividade : ComunidadeTexto.listas },
+                       selecao: $aba)
+            .overlay(alignment: .trailing) {
+                if aba == .listas {
+                    ComunidadeNovaListaBotao()
+                        .padding(.trailing, OTALayout.gutter)
+                        .padding(.bottom, 6)
                 }
             }
-            .padding(.horizontal, OTALayout.gutter)
-        }
     }
 
     // MARK: Listas
 
-    private var listas: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ComunidadeNovaListaBotao()
-                .padding(.horizontal, OTALayout.gutter)
-                .padding(.top, 10)
-            gradeListas
-        }
-    }
-
     @ViewBuilder
-    private var gradeListas: some View {
+    private var listas: some View {
         let listas = comunidade.listas
         if listas.isEmpty {
             switch comunidade.listasCarga {
@@ -180,7 +163,168 @@ struct ComunidadeView: View {
             }
         } else {
             ComunidadeGradeListas(listas: listas, mostraDono: true)
-                .padding(.top, 14)
+        }
+    }
+}
+
+/// Uma pessoa da fileira: avatar (o primeiro com o anel vermelho), "Você" ou o nome e "N no ano".
+struct ComunidadePessoaBotao: View {
+    let pessoa: ComunidadePessoaResumo
+    let primeira: Bool
+
+    @EnvironmentObject private var comunidade: ComunidadeStore
+    @EnvironmentObject private var router: Router
+
+    var body: some View {
+        let nome = comunidade.ehEu(pessoa.id) ? ComunidadeTexto.voce : ComunidadeTexto.nome(pessoa.pessoa)
+        Button {
+            router.push(.pessoa(uid: pessoa.id))
+        } label: {
+            VStack(spacing: 0) {
+                ComunidadeAvatar(pessoa: pessoa.pessoa, size: 64)
+                    .overlay(
+                        Circle()
+                            .strokeBorder(primeira ? Color.vermelho : Color.clear, lineWidth: 2)
+                            .padding(-4)
+                    )
+                Text(nome)
+                    .font(.ui(13, .semibold))
+                    .foregroundStyle(Color.gelo)
+                    .lineLimit(1)
+                    .padding(.top, 9)
+                Text(ComunidadeTexto.noAno(pessoa.noAno))
+                    .font(.ui(12))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.cinza)
+                    .lineLimit(1)
+                    .padding(.top, 2)
+            }
+            .frame(width: 72)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressRound)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(nome + ", " + ComunidadeTexto.noAno(pessoa.noAno))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: - Fileiras do alto
+
+/// "Assistindo agora", "Em alta na casa" (com 3 ou mais) e "Vistos na casa".
+struct ComunidadeDestaques: View {
+    let largura: CGFloat
+
+    @EnvironmentObject private var comunidade: ComunidadeStore
+
+    var body: some View {
+        let vivos = comunidade.vivos
+        let alta = ComunidadeAlta.montar(comunidade.feed)
+        let vistos = Array(comunidade.feed.filter { !$0.ehConversa }.prefix(40))
+        VStack(alignment: .leading, spacing: 0) {
+            if !vivos.isEmpty {
+                ComunidadeFileira(titulo: ComunidadeTexto.assistindoAgora, espaco: 18) {
+                    ForEach(vivos) { v in
+                        ComunidadeVivoCartao(vivo: v, largura: (largura * 0.82).rounded())
+                    }
+                }
+                .padding(.top, 28)
+            }
+            if alta.count >= 3 {
+                ComunidadeFileira(titulo: ComunidadeTexto.emAlta, espaco: 12) {
+                    ForEach(alta) { a in
+                        ComunidadeAltaCartao(alta: a)
+                    }
+                }
+                .padding(.top, 28)
+            }
+            if !vistos.isEmpty {
+                ComunidadeFileira(titulo: ComunidadeTexto.vistosNaCasa, espaco: 12) {
+                    ForEach(vistos) { x in
+                        ComunidadeVistoCartao(item: x)
+                    }
+                }
+                .padding(.top, 28)
+            }
+        }
+    }
+}
+
+// MARK: - A conversa
+
+/// Resenhas com texto e listas, da mais nova para a mais velha.
+struct ComunidadeConversa: View {
+    let largura: CGFloat
+
+    @EnvironmentObject private var comunidade: ComunidadeStore
+
+    var body: some View {
+        if comunidade.feed.isEmpty {
+            semFeed
+        } else {
+            let conversa = comunidade.feed.filter { $0.ehConversa }
+            LazyVStack(alignment: .leading, spacing: 14) {
+                if conversa.isEmpty {
+                    vazia
+                } else {
+                    ForEach(conversa) { x in
+                        cartao(x)
+                    }
+                }
+                if comunidade.feedMais {
+                    // A cada página o Id muda: a marca aparece de novo e pede a seguinte.
+                    ComunidadeCarregando()
+                        .id("mais-\(comunidade.feed.count)")
+                        .onAppear {
+                            Task { await comunidade.carregarMaisFeed() }
+                        }
+                }
+            }
+            .padding(.horizontal, OTALayout.gutter)
+        }
+    }
+
+    @ViewBuilder
+    private func cartao(_ x: ComunidadeFeedItem) -> some View {
+        if x.tipo == .lista {
+            if let l = x.lista {
+                ComunidadeListaGrande(lista: l, data: x.data)
+            }
+        } else {
+            ComunidadeResenhaGrande(item: x, largura: max(200, largura - OTALayout.gutter * 2))
+        }
+    }
+
+    private var vazia: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(ComunidadeTexto.conversaVazia)
+                .font(.ui(20, .bold))
+                .tracking(-0.4)
+                .foregroundStyle(Color.gelo)
+            Text(ComunidadeTexto.conversaVaziaTexto)
+                .font(.ui(16))
+                .foregroundStyle(Color.cinza)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .circular).fill(Color.breu2))
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var semFeed: some View {
+        switch comunidade.feedCarga {
+        case .falhou:
+            ComunidadeErro {
+                Task { await comunidade.carregarFeed() }
+            }
+        case .pronto, .sumiu:
+            ScreensNoResults(title: ComunidadeTexto.feedVazio, message: ComunidadeTexto.feedVazioTexto,
+                             topPadding: 32)
+        case .nada, .carregando:
+            ComunidadeCarregando()
+                .padding(.top, 24)
         }
     }
 }
@@ -240,14 +384,15 @@ struct ComunidadeSinoBotao: View {
         }
         .buttonStyle(.pressCirc)
         .accessibilityLabel(ComunidadeTexto.avisos)
-        .accessibilityValue(n > 0 ? "\(n)" : "")
+        .accessibilityValue(n > 0 ? ComunidadeTexto.novos(n) : "")
     }
 }
 
 // MARK: - Avisos
 
 /// "**Vi** curtiu sua resenha de *Duna*", "**Ota** comentou na sua lista *Terror de domingo*: “boa!”",
-/// "**Vi** respondeu na resenha de *Duna*". Abrir a tela marca como lidos.
+/// "**Vi** respondeu na resenha de *Duna*", "**Vi** chamou você para dublar *Duna*". Abrir a tela
+/// marca como lidos.
 struct ComunidadeAvisosView: View {
     @EnvironmentObject private var comunidade: ComunidadeStore
     @EnvironmentObject private var router: Router
@@ -262,7 +407,8 @@ struct ComunidadeAvisosView: View {
         let store = comunidade
         OTAScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreensPageHeader(title: ComunidadeTexto.avisos, subtitle: nil)
+                ScreensPageHeader(title: ComunidadeTexto.avisos,
+                                  subtitle: (novos ?? 0) > 0 ? ComunidadeTexto.novos(novos ?? 0) : nil)
                     .padding(.top, metrics.pageTopPadding)
 
                 let avisos = comunidade.avisos
@@ -280,11 +426,13 @@ struct ComunidadeAvisosView: View {
                 } else {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(avisos.enumerated()), id: \.element.id) { i, a in
+                            if i > 0 {
+                                Rectangle().fill(Color.linha).frame(height: 1)
+                            }
                             ComunidadeAvisoLinha(aviso: a, novo: i < (novos ?? 0))
-                            Rectangle().fill(Color.linha).frame(height: 1)
                         }
                     }
-                    .padding(.horizontal, OTALayout.gutter)
+                    .padding(.horizontal, 8)
                 }
 
                 Color.clear.frame(height: metrics.contentBottomPadding + 24)
@@ -304,7 +452,8 @@ struct ComunidadeAvisosView: View {
     }
 }
 
-/// Uma linha de aviso: avatar, a frase, o trecho e o tempo. Tocar → a resenha ou a lista.
+/// Uma linha de aviso: avatar, a frase, o trecho e o tempo. Os novos têm o véu vermelho, a risca
+/// à esquerda e o ponto. Tocar → a resenha, a lista ou a cena da Dublagem da casa.
 struct ComunidadeAvisoLinha: View {
     let aviso: ComunidadeAviso
     let novo: Bool
@@ -313,37 +462,55 @@ struct ComunidadeAvisoLinha: View {
 
     var body: some View {
         let quando = ComunidadeData.relativo(aviso.data)
-        let frase = ComunidadeAvisoLinha.frase(aviso)
+        let rotulo = ComunidadeAvisoLinha.rotulo(aviso) + ", " + quando + (novo ? ", novo" : "")
         Button {
             abrir()
         } label: {
-            HStack(alignment: .top, spacing: 12) {
-                ComunidadeAvatar(pessoa: aviso.de, size: 38)
-                VStack(alignment: .leading, spacing: 4) {
-                    frase
-                        .font(.ui(15))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(quando)
-                        .font(.ui(13))
-                        .foregroundStyle(Color.cinza)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if novo {
-                    Circle()
-                        .fill(Color.vermelho)
-                        .frame(width: 9, height: 9)
-                        .padding(.top, 6)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.vertical, 14)
-            .contentShape(Rectangle())
+            conteudo(quando)
+                .padding(.vertical, 14)
+                .padding(.horizontal, 12)
+                .background { fundo }
+                .contentShape(Rectangle())
         }
         .buttonStyle(.pressTile)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ComunidadeAvisoLinha.rotulo(aviso) + ", " + quando)
+        .accessibilityLabel(rotulo)
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func conteudo(_ quando: String) -> some View {
+        HStack(alignment: .center, spacing: 14) {
+            ComunidadeAvatar(pessoa: aviso.de, size: 40)
+            VStack(alignment: .leading, spacing: 3) {
+                ComunidadeAvisoLinha.frase(aviso)
+                    .font(.ui(15))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(quando)
+                    .font(.ui(12, .medium))
+                    .foregroundStyle(Color.cinza)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if novo {
+                Circle()
+                    .fill(Color.vermelho)
+                    .frame(width: 9, height: 9)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var fundo: some View {
+        if novo {
+            ZStack(alignment: .leading) {
+                LinearGradient(stops: [
+                    Gradient.Stop(color: Color(rgba: 224, 18, 28, 0.16), location: 0),
+                    Gradient.Stop(color: Color(rgba: 224, 18, 28, 0), location: 0.7),
+                ], startPoint: .leading, endPoint: .trailing)
+                Rectangle().fill(Color.vermelho).frame(width: 3)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .circular))
+        }
     }
 
     private func abrir() {
@@ -351,6 +518,8 @@ struct ComunidadeAvisoLinha: View {
             router.push(.resenha(chave: p.chave, uid: p.uid))
         } else if let id = ComunidadeAlvo.idLista(aviso.alvo) {
             router.push(.lista(id: id))
+        } else if let id = ComunidadeAlvo.idDublagem(aviso.alvo) {
+            router.push(.dublagem(id: id, tela: .cena))
         }
     }
 
@@ -369,6 +538,10 @@ struct ComunidadeAvisoLinha: View {
         case .respondeu:
             if lista { return (nome, a.titulo == nil ? " respondeu na lista" : " respondeu na lista ", a.titulo, nil) }
             return (nome, a.titulo == nil ? " respondeu na resenha" : " respondeu na resenha de ", a.titulo, nil)
+        case .dublar:
+            return (nome, " chamou você para dublar ", a.titulo, nil)
+        case .dublou:
+            return (nome, " gravou a última voz de ", a.titulo, nil)
         }
     }
 
@@ -388,50 +561,5 @@ struct ComunidadeAvisoLinha: View {
     static func rotulo(_ a: ComunidadeAviso) -> String {
         let p = partes(a)
         return p.nome + p.meio + (p.titulo ?? "") + (p.fim ?? "")
-    }
-}
-
-// MARK: - Entrada na barra do topo
-
-/// Botão com o ícone de pessoas ao lado do avatar (Início), com o ponto vermelho quando há
-/// avisos não lidos. Tocar → Comunidade.
-struct ComunidadeTopoBotao: View {
-    @EnvironmentObject private var comunidade: ComunidadeStore
-    @EnvironmentObject private var router: Router
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    init() {}
-
-    var body: some View {
-        let n = comunidade.naoLidos
-        Button {
-            router.push(.comunidade)
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                ZStack {
-                    if reduceTransparency {
-                        Circle().fill(Color(rgba: 38, 29, 32, 0.92))
-                    } else {
-                        BackdropBlur(radius: 16).clipShape(Circle())
-                        Circle().fill(Color(rgba: 38, 29, 32, 0.55))
-                    }
-                    OTAIcon(.people, size: 22)
-                        .foregroundStyle(Color.gelo)
-                }
-                .frame(width: 40, height: 40)
-                if n > 0 {
-                    Circle()
-                        .fill(Color.vermelho)
-                        .frame(width: 11, height: 11)
-                        .overlay(Circle().strokeBorder(Color.breu, lineWidth: 2))
-                        .offset(x: 1, y: -1)
-                }
-            }
-            .frame(width: 40, height: 40)
-            .contentShape(Circle())
-        }
-        .buttonStyle(.pressCirc)
-        .accessibilityLabel(ComunidadeTexto.titulo)
-        .accessibilityValue(n > 0 ? ComunidadeTexto.avisosNaoLidos(n) : "")
     }
 }

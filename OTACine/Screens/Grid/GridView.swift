@@ -158,8 +158,8 @@ struct GridSortBar: View {
 // MARK: - Banner da coleção (.banner.banner--cta)
 
 /// `.banner.banner--cta` no celular (telas.md T2): altura automática com no mínimo 340 e
-/// `padding-top 76 + safe-top`, conteúdo encostado embaixo. Imagem larga do filme mais novo
-/// @1920 (50% 25%, fade .7s) e dois degradês; "COLEÇÃO", o título em Anton, "{v} de {n} vistos"
+/// `padding-top 76 + safe-top`, conteúdo encostado embaixo. v40: imagem larga do próximo filme não
+/// visto @1920 (50% 25%, fade .7s) e dois degradês de breu; o `sagaNome`, "{v} de {n} vistos"
 /// (ou "{n} filmes") e o botão branco que leva ao filme da vez (regra do `collapseSagas`):
 /// "Continuar o filme N", "Assistir o filme N" ou "Assistir de novo" (filme 1 do começo).
 struct GridCollectionBanner: View {
@@ -175,8 +175,9 @@ struct GridCollectionBanner: View {
     }
 
     private var imageURL: URL? {
-        guard let newest = collection.newest else { return nil }
-        return session.client?.wideURL(newest, maxWidth: 1920)
+        let items = collection.items
+        guard let cover = items.first(where: { !library.isPlayed($0) }) ?? items.first else { return nil }
+        return session.client?.wideURL(cover, maxWidth: 1920)
     }
 
     /// `sagaCTA(items)`.
@@ -208,20 +209,16 @@ struct GridCollectionBanner: View {
 
     var body: some View {
         let action = cta
+        let name = HomeCatalog.sagaNome(collection)
         VStack(alignment: .leading, spacing: 0) {
-            Text("COLEÇÃO")
-                .font(.ui(12, .bold))
-                .tracking(12 * 0.18)
-                .foregroundStyle(Color(rgba: 238, 240, 248, 0.85))
-                .screensLineBox(1.45, 12)
-                .padding(.bottom, 6)
-            Text(collection.name.uppercased())
-                .font(.anton(48))
+            Text(OTAText.nobrName(name))
+                .font(.ui(40, .bold))
+                .tracking(-1.6)
                 .foregroundStyle(Color.gelo)
                 .multilineTextAlignment(.leading)
-                .screensAntonBox(0.9, 48)
+                .screensLineBox(1, 40)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(collection.name)
+                .accessibilityLabel(name)
                 .accessibilityAddTraits(.isHeader)
             Text(action?.subtitle ?? collection.countLabel)
                 .font(.ui(16, .semibold))
@@ -246,16 +243,16 @@ struct GridCollectionBanner: View {
             ZStack {
                 Color.breu
                 RemoteImage(url: imageURL, mode: .fill(UnitPoint(x: 0.5, y: 0.25)), fade: 0.7, curve: Animation.otaEase)
-                // As camadas do ::before: a segunda (28deg) fica embaixo da primeira (to top).
-                CSSLinearGradient(angle: 28, stops: [
-                    .init(color: Color(rgba: 110, 9, 18, 0.85), location: 0),
-                    .init(color: Color(rgba: 224, 18, 28, 0.25), location: 0.45),
-                    .init(color: Color(rgba: 224, 18, 28, 0), location: 0.70),
-                ])
+                // As camadas do ::before: a segunda (para a direita) fica embaixo da primeira (to top).
                 LinearGradient(stops: [
-                    .init(color: Color.breu, location: 0),
-                    .init(color: Color(rgba: 14, 11, 12, 0.55), location: 0.40),
-                    .init(color: Color(rgba: 14, 11, 12, 0.10), location: 0.75),
+                    .init(color: Color(rgba: 11, 9, 10, 0.7), location: 0),
+                    .init(color: Color(rgba: 11, 9, 10, 0), location: 0.6),
+                ], startPoint: .leading, endPoint: .trailing)
+                .allowsHitTesting(false)
+                LinearGradient(stops: [
+                    .init(color: Color.breu, location: 0.02),
+                    .init(color: Color(rgba: 11, 9, 10, 0.55), location: 0.38),
+                    .init(color: Color(rgba: 11, 9, 10, 0), location: 0.72),
                 ], startPoint: .bottom, endPoint: .top)
                 .allowsHitTesting(false)
             }

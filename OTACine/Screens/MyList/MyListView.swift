@@ -12,7 +12,7 @@ struct MyListView: View {
         OTAScrollView {
             switch library.state {
             case .loading:
-                LoadingSkeleton(kind: .grid)
+                LoadingSkeleton(kind: .list)
             case .failed:
                 OfflineCard(onRetry: { Task { await library.refresh() } })
             case .empty, .ready:
@@ -25,7 +25,8 @@ struct MyListView: View {
     }
 }
 
-/// Cabeçalho "Minha lista" (+ "{n} filme(s) guardado(s)" se houver), grade ou estado vazio, rodapé.
+/// Cabeçalho "Minha lista" (+ "{n} filme(s) guardado(s)" se houver), uma coluna de artes largas com
+/// a logo do título e "ano · duração" (`.arts--lista` do v40) ou o estado vazio, rodapé.
 struct MyListContent: View {
     let items: [BaseItem]
 
@@ -42,6 +43,16 @@ struct MyListContent: View {
             return OTAFormat.plural(items.count, "título guardado", "títulos guardados")
         }
         return OTAFormat.plural(items.count, "filme guardado", "filmes guardados")
+    }
+
+    private var arts: some View {
+        let width = max(1, metrics.width - OTALayout.gutter * 2)
+        return LazyVStack(alignment: .leading, spacing: HomeArtMath.spacing) {
+            ForEach(items) { m in
+                HomeArtTile(item: m, width: width, subtitle: m.yearRuntimeLine)
+            }
+        }
+        .padding(.horizontal, OTALayout.gutter)
     }
 
     var body: some View {
@@ -62,7 +73,7 @@ struct MyListContent: View {
                     action: { router.goHome() }
                 )
             } else {
-                ScreensPosterGrid(items: items)
+                arts
             }
 
             OTAFooter()

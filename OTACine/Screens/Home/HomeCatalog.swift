@@ -1,26 +1,10 @@
 import Foundation
 
-// Regras das prateleiras da Início na versão atual do site (home.md, seção
-// "ATUALIZAÇÃO 2026-12-02: prateleiras e coleções", prioridade máxima):
-// sagas pelo `sagaName`, "Adicionados recentemente" com as sagas recolhidas,
-// fileiras "Saga {nome}" e no máximo 5 fileiras de gênero (Jaccard < 0,6).
+// Coleções do acervo (home.md, "prateleiras e coleções"): agrupadas pelo `sagaName`; na Início e
+// na página da coleção o nome mostrado é o `sagaNome` do web v40.
 //
 // `Catalog.collections` (páginas de coleção, LibraryStore) usa este mesmo
 // `collectionsOf`. A chave de cada coleção é `OTAText.norm(sagaName)`.
-
-/// Tudo que a Início monta a partir da lista de filmes (menos o que já vem pronto do
-/// LibraryStore: destaques, Continue assistindo e Minha lista).
-struct HomeShelfLayout {
-    /// "Coleções" (`collectionsOf`): grupos com mais de 1 filme, na ordem em que a saga
-    /// aparece pela primeira vez na biblioteca; itens por ano crescente.
-    var collections: [MovieCollection] = []
-    /// "Adicionados recentemente": sagas recolhidas, no máximo 20.
-    var recent: [BaseItem] = []
-    /// Uma fileira "Saga {nome}" por coleção com 4 filmes ou mais.
-    var sagaRows: [MovieCollection] = []
-    /// Até 5 fileiras de gênero (sagas recolhidas).
-    var genreRows: [GenreGroup] = []
-}
 
 enum HomeCatalog {
     /// `sagaName(title)` do site.
@@ -111,56 +95,33 @@ enum HomeCatalog {
         return out
     }
 
-    private static func jaccard(_ a: Set<String>, _ b: Set<String>) -> Double {
-        let union = a.union(b).count
-        guard union > 0 else { return 0 }
-        return Double(a.intersection(b).count) / Double(union)
-    }
+    // MARK: Nome da coleção (`sagaNome(c)` do web v40)
 
-    /// Monta as prateleiras da Início. `movies` na ordem da biblioteca (DateCreated desc).
-    static func layout(_ movies: [BaseItem]) -> HomeShelfLayout {
-        let sagas = collections(movies)
-        var sagaOf: [String: Int] = [:]
-        for (i, c) in sagas.enumerated() {
-            for m in c.items where sagaOf[m.id] == nil {
-                sagaOf[m.id] = i
+    /// O começo comum dos nomes dos filmes, palavra por palavra, sem a pontuação e as palavrinhas
+    /// soltas do fim ("Harry Potter e a" → "Harry Potter"); só vale se for maior que `c.name`.
+    static func sagaNome(_ c: MovieCollection) -> String {
+        let words = c.items.map { $0.name.components(separatedBy: " ") }
+        guard let first = words.first else { return c.name }
+        var n = 0
+        while n < first.count {
+            let word = bareWord(first[n])
+            let common = words.allSatisfy { w in
+                n < w.count && !w[n].isEmpty && bareWord(w[n]) == word
             }
+            if !common { break }
+            n += 1
         }
-
-        let recent = Array(collapseSagas(movies, sagas: sagas, sagaOf: sagaOf).prefix(20))
-        let sagaRows = sagas.filter { $0.items.count >= 4 }
-
-        // Fileiras de gênero: "Adicionados" conta como já mostrada desde o início.
-        var shown: [Set<String>] = [Set(recent.map { $0.id })]
-        var rows: [GenreGroup] = []
-        for g in Catalog.genres(movies) {
-            if rows.count >= 5 { break }
-            let items = collapseSagas(g.items, sagas: sagas, sagaOf: sagaOf)
-            if items.count < 3 { continue }
-            if items.count == recent.count && recent.count > 2 { continue }
-            let ids = Set(items.map { $0.id })
-            if shown.contains(where: { jaccard(ids, $0) >= 0.6 }) { continue }
-            shown.append(ids)
-            rows.append(GenreGroup(name: g.name, items: items))
-        }
-
-        return HomeShelfLayout(collections: sagas, recent: recent, sagaRows: sagaRows, genreRows: rows)
+        var t = first.prefix(n).joined(separator: " ")
+        t = t.replacingOccurrences(of: "[:,\\-]+$", with: "", options: .regularExpression)
+        t = t.replacingOccurrences(of: "( (e|o|a|de|do|da|no|na))+$", with: "",
+                                   options: [.regularExpression, .caseInsensitive])
+        t = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.count > c.name.count ? t : c.name
     }
-}
 
-/// Guarda o último `HomeShelfLayout` e só recalcula quando a biblioteca recarrega
-/// (`revision`), para não refazer as contas a cada redesenho da Início.
-final class HomeLayoutCache {
-    private var revision: Int = -1
-    private var count: Int = -1
-    private var cached = HomeShelfLayout()
-
-    func layout(movies: [BaseItem], revision: Int) -> HomeShelfLayout {
-        if revision != self.revision || movies.count != count {
-            cached = HomeCatalog.layout(movies)
-            self.revision = revision
-            count = movies.count
-        }
-        return cached
+    /// A palavra sem o ":" ou a "," do fim.
+    private static func bareWord(_ s: String) -> String {
+        guard let last = s.last, last == ":" || last == "," else { return s }
+        return String(s.dropLast())
     }
 }

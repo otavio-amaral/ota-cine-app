@@ -39,12 +39,12 @@ extension ShapeStyle where Self == Color {
     static var laranja: Color { Color(hex: 0xFF6A13) }
     /// --gelo #EEF0F8 (texto principal, botão branco)
     static var gelo: Color { Color(hex: 0xEEF0F8) }
-    /// --breu #0E0B0C (fundo do app)
-    static var breu: Color { Color(hex: 0x0E0B0C) }
-    /// --breu-2 #191315 (placeholder de imagem, base do shimmer)
-    static var breu2: Color { Color(hex: 0x191315) }
-    /// --breu-3 #261D20 (placeholder de cartaz, brilho do shimmer)
-    static var breu3: Color { Color(hex: 0x261D20) }
+    /// --breu #0B090A (fundo do app, v40)
+    static var breu: Color { Color(hex: 0x0B090A) }
+    /// --breu-2 #161213 (placeholder de imagem, base do shimmer)
+    static var breu2: Color { Color(hex: 0x161213) }
+    /// --breu-3 #221B1D (placeholder de cartaz, brilho do shimmer, chips)
+    static var breu3: Color { Color(hex: 0x221B1D) }
     /// --cinza #A99EA1 (texto secundário)
     static var cinza: Color { Color(hex: 0xA99EA1) }
     /// --linha rgba(238,240,248,.12)
@@ -67,18 +67,18 @@ enum OTALayout {
     /// --gap: espaço entre cartões numa fileira
     static let gap: CGFloat = 10
     /// --r: raio padrão de cartões e botões
-    static let radius: CGFloat = 12
+    static let radius: CGFloat = 10
     /// --tabbar: reserva para a barra de abas
     static let tabbar: CGFloat = 74
 
-    /// --pw: largura do cartaz = 30% da tela, entre 112 e 170 (117 num iPhone de 390).
+    /// --pw (v40): clamp(116, 11,4% da tela, 190) = 116 em qualquer iPhone.
     static func posterWidth(screenWidth: CGFloat) -> CGFloat {
-        min(170, max(112, screenWidth * 0.30))
+        min(190, max(116, screenWidth * 0.114))
     }
 
-    /// --ww: largura do cartão largo = min(78% da tela, 360) (304,2 num iPhone de 390).
+    /// --ww (v40): clamp(270, 25% da tela, 420) = 270 em qualquer iPhone.
     static func wideWidth(screenWidth: CGFloat) -> CGFloat {
-        min(screenWidth * 0.78, 360)
+        min(420, max(270, screenWidth * 0.25))
     }
 }
 

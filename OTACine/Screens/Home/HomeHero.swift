@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// Carrossel de destaques da Início (home.md §4): até 6 filmes em tela cheia, um por
+// Carrossel dos destaques do dia da Início (home.md §4, `dailyPicks`): até 6 filmes e séries em tela cheia, um por
 // deslize, troca sozinho a cada 8 s, pontinhos que enchem como barra de progresso.
 
 /// `HERO_MS` do site.
@@ -344,6 +344,7 @@ private struct HomeHeroSlide: View {
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var playback: PlaybackLauncher
+    @EnvironmentObject private var library: LibraryStore
     @Environment(\.metrics) private var metrics
     /// Logo que falhou ao carregar: o título volta a ser texto (home.md H11).
     @State private var logoFailedURL: URL?
@@ -371,7 +372,7 @@ private struct HomeHeroSlide: View {
             // O slide inteiro abre o Detalhe (fora dos botões).
             Color.clear
                 .contentShape(Rectangle())
-                .onTapGesture { router.openMovie(item.id) }
+                .onTapGesture { router.openItem(item) }
                 .accessibilityHidden(true)
 
             info
@@ -387,15 +388,13 @@ private struct HomeHeroSlide: View {
             title
                 .allowsHitTesting(false)
 
-            MetaLine(item: item)
+            meta
                 .allowsHitTesting(false)
 
             // O progresso e o "Faltam" ficam dentro do Continuar (home.md §c, web v32/33).
             HStack(spacing: 12) {
-                OTAPlayButton(item: item, width: min(240, width * 0.56)) {
-                    playback.play(itemId: item.id, origin: ToastFocus.hero(item.id))
-                }
-                .toastFocusTarget(ToastFocus.hero(item.id))
+                mainButton
+                    .toastFocusTarget(ToastFocus.hero(item.id))
                 FavoriteButton(item: item)
             }
             .padding(.top, 6)
@@ -405,7 +404,37 @@ private struct HomeHeroSlide: View {
         .padding(.bottom, 54)
     }
 
-    /// Logo do filme (até 78% da largura × 118, encostada embaixo); sem logo, o nome.
+    /// Filme: gêneros, ano e duração. Série (`serieLine`): gêneros, ano e temporadas.
+    @ViewBuilder
+    private var meta: some View {
+        if item.isSeries {
+            SeriesMetaLine(parts: HomeSeriesText.lineParts(item), ratingCode: item.ratingCode)
+        } else {
+            MetaLine(item: item)
+        }
+    }
+
+    /// Filme: Assistir/Continuar. Série (`serieBtn`): toca o episódio que está em Continue
+    /// assistindo ("Continuar T1:E2") ou, sem nenhum, "Ver episódios" abre a página dela.
+    @ViewBuilder
+    private var mainButton: some View {
+        let buttonWidth = min(240, width * 0.56)
+        if !item.isSeries {
+            OTAPlayButton(item: item, width: buttonWidth) {
+                playback.play(itemId: item.id, origin: ToastFocus.hero(item.id))
+            }
+        } else if let episode = library.tvUpNext.first(where: { $0.seriesId == item.id }) {
+            OTAButton(HomeSeriesText.playTitle(episode), icon: .play, kind: .white, width: buttonWidth) {
+                playback.play(itemId: episode.id, origin: ToastFocus.hero(item.id))
+            }
+        } else {
+            OTAButton("Ver episódios", kind: .white, width: buttonWidth) {
+                router.openItem(item)
+            }
+        }
+    }
+
+    /// Logo do título (até 78% da largura × 118, encostada embaixo); sem logo, o nome.
     @ViewBuilder
     private var title: some View {
         if let url = session.client?.logoURL(item, maxWidth: 760), logoFailedURL != url {

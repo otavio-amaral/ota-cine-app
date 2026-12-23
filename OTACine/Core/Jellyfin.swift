@@ -589,6 +589,16 @@ struct JellyfinClient: Sendable {
             // meio; a legenda ficava fora da fala.
             URLQueryItem(name: "AllowVideoStreamCopy", value: "false"),
         ]
+        // Sem VideoBitrate o Jellyfin recodifica no mínimo (416x234): pede a qualidade do próprio
+        // arquivo, entre 6 e 25 Mbps (`streamUrl` do site).
+        let video = source.videoStream
+        let origem = Double(video?.bitRate ?? source.bitrate ?? 8_000_000)
+        query += [
+            URLQueryItem(name: "VideoBitrate", value: String(Int(min(max(origem * 1.3, 6_000_000), 25_000_000)))),
+            URLQueryItem(name: "AudioBitrate", value: "192000"),
+            URLQueryItem(name: "MaxWidth", value: String(video?.width ?? 1920)),
+            URLQueryItem(name: "MaxHeight", value: String(video?.height ?? 1080)),
+        ]
         guard let u = url("/Videos/\(item.id)/master.m3u8", query) else { return nil }
         return PlaybackStream(url: u, playMethod: .transcode)
     }

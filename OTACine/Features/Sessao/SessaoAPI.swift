@@ -116,7 +116,8 @@ struct CasaAPI: Sendable {
 
     /// `GET /api/estado`: quem sou eu, as pessoas da casa e os convites recebidos.
     func estado() async throws -> CasaEstado {
-        try await get(CasaEstado.self, "/estado")
+        // `cenas=1`: o número de avisos já conta os de dublagem (§14).
+        try await get(CasaEstado.self, "/estado", query: [URLQueryItem(name: "cenas", value: "1")])
     }
 
     // MARK: Convites (§2.3)

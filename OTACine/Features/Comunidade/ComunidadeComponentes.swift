@@ -1,8 +1,9 @@
 import SwiftUI
 
 // Peças das telas da Comunidade (spec/recursos.md §11.4): pôster pequeno, curtir, contagem de
-// comentários, texto com cuidado de spoiler, cartões do feed (viu, avaliou, lista), leque de
-// pôsteres, abas e barras. Sem menus de toque longo; tudo com rótulo para o VoiceOver.
+// comentários, texto com cuidado de spoiler, cartão de resenha, leque de pôsteres, abas e barras.
+// Os cartões grandes com a arte do filme estão em ComunidadeArte.swift. Sem menus de toque longo;
+// tudo com rótulo para o VoiceOver.
 
 // MARK: - Pôster pequeno
 
@@ -50,6 +51,8 @@ struct ComunidadeCurtirBotao: View {
     let euCurti: Bool
     let total: Int
     var tamanho: CGFloat = 18
+    /// "2 curtidas" em vez de só o número (resenha e lista abertas).
+    var porExtenso = false
 
     @EnvironmentObject private var comunidade: ComunidadeStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -63,8 +66,8 @@ struct ComunidadeCurtirBotao: View {
                 ComunidadeIcone(forma: .coracao, size: tamanho, cheio: c.curtido)
                     .foregroundStyle(c.curtido ? Color.vermelho : Color.cinza)
                     .animation(reduceMotion ? nil : .otaSpring(0.3), value: c.curtido)
-                if c.total > 0 {
-                    Text("\(c.total)")
+                if porExtenso || c.total > 0 {
+                    Text(porExtenso ? ComunidadeTexto.curtidas(c.total) : "\(c.total)")
                         .font(.ui(14, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(c.curtido ? Color.gelo : Color.cinza)
@@ -77,6 +80,30 @@ struct ComunidadeCurtirBotao: View {
         .accessibilityLabel(c.curtido ? ComunidadeTexto.descurtir : ComunidadeTexto.curtir)
         .accessibilityValue(ComunidadeTexto.curtidas(c.total))
         .accessibilityAddTraits(c.curtido ? .isSelected : [])
+    }
+}
+
+/// Nas minhas coisas: o coração parado e "2 curtidas".
+struct ComunidadeCurtidasFixas: View {
+    let alvo: String
+    let euCurti: Bool
+    let total: Int
+
+    @EnvironmentObject private var comunidade: ComunidadeStore
+
+    var body: some View {
+        let c = comunidade.curtida(alvo, euCurti: euCurti, total: total)
+        HStack(spacing: 6) {
+            ComunidadeIcone(forma: .coracao, size: 20)
+            Text(ComunidadeTexto.curtidas(c.total))
+                .font(.ui(14, .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+        }
+        .foregroundStyle(Color.cinza)
+        .frame(minHeight: 36)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ComunidadeTexto.curtidas(c.total))
     }
 }
 
@@ -249,49 +276,7 @@ enum ComunidadeFrase {
     }
 }
 
-// MARK: - Cartões do feed
-
-/// viu: "**Vi** viu *Duna*" (ou "reviu"), tempo à direita, pôster pequeno à esquerda. Tocar → Detalhe.
-struct ComunidadeCartaoViu: View {
-    let item: ComunidadeFeedItem
-
-    @EnvironmentObject private var comunidade: ComunidadeStore
-    @EnvironmentObject private var router: Router
-
-    var body: some View {
-        let filme = comunidade.item(itemId: item.itemId, chave: item.chave)
-        let titulo = item.titulo ?? filme?.name ?? ""
-        let nome = ComunidadeTexto.nome(item.de)
-        let verbo = item.revisto ? ComunidadeTexto.reviu : ComunidadeTexto.viu
-        let tempo = ComunidadeData.relativo(item.data)
-        Button {
-            if let filme { router.openMovie(filme.id) }
-        } label: {
-            HStack(alignment: .center, spacing: 12) {
-                ComunidadePoster(itemId: item.itemId, chave: item.chave, titulo: titulo, largura: 40)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    ComunidadeFrase.acao(nome, verbo, titulo)
-                        .font(.ui(15))
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(tempo)
-                        .font(.ui(13))
-                        .foregroundStyle(Color.cinza)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            }
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.pressTile)
-        .disabled(filme == nil)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([nome, verbo, titulo, tempo].joined(separator: " "))
-        .accessibilityAddTraits(filme == nil ? [] : .isButton)
-    }
-}
+// MARK: - Cartão de resenha (perfil e "Ver todas")
 
 /// avaliou: pôster, "**Vi** avaliou *Duna*", estrelas, coração, "reviu", o texto até 4 linhas
 /// com "ler mais", curtir (não nas minhas) e comentários. Tocar → Resenha.
@@ -306,9 +291,12 @@ struct ComunidadeCartaoResenha: View {
     var body: some View {
         let r = comunidade.resenha(resenha.alvo) ?? resenha
         let filme = comunidade.item(itemId: r.itemId, chave: r.chave)
-        let titulo = r.titulo ?? filme?.name ?? ""
+        let titulo = filme?.name ?? r.titulo ?? ""
         let nome = ComunidadeTexto.nome(r.de)
         let quando = ComunidadeData.relativo(CasaLocal.date(tempo) ?? r.dataAtualizada)
+        // Só o coração: "gostou de", sem repetir a nota embaixo.
+        let soGostou = r.curtiu && r.estrelas == nil && r.corpo == nil
+        let verbo = soGostou ? ComunidadeTexto.gostouDe : ComunidadeTexto.avaliou
         let abrir = { router.push(.resenha(chave: r.chave, uid: r.de.id)) }
         HStack(alignment: .top, spacing: 12) {
             Button(action: abrir) {
@@ -321,7 +309,7 @@ struct ComunidadeCartaoResenha: View {
                 Button(action: abrir) {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            ComunidadeFrase.acao(nome, ComunidadeTexto.avaliou, titulo)
+                            ComunidadeFrase.acao(nome, verbo, titulo)
                                 .font(.ui(15))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
@@ -332,14 +320,16 @@ struct ComunidadeCartaoResenha: View {
                                 .lineLimit(1)
                                 .fixedSize()
                         }
-                        ComunidadeNotaLinha(estrelas: r.estrelas, curtiu: r.curtiu, revisto: r.revisto)
+                        if !soGostou || r.revisto {
+                            ComunidadeNotaLinha(estrelas: r.estrelas, curtiu: r.curtiu, revisto: r.revisto)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressLink)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(rotulo(nome: nome, titulo: titulo, quando: quando, r: r))
+                .accessibilityLabel(rotulo(nome: nome, verbo: verbo, titulo: titulo, quando: quando, r: r))
                 .accessibilityAddTraits(.isButton)
 
                 ComunidadeTextoResenha(resenha: r, linhas: 4, abrir: abrir)
@@ -361,74 +351,12 @@ struct ComunidadeCartaoResenha: View {
         .padding(.vertical, 12)
     }
 
-    private func rotulo(nome: String, titulo: String, quando: String, r: ComunidadeResenha) -> String {
-        var partes = [nome + " " + ComunidadeTexto.avaliou + " " + titulo]
+    private func rotulo(nome: String, verbo: String, titulo: String, quando: String, r: ComunidadeResenha) -> String {
+        var partes = [nome + " " + verbo + " " + titulo]
         let nota = ComunidadeNotaLinha.rotulo(estrelas: r.estrelas, curtiu: r.curtiu, revisto: r.revisto)
         if !nota.isEmpty { partes.append(nota) }
         partes.append(quando)
         return partes.joined(separator: ", ")
-    }
-}
-
-/// lista: "**Ota** criou a lista *Terror de domingo* · 12 filmes" com 4 pôsteres sobrepostos.
-/// Tocar → Lista.
-struct ComunidadeCartaoListaFeed: View {
-    let lista: ComunidadeLista
-    var tempo: String? = nil
-
-    @EnvironmentObject private var router: Router
-
-    var body: some View {
-        let nome = ComunidadeTexto.nome(lista.de)
-        let quando = ComunidadeData.relativo(CasaLocal.date(tempo) ?? CasaLocal.date(lista.criada))
-        let qtd = ComunidadeTexto.filmes(lista.qtd)
-        Button {
-            router.push(.lista(id: lista.id))
-        } label: {
-            HStack(alignment: .center, spacing: 12) {
-                ComunidadeLeque(capas: lista.capas, largura: 44, passo: 16)
-                VStack(alignment: .leading, spacing: 4) {
-                    (ComunidadeFrase.acao(nome, ComunidadeTexto.criouALista, lista.titulo)
-                        + Text(" · " + qtd).foregroundColor(Color.cinza))
-                        .font(.ui(15))
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
-                    Text(quando)
-                        .font(.ui(13))
-                        .foregroundStyle(Color.cinza)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.pressTile)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([nome, ComunidadeTexto.criouALista, lista.titulo, qtd, quando].joined(separator: " "))
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// Um item do feed, do tipo certo, com a linha divisória embaixo.
-struct ComunidadeFeedLinha: View {
-    let item: ComunidadeFeedItem
-
-    var body: some View {
-        VStack(spacing: 0) {
-            switch item.tipo {
-            case .viu:
-                ComunidadeCartaoViu(item: item)
-            case .avaliou:
-                if let r = item.avaliacao {
-                    ComunidadeCartaoResenha(resenha: r, tempo: item.t)
-                }
-            case .lista:
-                if let l = item.lista {
-                    ComunidadeCartaoListaFeed(lista: l, tempo: item.t)
-                }
-            }
-            Rectangle().fill(Color.linha).frame(height: 1)
-        }
     }
 }
 
@@ -540,7 +468,8 @@ struct ComunidadeListaCartao: View {
 
 // MARK: - Abas
 
-/// Pílulas de abas ("Atividade" / "Listas"; "Diário" / "Resenhas" / "Listas" / "Números").
+/// Abas de texto com o risco vermelho embaixo da escolhida ("Atividade" / "Listas"; "Diário" /
+/// "Resenhas" / "Listas" / "Números") e a linha fina ao longo da página.
 struct ComunidadeAbas<Valor: Hashable>: View {
     let valores: [Valor]
     let titulo: (Valor) -> String
@@ -550,118 +479,140 @@ struct ComunidadeAbas<Valor: Hashable>: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: 22) {
                 ForEach(valores, id: \.self) { v in
-                    let on = v == selecao
-                    Button {
-                        if reduceMotion {
-                            selecao = v
-                        } else {
-                            withAnimation(.otaEase(0.25)) { selecao = v }
-                        }
-                    } label: {
-                        Text(titulo(v))
-                            .font(.ui(15, .semibold))
-                            .foregroundStyle(on ? Color.black : Color.gelo)
-                            .lineLimit(1)
-                            .padding(.horizontal, 16)
-                            .frame(height: 36)
-                            .background(Capsule().fill(on ? Color.gelo : Color.otaFill))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.pressPill)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    aba(v)
                 }
             }
             .padding(.horizontal, OTALayout.gutter)
         }
+        .background(alignment: .bottom) {
+            Rectangle().fill(Color.linha).frame(height: 1)
+                .padding(.horizontal, OTALayout.gutter)
+        }
+    }
+
+    private func aba(_ v: Valor) -> some View {
+        let on = v == selecao
+        return Button {
+            if reduceMotion {
+                selecao = v
+            } else {
+                withAnimation(.otaEase(0.25)) { selecao = v }
+            }
+        } label: {
+            Text(titulo(v))
+                .font(.ui(15, .semibold))
+                .foregroundStyle(on ? Color.gelo : Color.gelo.opacity(0.5))
+                .lineLimit(1)
+                .frame(height: 42)
+                .overlay(alignment: .bottom) {
+                    Rectangle()
+                        .fill(on ? Color.vermelho : Color.clear)
+                        .frame(height: 3)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressNone)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
 // MARK: - Título de seção
 
-/// "DA COMUNIDADE", "FAVORITOS": 12 pt, caixa alta, espaçado, cinza.
+/// "Da comunidade", "Favoritos", "Comentários": 19 pt em negrito, como os outros títulos.
 struct ComunidadeSecao: View {
     let titulo: String
 
     var body: some View {
-        Text(titulo.uppercased())
-            .font(.ui(12, .bold))
-            .tracking(12 * 0.14)
-            .foregroundStyle(Color.cinza)
-            .accessibilityLabel(titulo)
+        Text(titulo)
+            .font(.ui(19, .bold))
+            .tracking(-0.34)
+            .foregroundStyle(Color.gelo)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
 // MARK: - Barras
 
-/// Barras verticais por mês (o mês corrente em vermelho). "Filmes por mês em 2026".
+/// Uma barra vertical: o número em cima, a barra vermelha e o rótulo embaixo.
+struct ComunidadeBarra: View {
+    let valor: Int
+    let maximo: Int
+    let rotulo: String
+    let altura: CGFloat
+    var destaque = false
+
+    var body: some View {
+        VStack(spacing: 5) {
+            Text(valor > 0 ? "\(valor)" : " ")
+                .font(.ui(12, .bold))
+                .monospacedDigit()
+                .foregroundStyle(Color.gelo82)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 3, bottomTrailingRadius: 3,
+                                   topTrailingRadius: 6, style: .circular)
+                .fill(preenchimento)
+                .frame(maxWidth: 44)
+                .frame(height: max(3, altura * CGFloat(valor) / CGFloat(max(1, maximo))))
+            Text(rotulo)
+                .font(.ui(12, .semibold))
+                .foregroundStyle(destaque ? Color.gelo : Color.cinza)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var preenchimento: LinearGradient {
+        let cores = valor > 0 ? [Color.vermelho, Color.vermelho3] : [Color.otaFill, Color.otaFill]
+        return LinearGradient(colors: cores, startPoint: .top, endPoint: .bottom)
+    }
+}
+
+/// Barras por mês (o rótulo do mês corrente mais claro). "Filmes por mês em 2026".
 struct ComunidadeBarrasMes: View {
     let valores: [Int]
     var mesAtual: Int? = nil
-    var altura: CGFloat = 120
+    var altura: CGFloat = 110
 
     var body: some View {
         let maximo = max(1, valores.max() ?? 1)
-        HStack(alignment: .bottom, spacing: 6) {
+        HStack(alignment: .bottom, spacing: 4) {
             ForEach(Array(valores.prefix(12).enumerated()), id: \.offset) { i, v in
-                VStack(spacing: 6) {
-                    Text(v > 0 ? "\(v)" : " ")
-                        .font(.ui(11, .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.cinza)
-                    RoundedRectangle(cornerRadius: 3, style: .circular)
-                        .fill(i == mesAtual ? Color.vermelho : Color.gelo.opacity(v > 0 ? 0.78 : 0.12))
-                        .frame(height: max(3, altura * CGFloat(v) / CGFloat(maximo)))
-                    Text(i < ComunidadeTexto.mesesLetra.count ? ComunidadeTexto.mesesLetra[i] : "")
-                        .font(.ui(11, .semibold))
-                        .foregroundStyle(i == mesAtual ? Color.gelo : Color.cinza)
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel((i < ComunidadeTexto.mesesNome.count ? ComunidadeTexto.mesesNome[i] : "")
-                                    + ": " + ComunidadeTexto.filmes(v))
+                ComunidadeBarra(valor: v, maximo: maximo,
+                                rotulo: i < ComunidadeTexto.mesesLetra.count ? ComunidadeTexto.mesesLetra[i] : "",
+                                altura: altura, destaque: i == mesAtual)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(rotulo(i, v))
             }
         }
         .frame(height: altura + 40, alignment: .bottom)
     }
+
+    private func rotulo(_ i: Int, _ v: Int) -> String {
+        let mes = i < ComunidadeTexto.mesesNome.count ? ComunidadeTexto.mesesNome[i] : ""
+        return mes.capitalized + ": " + ComunidadeTexto.filmes(v)
+    }
 }
 
-/// Distribuição de estrelas: 5 barras horizontais, da 5 para a 1.
+/// Distribuição de estrelas: 5 barras, de "1★" a "5★".
 struct ComunidadeBarrasEstrelas: View {
     /// `porEstrela`: [n1, n2, n3, n4, n5].
     let valores: [Int]
+    var altura: CGFloat = 110
 
     var body: some View {
         let maximo = max(1, valores.max() ?? 1)
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array((1...5).reversed()), id: \.self) { estrela in
-                let v = estrela - 1 < valores.count ? valores[estrela - 1] : 0
-                HStack(spacing: 10) {
-                    CasaEstrelas(n: estrela, size: 12)
-                        .frame(width: 74, alignment: .leading)
-                    Capsule()
-                        .fill(Color.otaFill)
-                        .frame(height: 10)
-                        .overlay(alignment: .leading) {
-                            Capsule()
-                                .fill(Color.gelo.opacity(0.85))
-                                .frame(maxWidth: .infinity)
-                                .scaleEffect(x: v > 0 ? max(0.04, CGFloat(v) / CGFloat(maximo)) : 0.0001,
-                                             y: 1, anchor: .leading)
-                        }
-                        .frame(maxWidth: .infinity)
-                    Text("\(v)")
-                        .font(.ui(13, .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.cinza)
-                        .frame(minWidth: 24, alignment: .trailing)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(CasaTexto.estrelasRotulo(estrela) + ": \(v)")
+        HStack(alignment: .bottom, spacing: 8) {
+            ForEach(Array(valores.prefix(5).enumerated()), id: \.offset) { i, v in
+                ComunidadeBarra(valor: v, maximo: maximo, rotulo: "\(i + 1)★", altura: altura)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(CasaTexto.estrelasRotulo(i + 1) + ": \(v)")
             }
         }
+        .frame(height: altura + 40, alignment: .bottom)
+        .frame(maxWidth: 420, alignment: .leading)
     }
 }
 

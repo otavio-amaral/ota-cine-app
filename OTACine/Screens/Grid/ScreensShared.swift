@@ -27,7 +27,7 @@ extension View {
 // MARK: - Cabeçalho de página (.pagehead)
 
 /// `.pagehead`: padding 0 20, margem 8 em cima e 20 embaixo.
-/// Título `.pagetitle` 800 33.6/1.08, -.025em; subtítulo `.pagesub` (4 acima, cinza, 500).
+/// Título `.pagetitle` (v40) 700 33.6/1.05, -.035em; subtítulo `.pagesub` (4 acima, cinza, 500).
 struct ScreensPageHeader: View {
     let title: String
     let subtitle: String?
@@ -40,11 +40,11 @@ struct ScreensPageHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
-                .font(.ui(33.6, .heavy))
-                .tracking(-0.84)
+                .font(.ui(33.6, .bold))
+                .tracking(-1.18)
                 .foregroundStyle(Color.gelo)
                 .multilineTextAlignment(.leading)
-                .screensLineBox(1.08, 33.6)
+                .screensLineBox(1.05, 33.6)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle = subtitle {
@@ -75,18 +75,18 @@ enum ScreensGridMath {
         return (count, max(1, width))
     }
 
-    /// `.genres`: `repeat(auto-fill, minmax(min(44%, 250px), 1fr))`, gap 12. Num iPhone: 2 colunas.
+    /// `.genres` (v40): `repeat(auto-fill, minmax(158px, 1fr))`, gap 10. Num iPhone: 2 colunas.
     static func genreColumns(screenWidth: CGFloat) -> (count: Int, width: CGFloat) {
         let inner = max(1, screenWidth - OTALayout.gutter * 2)
-        let minCol = min(inner * 0.44, 250)
-        let gap: CGFloat = 12
+        let minCol: CGFloat = 158
+        let gap = OTALayout.gap
         let count = max(1, Int(((inner + gap) / (minCol + gap)).rounded(.down)))
         let width = (inner - gap * CGFloat(count - 1)) / CGFloat(count)
         return (count, max(1, width))
     }
 }
 
-/// Grade de cartazes com nome e "ano · duração" embaixo (Buscar, Minha lista e grades).
+/// Grade de cartazes com nome e "ano · duração" embaixo (Buscar e grades).
 /// Todas as grades mostram o tique de visto (telas.md T3.3). `onPosterTap` roda antes de abrir
 /// o Detalhe (a Buscar grava a busca recente ao tocar num resultado).
 struct ScreensPosterGrid: View {

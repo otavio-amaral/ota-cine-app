@@ -356,6 +356,8 @@ struct MediaStream: Codable, Hashable, Sendable {
     /// Tamanho do quadro (vídeo): selos de qualidade e "Cópia nova" (recursos.md §4).
     var width: Int?
     var height: Int?
+    /// `BitRate` do vídeo: a qualidade pedida quando o servidor recodifica (HLS).
+    var bitRate: Int?
 
     init(index: Int, type: String? = nil, codec: String? = nil, language: String? = nil,
          displayTitle: String? = nil, title: String? = nil, channels: Int? = nil,
@@ -382,7 +384,7 @@ struct MediaStream: Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey {
         case index, type, codec, language, displayTitle, title, channels
         case isDefault, isForced, isHearingImpaired, isTextSubtitleStream, isExternal, path
-        case width, height
+        case width, height, bitRate
     }
 
     var isAudio: Bool { type == "Audio" }
@@ -459,6 +461,7 @@ extension MediaStream {
         path = c.lenient(String.self, .path)
         width = c.lenient(Int.self, .width)
         height = c.lenient(Int.self, .height)
+        bitRate = c.lenient(Int.self, .bitRate)
     }
 }
 
@@ -469,6 +472,8 @@ struct MediaSource: Codable, Hashable, Sendable {
     var mediaStreams: [MediaStream]?
     /// `Size` em bytes (assinatura da cópia, recursos.md §4).
     var size: Int64?
+    /// `Bitrate` do arquivo inteiro.
+    var bitrate: Int?
 
     init(id: String, container: String? = nil, defaultAudioStreamIndex: Int? = nil, mediaStreams: [MediaStream]? = nil,
          size: Int64? = nil) {
@@ -480,7 +485,7 @@ struct MediaSource: Codable, Hashable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, container, defaultAudioStreamIndex, mediaStreams, size
+        case id, container, defaultAudioStreamIndex, mediaStreams, size, bitrate
     }
 
     var streams: [MediaStream] { mediaStreams ?? [] }
@@ -511,6 +516,7 @@ extension MediaSource {
         defaultAudioStreamIndex = c.lenient(Int.self, .defaultAudioStreamIndex)
         mediaStreams = c.lenient([FailableDecodable<MediaStream>].self, .mediaStreams)?.compactMap { $0.value }
         size = c.lenient(Int64.self, .size) ?? c.lenient(Double.self, .size).map { Int64($0) }
+        bitrate = c.lenient(Int.self, .bitrate)
     }
 }
 

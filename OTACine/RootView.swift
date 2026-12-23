@@ -14,6 +14,8 @@ struct RootView: View {
     @EnvironmentObject private var nossaLista: NossaListaStore
     @EnvironmentObject private var comunidade: ComunidadeStore
     @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var canal: CanalStore
+    @EnvironmentObject private var bolao: BolaoStore
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -60,6 +62,14 @@ struct RootView: View {
                         .zIndex(60)
                 }
 
+                // Canal OTA ao vivo (recursos.md §13): o filme do momento ou o intervalo vermelho.
+                if session.isLoggedIn && canal.aberto {
+                    CanalAoVivoView()
+                        .ignoresSafeArea()
+                        .transition(.opacity)
+                        .zIndex(58)
+                }
+
                 // Só a pílula recebe toques (o botão "Desfazer"); o resto passa adiante.
                 ToastOverlay()
                     .zIndex(80)
@@ -90,6 +100,11 @@ struct RootView: View {
                 .environmentObject(comunidade)
                 .environmentObject(session)
                 .environmentObject(library)
+        }
+        // Fim do filme com bolão (recursos.md §15): os palpites abrem antes do "E aí?".
+        .fullScreenCover(item: $bolao.resultado, onDismiss: { bolao.fechouResultado() }) { r in
+            BolaoFimView(resultado: r)
+                .environmentObject(bolao)
         }
         // Avisos com "Entendi" da Sessão a dois (recursos.md §2.5.1: desligada, ninguém).
         .alert(Text(sessao.mensagem?.titulo ?? ""),
@@ -136,7 +151,7 @@ struct RootView: View {
 
 // MARK: - App logado
 
-/// As três abas ficam vivas o tempo todo (cada uma com sua pilha e sua rolagem); só a ativa
+/// As abas ficam vivas o tempo todo (cada uma com sua pilha e sua rolagem); só a ativa
 /// aparece e recebe toques. Por cima: barra do topo, barra de abas e o menu do avatar.
 private struct MainShell: View {
     @EnvironmentObject private var router: Router
@@ -152,6 +167,8 @@ private struct MainShell: View {
                 TabStack(tab: .inicio, path: $router.homePath) { HomeView() }
                 TabStack(tab: .buscar, path: $router.searchPath) { SearchView() }
                 TabStack(tab: .lista, path: $router.listPath) { MyListView() }
+                TabStack(tab: .canal, path: $router.canalPath) { CanalView() }
+                TabStack(tab: .comunidade, path: $router.comunidadePath) { ComunidadeView() }
             }
             .environment(\.metrics, pageMetrics)
             .accessibilityHidden(cast.controllerOpen)
@@ -294,6 +311,14 @@ private struct TabStack<Root: View>: View {
             ComunidadeListaView(listaId: id)
         case .avisos:
             ComunidadeAvisosView()
+        case .painel:
+            PainelView()
+        case .dublagens:
+            FeitoEmCasaView()
+        case .dublagem(let id, let tela):
+            DublagemPagina(id: id, tela: tela)
+        case .bolao(let chave):
+            BolaoView(chave: chave)
         }
     }
 }

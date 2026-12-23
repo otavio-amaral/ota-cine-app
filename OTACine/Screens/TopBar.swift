@@ -14,7 +14,6 @@ struct TopBar: View {
     @EnvironmentObject private var chrome: ChromeState
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var cast: CastController
-    @EnvironmentObject private var comunidade: ComunidadeStore
     @Environment(\.metrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -87,10 +86,6 @@ struct TopBar: View {
                 // `#castBtn`: só com Chromecast na rede (telas.md §9).
                 if cast.showsButton {
                     CastTopButton()
-                }
-                // Comunidade (recursos.md §11.4): pessoas ao lado do avatar, na Início.
-                if comunidade.disponivel && router.tab == .inicio && router.currentRoute != .comunidade {
-                    ComunidadeTopoBotao()
                 }
                 avatar
             }

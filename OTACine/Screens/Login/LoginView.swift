@@ -2,19 +2,18 @@ import SwiftUI
 import UIKit
 import Combine
 
-/// Tela de entrada (telas.md §6). Sem barra do topo nem barra de abas.
+/// Tela de entrada (telas.md §6, visual do v40). Sem barra do topo nem barra de abas.
 ///
-/// `section.login.board`, uma coluna centralizada, gap 40, padding 72 / 20 / 48 (os 72 não
-/// somam o safe-top, como no web), altura mínima = a tela; rola quando o conteúdo é maior.
-/// - Fundo: o board vermelho + o círculo decorativo de anéis (laranja, vinho, vermelho-2).
-/// - Marca: logo OTA em gelo (110 de altura), "CINE" em mono e a câmera 3D flutuando.
-/// - Cartão (350): "EU / PROJETO, / VOCÊ / ASSISTE" subindo linha a linha, o formulário de
-///   vidro e a dica.
+/// Uma coluna de até 440 à esquerda, centralizada na vertical, gap 34, padding 28 + safe-top / 24 /
+/// 28 + safe-bottom; rola quando o conteúdo é maior que a tela.
+/// - Fundo: breu com um clarão vermelho no canto de cima.
+/// - Marca: logo OTA vermelha (150 de largura), "CINE" e "Eu projeto, você assiste.".
+/// - Formulário sem moldura (Usuário, Senha, Entrar) e a dica.
 ///
 /// Diferença do web (necessária no app nativo): o endereço do servidor. Com um servidor já
 /// definido (salvo, modo demo ou o padrão), o formulário fica igual ao do web e só aparece
-/// um link discreto abaixo da dica ("Servidor: host · alterar"), sem mudar a altura da
-/// seção. O campo "SERVIDOR" (abaixo de "SENHA") só aparece quando não há servidor válido,
+/// um link discreto abaixo da dica ("Servidor: host · alterar"). O campo "Servidor" (abaixo de
+/// "Senha") só aparece quando não há servidor válido,
 /// quando o Jellyfin não respondeu ou quando a pessoa toca no link.
 struct LoginView: View {
     @EnvironmentObject private var session: SessionStore
@@ -22,7 +21,7 @@ struct LoginView: View {
 
     @State private var username = ""
     @State private var password = ""
-    /// Linha de erro ("" = vazia, mas o espaço continua reservado).
+    /// Linha de erro ("" = some, sem deixar espaço).
     @State private var errorText = ""
     @State private var busy = false
     @State private var keyboardHeight: CGFloat = 0
@@ -81,46 +80,41 @@ struct LoginView: View {
     // MARK: Seção
 
     private var section: some View {
-        VStack(spacing: 40) {
+        VStack(alignment: .leading, spacing: 34) {
             LoginBrand()
             card
         }
-        .padding(.top, 72)
-        .padding(.bottom, 48)
-        .padding(.horizontal, OTALayout.gutter)
+        .frame(maxWidth: 440, alignment: .leading)
+        .padding(.top, 28 + metrics.safeTop)
+        .padding(.bottom, 28 + metrics.safeBottom)
+        .padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
         .frame(minHeight: metrics.height)
         .background(LoginBackdrop())
     }
 
     private var card: some View {
-        VStack(alignment: .leading, spacing: 26) {
-            StatesBigType("Eu projeto, você assiste", max: 9, style: .login, hotColor: Color.breu)
+        VStack(alignment: .leading, spacing: 16) {
             form
             Text("Use o mesmo usuário e senha que você criou no Jellyfin.")
                 .font(.ui(14))
-                .foregroundStyle(Color.gelo)
+                .foregroundStyle(Color.cinza)
                 .multilineTextAlignment(.leading)
                 .statesLineHeight(1.45, size: 14)
                 .fixedSize(horizontal: false, vertical: true)
-                .opacity(0.85)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // Fora do fluxo (cai no padding de baixo da seção): não muda a altura.
-                .overlay(alignment: .bottomLeading) {
-                    if !showServer {
-                        serverLink
-                            .alignmentGuide(.bottom) { d in d[.top] - 10 }
-                    }
-                }
+            if !showServer {
+                serverLink
+                    .padding(.top, -10)
+            }
         }
-        .frame(width: min(440, max(0, metrics.width - 2 * OTALayout.gutter)))
     }
 
     // MARK: Formulário
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            LoginFieldLabel(text: "USUÁRIO")
+        VStack(alignment: .leading, spacing: 8) {
+            LoginFieldLabel(text: "Usuário")
             field(.user) {
                 TextField("", text: $username)
                     .textContentType(.username)
@@ -132,7 +126,7 @@ struct LoginView: View {
                     .accessibilityLabel("Usuário")
             }
 
-            LoginFieldLabel(text: "SENHA")
+            LoginFieldLabel(text: "Senha")
             field(.password) {
                 SecureField("", text: $password)
                     .textContentType(.password)
@@ -144,7 +138,7 @@ struct LoginView: View {
             }
 
             if showServer {
-                LoginFieldLabel(text: "SERVIDOR")
+                LoginFieldLabel(text: "Servidor")
                 field(.server) {
                     TextField("", text: $session.serverURL)
                         .textContentType(.URL)
@@ -157,59 +151,62 @@ struct LoginView: View {
                 }
             }
 
-            // .error: #FFD9C7, 600 14.4px, min-height 1.4em (o espaço fica sempre reservado)
-            Text(errorText)
-                .font(.ui(14.4, .semibold))
-                .foregroundStyle(Color(hex: 0xFFD9C7))
-                .multilineTextAlignment(.leading)
-                .statesLineHeight(1.45, size: 14.4, weight: .semibold)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 14.4 * 1.4, alignment: .topLeading)
-                .accessibilityHidden(errorText.isEmpty)
-
-            Button(action: submit) {
-                Text(busy ? "Entrando…" : "Entrar")
-                    .font(.ui(17, .bold))
-                    .foregroundStyle(Color.breu)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(Capsule().fill(Color.gelo))
-                    .contentShape(Capsule())
+            // .error: #FFD9C7, 600 14.4px; vazia não ocupa espaço (`:empty { display: none }`)
+            if !errorText.isEmpty {
+                Text(errorText)
+                    .font(.ui(14.4, .semibold))
+                    .foregroundStyle(Color(hex: 0xFFD9C7))
+                    .multilineTextAlignment(.leading)
+                    .statesLineHeight(1.45, size: 14.4, weight: .semibold)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .buttonStyle(.pressBtn)
-            .disabled(busy)
-            .padding(.top, 8)
+
+            submitButton
+                .padding(.top, 10)
         }
-        .padding(26)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .otaGlass(RoundedRectangle(cornerRadius: 28, style: .circular),
-                  tint: Color(rgba: 14, 11, 12, 0.5),
-                  reducedTint: Color(rgba: 14, 11, 12, 0.85))
     }
 
-    /// `.login input`: altura 52, padding 0 18, cápsula, fundo rgba(14,11,12,.55),
+    private var submitButton: some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
+        return Button(action: submit) {
+            Text(busy ? "Entrando…" : "Entrar")
+                .font(.ui(17, .bold))
+                .foregroundStyle(Color.breu)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .frame(height: 54)
+                .background(shape.fill(Color.gelo))
+                .contentShape(shape)
+        }
+        .buttonStyle(.pressBtn)
+        .disabled(busy)
+    }
+
+    /// `.login input`: altura 54, padding 0 16, raio 14, fundo breu-2,
     /// borda 1,5 rgba(238,240,248,.18) que fica gelo com foco; texto 16pt gelo.
     private func field<Input: View>(_ which: LoginField, @ViewBuilder input: () -> Input) -> some View {
         let focused = focus == which
+        let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
         return input()
             .font(.ui(16))
             .foregroundStyle(Color.gelo)
             .tint(Color.gelo)
             .focused($focus, equals: which)
-            .padding(.horizontal, 18 + 1.5)
+            .padding(.horizontal, 16 + 1.5)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 52)
-            .background(Capsule().fill(Color(rgba: 14, 11, 12, 0.55)))
+            .frame(height: 54)
+            .background(shape.fill(Color.breu2))
             .overlay {
-                Capsule().strokeBorder(focused ? Color.gelo : Color(rgba: 238, 240, 248, 0.18), lineWidth: 1.5)
+                shape.strokeBorder(focused ? Color.gelo : Color(rgba: 238, 240, 248, 0.18), lineWidth: 1.5)
             }
-            .contentShape(Capsule())
+            .contentShape(shape)
             .onTapGesture { focus = which }
             .id(which)
     }
 
-    /// "Servidor: host · alterar" (13pt, gelo 70%): abre o campo do servidor.
+    /// "Servidor: host · alterar" (13pt, cinza): abre o campo do servidor.
     private var serverLink: some View {
         let host = JellyfinClient.normalizeServer(session.serverURL)?.host ?? session.serverURL
         return Button {
@@ -218,10 +215,9 @@ struct LoginView: View {
         } label: {
             (Text("Servidor: \(host) · ") + Text("alterar").underline())
                 .font(.ui(13))
-                .foregroundStyle(Color.gelo)
+                .foregroundStyle(Color.cinza)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .opacity(0.7)
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
         }
@@ -269,93 +265,79 @@ private enum LoginField: Hashable {
     case server
 }
 
-// MARK: - Rótulo mono dos campos
+// MARK: - Rótulo dos campos
 
-/// `.login label .mono`: DM Mono (aqui a monoespaçada do sistema) 11,52pt, letter-spacing
-/// .16em, caixa alta, gelo; margem 2 0 −4 18. A caixa do rótulo tem a altura da linha do
-/// corpo (16 × 1,45 = 23,2), com o texto pequeno na mesma linha de base.
+/// `.login label`: 600 15 gelo, 6 em cima.
 private struct LoginFieldLabel: View {
     let text: String
 
     var body: some View {
         Text(text)
-            .font(.mono(11.52))
-            .tracking(11.52 * 0.16)
+            .font(.ui(15, .semibold))
             .foregroundStyle(Color.gelo)
             .lineLimit(1)
-            .fixedSize()
-            .padding(.bottom, 3)
-            .frame(height: 23.2, alignment: .bottomLeading)
-            .padding(.leading, 18)
-            .padding(.top, 2)
-            .padding(.bottom, -4)
+            .padding(.top, 6)
             .accessibilityHidden(true)
     }
 }
 
-// MARK: - Marca (logo, "CINE" e câmera 3D)
+// MARK: - Marca (logo, "CINE" e a frase)
 
-/// `.login__brand`: largura do logo (110 × 1,6087 ≈ 177), centralizada; "CINE" centralizado
-/// embaixo (margem 6 0 0 .3em, mono 500 14,4pt, letter-spacing .3em). A câmera 3D (104)
-/// fica a right −18% e top −38% do bloco, com sombra e "float" de 6 s.
+/// `.login__brand`: logo vermelha de 150 de largura com "CINE" centralizado embaixo (600 13,
+/// letter-spacing .3em) e, 20 abaixo, a frase em 700 28/1.08 (até 14 caracteres por linha).
 private struct LoginBrand: View {
-    private let logoHeight: CGFloat = 110
-    private let tagSize: CGFloat = 14.4
+    private let logoWidth: CGFloat = 150
+    private let tagSize: CGFloat = 13
 
     init() {}
 
     var body: some View {
-        let width = logoHeight * OTALogoPaths.aspect
-        let height = logoHeight + 6 + tagSize
-        VStack(spacing: 0) {
-            OTALogo(color: Color.gelo, height: logoHeight)
+        VStack(alignment: .leading, spacing: 20) {
+            mark
+            Text("Eu projeto, você assiste.")
+                .font(.ui(28, .bold))
+                .tracking(-0.98)
+                .foregroundStyle(Color.gelo)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 243, alignment: .leading)
+        }
+    }
+
+    private var mark: some View {
+        VStack(spacing: 6) {
+            OTALogo(color: .vermelho, height: logoWidth / OTALogoPaths.aspect)
             Text("CINE")
-                .font(.mono(tagSize, .medium))
+                .font(.ui(tagSize, .semibold))
                 .tracking(tagSize * 0.3)
                 .foregroundStyle(Color.gelo)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(height: tagSize)
                 .padding(.leading, tagSize * 0.3)
-                .padding(.top, 6)
         }
-        .frame(width: width)
-        .overlay(alignment: .topTrailing) {
-            States3DIcon("3d-camera", size: 104, floatDuration: 6)
-                .offset(x: 0.18 * width, y: -0.38 * height)
-        }
+        .frame(width: logoWidth)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("OTA Cine")
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-// MARK: - Fundo (board + círculo decorativo)
+// MARK: - Fundo
 
-/// O board vermelho da seção inteira e o `::before`: círculo de 120vw, right −50vw,
-/// centro a 18% da altura da seção, com três anéis internos (0–14 laranja, 14–28 vinho,
-/// 28–42 vermelho-2), opacidade .9, atrás do conteúdo. A seção recorta tudo.
+/// `radial-gradient(ellipse 70% 80% at 0% 0%, rgba(224,18,28,.2), transparent 70%)` sobre o breu.
 private struct LoginBackdrop: View {
     var body: some View {
         GeometryReader { g in
-            let w = g.size.width
-            let h = g.size.height
-            let d = w * 1.2
-            ZStack {
-                BoardBackground()
-                ZStack {
-                    Circle().strokeBorder(Color.vermelho2, lineWidth: 42)
-                    Circle().strokeBorder(Color.vinho, lineWidth: 28)
-                    Circle().strokeBorder(Color.laranja, lineWidth: 14)
-                }
-                .frame(width: d, height: d)
-                .compositingGroup()
-                .opacity(0.9)
-                .position(x: w * 1.5 - d / 2, y: h * 0.18)
+            ZStack(alignment: .topLeading) {
+                Color.breu
+                EllipticalGradient(stops: [
+                    .init(color: Color(rgba: 224, 18, 28, 0.2), location: 0),
+                    .init(color: Color(rgba: 224, 18, 28, 0), location: 0.7),
+                ], center: .topLeading, startRadiusFraction: 0, endRadiusFraction: 1)
+                .frame(width: g.size.width * 0.7, height: g.size.height * 0.8)
             }
-            .frame(width: w, height: h)
         }
-        .clipped()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

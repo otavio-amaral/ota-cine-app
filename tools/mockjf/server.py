@@ -2264,6 +2264,52 @@ class Handler(BaseHTTPRequestHandler):
         except ApiError as e:
             return self.json({'error': e.code}, e.status)
 
+    # ------------------------------------------------ 12. painel do admin (dados de exemplo)
+    def painel_titulos(self):
+        its = list(self.lib.items.values())
+        filmes = sorted((i for i in its if i.get('Type') == 'Movie'), key=lambda i: i['Name'])
+        eps = sorted((i for i in its if i.get('Type') == 'Episode'), key=lambda i: (i.get('SeriesName') or '', i.get('ParentIndexNumber') or 0, i.get('IndexNumber') or 0))
+        return filmes, eps
+
+    def painel_item(self, it):
+        ep = it.get('Type') == 'Episode'
+        return {'itemId': it['Id'], 'chave': None, 'tipo': 'ep' if ep else 'filme', 'titulo': it['Name'], 'ano': it.get('ProductionYear'),
+                'serieId': it.get('SeriesId') if ep else None, 'serie': it.get('SeriesName') if ep else None,
+                'ep': f"T{it.get('ParentIndexNumber')}:E{it.get('IndexNumber')}" if ep else None,
+                'dur': (it.get('RunTimeTicks') or 0) / TICKS or None}
+
+    def painel_gente(self):
+        return [{'id': u['id'], 'nome': u['name']} for u in list(self.casa.acc.users.values())]
+
+    def painel_agora(self):
+        filmes, eps = self.painel_titulos()
+        g = self.painel_gente()
+        t0 = time.time() % 1800
+        tocam = [(eps or filmes)[0], filmes[3 % len(filmes)], filmes[5 % len(filmes)]]
+        extra = [
+            {'pos': 600 + t0, 'pausado': False, 'aparelho': 'iPhone \u00b7 Safari', 'rede': 'tailscale', 'video': {'convertendo': False, 'altura': 808, 'largura': 1920, 'mbps': None}},
+            {'pos': 1500 + t0, 'pausado': False, 'aparelho': 'PC \u00b7 Chrome', 'rede': 'casa', 'video': {'convertendo': True, 'altura': 720, 'largura': 1280, 'mbps': 4.2}},
+            {'pos': 2400, 'pausado': True, 'aparelho': 'iPad \u00b7 Safari', 'rede': 'casa', 'video': {'convertendo': False, 'altura': 1080, 'largura': 1920, 'mbps': None}}]
+        viv = [{'id': f's{n}', 'de': g[(n + 1) % len(g)], 'semSinal': 0, 'inicio': None, **self.painel_item(it), **e} for n, (it, e) in enumerate(zip(tocam, extra))]
+        return {'t': now_iso(), 'assistindo': viv, 'online': [{'de': g[0], 'aparelho': 'PC \u00b7 Chrome', 'rede': 'pc', 't': now_iso()}]}
+
+    def painel_resumo(self):
+        filmes, eps = self.painel_titulos()
+        g = self.painel_gente()
+        agora = time.time()
+        iso = lambda s: time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime(s))
+        horas = [1.6, 0, 2.2, 3.4, 0.7, 5.1, 2.8]
+        rec = []
+        for n in range(10):
+            it = self.painel_item((eps if eps and n % 3 == 0 else filmes)[n % len(eps if eps and n % 3 == 0 else filmes)])
+            d = it['dur'] or 5400
+            f = [1, .42, .97, .15][n % 4]
+            rec.append({**it, 't': iso(agora - 5400 - n * 14000), 'de': g[n % len(g)], 'seg': int(d * f), 'pos': d * f, 'terminou': f >= .9, 'aparelho': ['iPhone \u00b7 Safari', 'PC \u00b7 Chrome'][n % 2]})
+        return {'dias': [{'dia': time.strftime('%Y-%m-%d', time.gmtime(agora - 10800 - (6 - i) * 86400)), 'seg': int(h * 3600)} for i, h in enumerate(horas)],
+                'pessoas': [{**p, 'seg': s, 'titulos': 2} for p, s in zip(g, (25200, 18000, 9900, 3780))], 'recentes': rec, 'pedidos': 2,
+                'servidor': {'jellyfin': '12.4', 'filmes': len(filmes), 'series': 1, 'episodios': len(eps), 'ligadoDesde': iso(agora - 3.2 * 86400),
+                             'discos': [{'nome': 'Z:', 'livre': 412e9, 'total': 2e12}]}}
+
     def casa_api(self, path, me):
         """spec/recursos.md: 0.6, 1, 2.3, 2.4, 3, 5.1, 8, 9.1 (9.2 sem TMDB), 11 (Comunidade)."""
         c, m = self.casa, self.command
@@ -2277,6 +2323,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(c.eu(me))
         if name == 'estado' and not arg and m == 'GET':
             return self.json(c.estado(me))
+        if name == 'admin' and arg in ('agora', 'resumo') and m == 'GET':
+            if not me['admin']:
+                raise ApiError(403, 'admin')
+            return self.json(self.painel_agora() if arg == 'agora' else self.painel_resumo())
         if name == 'historico' and not arg and m == 'GET':
             return self.json(c.historico_de(me))
         if name == 'convites':
@@ -2305,6 +2355,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(c.diario_filme(me, arg))
             if arg and m == 'DELETE':
                 return self.json(c.diario_apagar(me, arg))
+        if name == 'comunidade' and arg == 'agora' and m == 'GET':
+            return self.json({'assistindo': [{k: v for k, v in s.items() if k not in ('id', 'aparelho', 'rede', 'video', 'inicio', 'semSinal')}
+                                             for s in self.painel_agora()['assistindo']]})
         if name in ('comunidade', 'listas', 'curtir', 'comentarios', 'avisos'):
             return self.json(c.comunidade(me, name, seg[1:], m, body, self.q))
         if name == 'nossa-lista':

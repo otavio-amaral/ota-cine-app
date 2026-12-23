@@ -1,8 +1,8 @@
 import SwiftUI
 
-// Início (home.md §2, §5 e a ATUALIZAÇÃO de prateleiras): carrossel de destaques sob a
-// barra do topo transparente, prateleiras na ordem do site, rodapé e espaço para a
-// barra de abas.
+// Início (web v40): carrossel dos destaques do dia sob a barra do topo transparente, seções na
+// ordem do site (séries e coleções em arte larga, "Todo o acervo" numa parede só), rodapé e
+// espaço para a barra de abas.
 
 struct HomeView: View {
     @EnvironmentObject private var library: LibraryStore
@@ -61,10 +61,7 @@ private struct HomeContent: View {
     @EnvironmentObject private var casa: CasaStore
     @Environment(\.metrics) private var metrics
 
-    @State private var cache = HomeLayoutCache()
-
     var body: some View {
-        let layout = cache.layout(movies: library.movies, revision: library.revision)
         let casaStore = casa
         let lib = library
         OTAScrollView {
@@ -78,12 +75,10 @@ private struct HomeContent: View {
                     HomeHero(items: library.featured)
                 }
 
-                // As prateleiras sobem 14 pt sobre o fim do destaque.
                 VStack(alignment: .leading, spacing: 0) {
-                    shelves(layout)
+                    shelves
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, library.featured.isEmpty ? 0 : -14)
 
                 // Diário de canhotos (recursos.md §5.2): atalho logo antes do rodapé.
                 DiarioAtalho()
@@ -91,10 +86,6 @@ private struct HomeContent: View {
                 OTAFooter()
 
                 Color.clear.frame(height: metrics.contentBottomPadding)
-            }
-            // Cor ambiente (telas.md §2.15, home.md §c): o tom do slide do destaque à vista.
-            .background(alignment: .top) {
-                AmbientBackdrop(key: library.featured.isEmpty ? nil : AmbientKey.home)
             }
             .otaPageFadeIn()
         }
@@ -106,77 +97,121 @@ private struct HomeContent: View {
         }
     }
 
+    /// As seções na ordem do web v40 (`rHome`).
+    /// (Em grupos: um ViewBuilder leva até 10 peças.)
     @ViewBuilder
-    private func shelves(_ layout: HomeShelfLayout) -> some View {
-        let pw = metrics.posterWidth
-        let ww = metrics.wideWidth
+    private var shelves: some View {
+        nowSections
+        artSections
+        listSections
+    }
 
-        // 0. Sessões abertas (Sessão a dois sem a API, recursos.md §2.7).
+    @ViewBuilder
+    private var nowSections: some View {
+        // Canal OTA: a faixa "No ar agora" (recursos.md §13), só com a API da casa.
+        CanalInicioFaixa()
+
+        // Sessões abertas (Sessão a dois sem a API, recursos.md §2.7).
         if !sessao.gruposAbertos.isEmpty {
+            let ww = metrics.wideWidth
             Shelf(SessaoTexto.sessoesAbertas, items: sessao.gruposAbertos, itemWidth: ww) { g in
                 SessaoGrupoCard(grupo: g, width: ww)
             }
         }
 
-        // 1. Continue assistindo (cartões largos, toque toca direto), com o "Próximo filme"
-        //    das sagas (home.md H10) e um episódio por série (spec/telas.md T10), tudo pelo
-        //    LastPlayedDate mais recente.
+        continueShelf
+
+        // Chegou desde a sua última visita (recursos.md §4), só com chegados.
+        ChegouPrateleira()
+
+        // Na casa agora (`#homeCasa`) e Feito em casa (`#homeCenas`), só com a API da casa.
+        NaCasaInicio()
+        FeitoEmCasaInicio()
+    }
+
+    @ViewBuilder
+    private var artSections: some View {
+        HomeSeriesSection()
+        HomeSagasSection()
+    }
+
+    @ViewBuilder
+    private var listSections: some View {
+        myListShelf
+
+        // Nossa lista · com Vi (recursos.md §8), uma por pessoa, só com a API da casa.
+        NossaListaPrateleiras()
+
+        HomeWall()
+    }
+
+    /// Continue assistindo (cartões largos, toque toca direto), com o "Próximo filme" das sagas
+    /// (home.md H10) e um episódio por série (spec/telas.md T10), pelo LastPlayedDate mais recente.
+    @ViewBuilder
+    private var continueShelf: some View {
+        let ww = metrics.wideWidth
         let upNext = library.continueEntriesWithSeries
         if !upNext.isEmpty {
             Shelf("Continue assistindo", items: upNext, itemWidth: ww) { e in
                 HomeUpNextCard(entry: e, width: ww)
             }
         }
+    }
 
-        // 1b. Chegou desde a sua última visita (recursos.md §4), só com chegados.
-        ChegouPrateleira()
-
-        // 2. Minha lista › (aba Minha lista): filmes e depois séries (T10).
+    /// Minha lista › (aba Minha lista): filmes e depois séries (T10).
+    @ViewBuilder
+    private var myListShelf: some View {
+        let pw = metrics.posterWidth
         if !library.myListWithSeries.isEmpty {
             Shelf("Minha lista", items: library.myListWithSeries, itemWidth: pw,
                   onTitleTap: { router.showRoot(.lista) }) { m in
                 PosterCard(item: m, width: pw)
             }
         }
+    }
+}
 
-        // 2a. Séries (T10): pôsteres na ordem de chegada; o cartaz abre a página da série.
+// MARK: - Séries e Coleções
+
+/// Séries em arte larga com a logo, na ordem de chegada; a pílula toca o episódio da vez.
+private struct HomeSeriesSection: View {
+    @EnvironmentObject private var library: LibraryStore
+    @Environment(\.metrics) private var metrics
+
+    var body: some View {
+        let w = HomeArtMath.tileWidth(screenWidth: metrics.width)
         if !library.series.isEmpty {
-            Shelf("Séries", items: library.series, itemWidth: pw) { s in
-                PosterCard(item: s, width: pw)
+            HomeArtSection("Séries") {
+                ForEach(library.series) { s in
+                    HomeSeriesTile(series: s, width: w)
+                }
             }
         }
+    }
+}
 
-        // 2b. Nossa lista · com Vi (recursos.md §8), uma por pessoa, só com a API da casa.
-        NossaListaPrateleiras()
+/// Coleções, das maiores para as menores, com a arte do próximo filme e as capinhas.
+private struct HomeSagasSection: View {
+    @EnvironmentObject private var library: LibraryStore
+    @Environment(\.metrics) private var metrics
 
-        // 3. Coleções (blocos largos)
-        if !layout.collections.isEmpty {
-            Shelf("Coleções", items: layout.collections, itemWidth: ww) { c in
-                HomeCollectionTile(collection: c, width: ww)
-            }
+    private var sagas: [MovieCollection] {
+        let sorted = library.collections.enumerated().sorted { a, b in
+            let na = a.element.items.count, nb = b.element.items.count
+            if na != nb { return na > nb }
+            return a.offset < b.offset
         }
+        return sorted.map { $0.element }
+    }
 
-        // 4. Adicionados recentemente › (Todos os filmes)
-        if !layout.recent.isEmpty {
-            Shelf("Adicionados recentemente", items: layout.recent, itemWidth: pw,
-                  onTitleTap: { router.openGrid(.todos) }) { m in
-                PosterCard(item: m, width: pw)
-            }
-        }
-
-        // 5. Saga {nome} › (coleções com 4 filmes ou mais)
-        ForEach(layout.sagaRows) { c in
-            Shelf("Saga " + c.name, items: c.items, itemWidth: pw,
-                  onTitleTap: { router.openGrid(.colecao(c.key)) }) { m in
-                PosterCard(item: m, width: pw)
-            }
-        }
-
-        // 6. Gêneros › (até 5)
-        ForEach(layout.genreRows) { g in
-            Shelf(g.name, items: g.items, itemWidth: pw,
-                  onTitleTap: { router.openGrid(.genero(g.name)) }) { m in
-                PosterCard(item: m, width: pw)
+    var body: some View {
+        let list = sagas
+        let w = HomeArtMath.tileWidth(screenWidth: metrics.width)
+        if !list.isEmpty {
+            HomeArtSection("Coleções") {
+                ForEach(list) { c in
+                    HomeSagaTile(collection: c, width: w)
+                }
             }
         }
     }

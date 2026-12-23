@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Cartões próprios da Início: "Continue assistindo" (.upnext) e "Coleções" (.coltile).
-// O cartaz comum é o PosterCard do núcleo.
+// Cartão "Continue assistindo" (.upnext) da Início. O cartaz comum é o PosterCard do núcleo; as
+// artes largas (séries, coleções) ficam em HomeArt.swift e a parede em HomeWall.swift.
 
 extension View {
     /// Altura de uma linha de texto como o `line-height` do CSS: soma o que falta em
@@ -112,67 +112,5 @@ struct HomeUpNextCard: View {
             return item.episodeLabel + " · " + (item.hasResume ? "Faltam " + left : "Próximo episódio")
         }
         return entry.isNext ? "Próximo filme" : "Faltam " + left
-    }
-}
-
-// MARK: - Coleções (.coltile)
-
-/// Bloco largo 16:9 cor de vinho (home.md §5.6): imagem larga do filme mais novo, tinta em
-/// degradê de 28°, nome em Anton maiúsculo e a contagem. Toque abre a grade da coleção.
-struct HomeCollectionTile: View {
-    let collection: MovieCollection
-    let width: CGFloat
-
-    @EnvironmentObject private var session: SessionStore
-    @EnvironmentObject private var router: Router
-
-    /// Anton 27,2 com line-height .92: a altura natural da Anton é 1,505 em
-    /// (ascendente 2409 + descendente 674 sobre 2048), então cada lado perde ~8 pt.
-    private static let nameSize: CGFloat = 27.2
-    private static let nameTrim: CGFloat = (1.505 - 0.92) * 27.2 / 2
-
-    var body: some View {
-        let height = width * 9 / 16
-        let shape = RoundedRectangle(cornerRadius: OTALayout.radius, style: .circular)
-        let points = cssGradientPoints(angle: 28, size: CGSize(width: width, height: height))
-
-        Button {
-            router.openGrid(.colecao(collection.key))
-        } label: {
-            ZStack(alignment: .bottomLeading) {
-                Color.vinho
-                if let newest = collection.newest, let url = session.client?.wideURL(newest, maxWidth: 760) {
-                    RemoteImage(url: url, mode: .fill(.center), fade: 0.5, curve: Animation.cssEase)
-                }
-                LinearGradient(stops: [
-                    .init(color: Color(rgba: 110, 9, 18, 0.95), location: 0),
-                    .init(color: Color(rgba: 224, 18, 28, 0.55), location: 0.42),
-                    .init(color: Color(rgba: 14, 11, 12, 0), location: 0.78),
-                ], startPoint: points.start, endPoint: points.end)
-                .allowsHitTesting(false)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(collection.name.uppercased())
-                        .font(.anton(Self.nameSize))
-                        .tracking(Self.nameSize * 0.005)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, -Self.nameTrim)
-                    Text(collection.countLabel)
-                        .font(.ui(13, .semibold))
-                        .opacity(0.9)
-                        .homeLineBox(1.45, fontSize: 13)
-                }
-                .foregroundStyle(Color.gelo)
-                .padding(.vertical, 16)
-                .padding(.horizontal, 18)
-            }
-            .frame(width: width, height: height)
-            .clipShape(shape)
-            .cardShadow()
-        }
-        // `.coltile:active`: .97 em .35s --ease
-        .buttonStyle(OTAPressStyle(scale: 0.97, animation: .otaEase(0.35)))
-        .accessibilityLabel(collection.name + ", " + collection.countLabel)
     }
 }

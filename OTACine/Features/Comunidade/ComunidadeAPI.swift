@@ -48,8 +48,13 @@ extension CasaAPI {
         return lista.compactMap { $0.value }.filter { !$0.id.isEmpty }
     }
 
+    /// `GET /api/comunidade/agora` → quem está assistindo neste momento (§11.3).
+    func comunidadeAgora() async throws -> [ComunidadeVivo] {
+        try await comunidadeGet(ComunidadeAgora.self, "/comunidade/agora").assistindo
+    }
+
     /// `GET /api/comunidade/perfil/:uid?antes&limite` → `{pessoa, bio, favoritos, stats, diario, mais}`.
-    func comunidadePerfil(uid: String, antes: String? = nil, limite: Int = 30) async throws -> ComunidadePerfil {
+    func comunidadePerfil(uid: String, antes: String? = nil, limite: Int = 40) async throws -> ComunidadePerfil {
         try await comunidadeGet(ComunidadePerfil.self, "/comunidade/perfil/" + CasaAPI.segment(uid),
                                 query: CasaAPI.pagina(antes: antes, limite: limite))
     }
@@ -164,9 +169,11 @@ extension CasaAPI {
 
     // MARK: Avisos
 
-    /// `GET /api/avisos` → `{naoLidos, itens}` (últimos 50, mais novos primeiro).
+    /// `GET /api/avisos?cenas=1` → `{naoLidos, itens}` (últimos 50, mais novos primeiro). O
+    /// `cenas=1` diz que este app conhece os avisos de dublagem (§14).
     func comunidadeAvisos() async throws -> ComunidadeAvisos {
-        try await comunidadeGet(ComunidadeAvisos.self, "/avisos")
+        try await comunidadeGet(ComunidadeAvisos.self, "/avisos",
+                                query: [URLQueryItem(name: "cenas", value: "1")])
     }
 
     /// `POST /api/avisos/lidos` → `{ok:true}`.

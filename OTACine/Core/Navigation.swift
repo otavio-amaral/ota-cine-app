@@ -3,26 +3,33 @@ import UIKit
 
 // MARK: - Abas e rotas
 
-/// As três abas da barra (não use o nome `Tab`: conflita com o SwiftUI do iOS 18).
+/// As cinco abas da barra (não use o nome `Tab`: conflita com o SwiftUI do iOS 18). Canal e
+/// Comunidade só aparecem com a API da casa (`TabBar`).
 enum AppTab: String, CaseIterable, Hashable, Sendable {
     case inicio
+    case canal
     case buscar
     case lista
+    case comunidade
 
     /// Rótulo da barra de abas.
     var title: String {
         switch self {
         case .inicio: return "Início"
+        case .canal: return "Canal"
         case .buscar: return "Buscar"
         case .lista: return "Minha lista"
+        case .comunidade: return "Comunidade"
         }
     }
 
     var glyph: OTAGlyph {
         switch self {
         case .inicio: return .home
+        case .canal: return .tv
         case .buscar: return .search
         case .lista: return .bookmark
+        case .comunidade: return .peopleTab
         }
     }
 }
@@ -51,6 +58,21 @@ enum Route: Hashable, Sendable {
     case lista(id: String)
     /// Avisos da Comunidade (curtidas, comentários, respostas).
     case avisos
+    /// Painel do admin (`#/painel`, spec/recursos.md §12).
+    case painel
+    /// "Feito em casa": as dublagens e os bolões (`#/dublagens`, spec/recursos.md §14).
+    case dublagens
+    /// Uma dublagem: a cena, o roteiro ou a gravação (`#/dublagem/<id>[/falas|/gravar]`).
+    case dublagem(id: String, tela: DublagemTela)
+    /// Bolão de um filme (`#/bolao/<chave>`, spec/recursos.md §15).
+    case bolao(chave: String)
+}
+
+/// Qual tela de uma dublagem está aberta.
+enum DublagemTela: String, Hashable, Sendable {
+    case cena
+    case falas
+    case gravar
 }
 
 // MARK: - Router
@@ -64,6 +86,8 @@ final class Router: ObservableObject {
     @Published var homePath: [Route] = []
     @Published var searchPath: [Route] = []
     @Published var listPath: [Route] = []
+    @Published var canalPath: [Route] = []
+    @Published var comunidadePath: [Route] = []
     /// Texto da busca (`lastQuery` do web): sobrevive à navegação; some ao sair/entrar.
     @Published var searchQuery: String = ""
     /// Menu do avatar aberto.
@@ -85,6 +109,8 @@ final class Router: ObservableObject {
         case .inicio: return homePath
         case .buscar: return searchPath
         case .lista: return listPath
+        case .canal: return canalPath
+        case .comunidade: return comunidadePath
         }
     }
 
@@ -107,6 +133,8 @@ final class Router: ObservableObject {
             case .inicio: homePath = path
             case .buscar: searchPath = path
             case .lista: listPath = path
+            case .canal: canalPath = path
+            case .comunidade: comunidadePath = path
             }
         }
     }
@@ -148,6 +176,11 @@ final class Router: ObservableObject {
     /// Empilha uma página na aba atual.
     func push(_ route: Route) {
         isAvatarMenuOpen = false
+        // A Comunidade é uma aba (layout novo): o caminho antigo leva à raiz dela.
+        if route == .comunidade {
+            showRoot(.comunidade)
+            return
+        }
         setPath(currentPath + [route], for: tab)
     }
 
@@ -190,6 +223,8 @@ final class Router: ObservableObject {
         case .inicio: homePath = p
         case .buscar: searchPath = p
         case .lista: listPath = p
+        case .canal: canalPath = p
+        case .comunidade: comunidadePath = p
         }
     }
 
@@ -269,6 +304,16 @@ final class Router: ObservableObject {
         setPath([], for: .inicio)
         setPath([], for: .buscar)
         setPath([], for: .lista)
+        setPath([], for: .canal)
+        setPath([], for: .comunidade)
+    }
+
+    /// Troca a página do topo da aba atual sem empilhar (ex.: do roteiro para a gravação).
+    func replaceTop(with route: Route) {
+        var p = currentPath
+        if p.isEmpty { push(route); return }
+        p[p.count - 1] = route
+        setPath(p, for: tab)
     }
 }
 

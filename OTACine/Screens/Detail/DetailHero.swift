@@ -19,8 +19,6 @@ struct DetailHero: View {
     @EnvironmentObject var diario: DiarioStore
     /// Nossa lista (recursos.md §8): o botão de dois corações só existe com a API da casa.
     @EnvironmentObject var casa: CasaStore
-    /// Comunidade (recursos.md §11): a seção "Da comunidade" abaixo da sinopse.
-    @EnvironmentObject var comunidade: ComunidadeStore
     @Environment(\.metrics) var metrics
     @Environment(\.pageTab) var pageTab
 
@@ -50,14 +48,6 @@ struct DetailHero: View {
             NotaCuradorBloco(item: item)
             if let overview = OTAText.nonEmpty(item.overview) {
                 DetailOverview(text: overview)
-            }
-            // "Da comunidade" (recursos.md §11.4) no lugar de "Na casa" (§5.3); sem a Comunidade
-            // (servidor antigo), fica o "Na casa"; quem está oculto (§11.0) não vê nenhum dos dois.
-            if comunidade.disponivel {
-                ComunidadeDaComunidade(item: item)
-                    .padding(.top, 10)
-            } else if !comunidade.oculta {
-                DiarioNaCasa(item: item)
             }
         }
         .frame(maxWidth: .infinity)

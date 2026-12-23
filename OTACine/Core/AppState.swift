@@ -626,6 +626,7 @@ final class LibraryStore: ObservableObject {
         seriesIndexById = index
         seriesHaystacks = series.map { $0.searchHaystack }
         recomputeMyList()
+        refreshFeatured()
     }
 
     private func filterHiddenTV(_ list: [BaseItem]) -> [BaseItem] {
@@ -644,7 +645,10 @@ final class LibraryStore: ObservableObject {
             let list = await client.tvUpNext()
             guard !Task.isCancelled, self.isCurrentUser(userId) else { return }
             let filtered = self.filterHiddenTV(list)
-            if filtered != self.tvUpNext { self.tvUpNext = filtered }
+            if filtered != self.tvUpNext {
+                self.tvUpNext = filtered
+                self.refreshFeatured()
+            }
         }
     }
 
@@ -660,6 +664,7 @@ final class LibraryStore: ObservableObject {
         guard !seriesId.isEmpty else { return }
         LocalPrefs.setTVHidden(hidden, seriesId: seriesId, userId: session.client?.userId)
         if hidden { tvUpNext.removeAll { $0.seriesId == seriesId } }
+        refreshFeatured()
         reloadTVUpNext()
     }
 
@@ -866,6 +871,25 @@ final class LibraryStore: ObservableObject {
     func refreshTimeWindows() {
         let entries = Catalog.continueEntries(movies, collections: collections)
         if entries != continueEntries { continueEntries = entries }
+        // Virou o dia com o app aberto: os destaques trocam.
+        refreshFeatured()
+    }
+
+    /// Destaques do dia (`dailyPicks` do web v40), com a memória da pessoa em `cine.destaque`.
+    /// Só publica se mudou. Biblioteca vazia ou sem pessoa: não grava nada.
+    private func refreshFeatured() {
+        guard !movies.isEmpty || !series.isEmpty else {
+            if !featured.isEmpty { featured = [] }
+            return
+        }
+        let userId = session.client?.userId
+        let day = DailyPicks.today()
+        let old = LocalPrefs.dailyPicks(userId: userId)
+        let list = DailyPicks.pick(movies: movies, series: series, collections: collections,
+                                   upNext: continueEntriesWithSeries.map { $0.item }, day: day, old: old)
+        let saved = SavedDailyPicks(day: day, ids: list.map { $0.id })
+        if saved != old { LocalPrefs.setDailyPicks(saved, userId: userId) }
+        if list != featured { featured = list }
     }
 
     private func recompute() {
@@ -876,7 +900,6 @@ final class LibraryStore: ObservableObject {
         indexById = index
         haystacks = movies.map { $0.searchHaystack }
         let sagas = Catalog.collections(movies)
-        featured = Catalog.featured(movies)
         continueWatching = Catalog.continueWatching(movies)
         continueEntries = Catalog.continueEntries(movies, collections: sagas)
         collections = sagas
@@ -884,6 +907,7 @@ final class LibraryStore: ObservableObject {
         genreRows = Catalog.homeGenreRows(movies)
         allGenres = Catalog.genres(movies)
         recomputeMyList()
+        refreshFeatured()
     }
 
     private func recomputeMyList() {
@@ -1437,6 +1461,14 @@ final class AppState: ObservableObject {
     let pedidos: PedidosStore
     /// Comunidade, o "Letterboxd da casa" (spec/recursos.md §11).
     let comunidade: ComunidadeStore
+    /// Canal OTA (spec/recursos.md §13).
+    let canal: CanalStore
+    /// Dublagem da casa (spec/recursos.md §14).
+    let dublagem: DublagemStore
+    /// Bolão do filme (spec/recursos.md §15).
+    let bolao: BolaoStore
+    /// Painel do admin (spec/recursos.md §12).
+    let painel: PainelStore
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -1458,6 +1490,14 @@ final class AppState: ObservableObject {
         let nossaLista = NossaListaStore(session: session, casa: casa, toasts: toasts, sessao: sessao)
         let pedidos = PedidosStore(session: session, casa: casa, library: library, toasts: toasts)
         let comunidade = ComunidadeStore(session: session, casa: casa, library: library, toasts: toasts)
+        let canal = CanalStore(session: session, casa: casa, library: library, playback: playback, sessao: sessao, cast: cast, toasts: toasts)
+        let dublagem = DublagemStore(session: session, casa: casa, library: library, toasts: toasts)
+        let bolao = BolaoStore(session: session, casa: casa, library: library, toasts: toasts)
+        let painel = PainelStore(session: session, casa: casa)
+        self.canal = canal
+        self.dublagem = dublagem
+        self.bolao = bolao
+        self.painel = painel
         router.chrome = chrome
         playback.cast = cast
         playback.sono = sono
@@ -1499,11 +1539,13 @@ final class AppState: ObservableObject {
         // Navegou (o `route()` do web): a lista guardada pela atualização silenciosa entra e a
         // janela de 30 dias do "Próximo filme" é conferida de novo. `@Published` avisa antes de
         // mudar, então a conta roda na volta seguinte da fila principal.
-        Publishers.Merge4(router.$tab.map { _ in () },
+        Publishers.Merge6(router.$tab.map { _ in () },
                           router.$homePath.map { _ in () },
                           router.$searchPath.map { _ in () },
-                          router.$listPath.map { _ in () })
-            .dropFirst(4)
+                          router.$listPath.map { _ in () },
+                          router.$canalPath.map { _ in () },
+                          router.$comunidadePath.map { _ in () })
+            .dropFirst(6)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.didNavigate() }
             .store(in: &cancellables)
@@ -1523,6 +1565,10 @@ final class AppState: ObservableObject {
             pedidos.entrouConta()
             nossaLista.entrouConta()
             comunidade.entrouConta()
+            canal.entrouConta()
+            dublagem.entrouConta()
+            bolao.entrouConta()
+            painel.entrouConta()
             casa.entrouConta()
             chegou.entrouConta()
             diario.entrouConta()
@@ -1541,6 +1587,10 @@ final class AppState: ObservableObject {
             director.nossaLista = nossaLista
             director.pedidos = pedidos
             director.comunidade = comunidade
+            director.canal = canal
+            director.dublagem = dublagem
+            director.bolao = bolao
+            director.painel = painel
             DemoDirector.shared = director
             director.start()
         }
@@ -1554,6 +1604,10 @@ final class AppState: ObservableObject {
         pedidos.entrouConta()
         nossaLista.entrouConta()
         comunidade.entrouConta()
+        canal.entrouConta()
+        dublagem.entrouConta()
+        bolao.entrouConta()
+        painel.entrouConta()
         casa.entrouConta()
         chegou.entrouConta()
         diario.entrouConta()
@@ -1561,6 +1615,10 @@ final class AppState: ObservableObject {
     }
 
     private func didSignOut(expired: Bool) {
+        canal.saiuConta()
+        dublagem.saiuConta()
+        bolao.saiuConta()
+        painel.saiuConta()
         sono.saiuConta()
         nossaLista.saiuConta()
         pedidos.saiuConta()
@@ -1599,6 +1657,8 @@ final class AppState: ObservableObject {
             return router.listPath.isEmpty || router.listPath.last == .grid(.todos)
         case .buscar:
             return router.searchPath.last == .grid(.todos)
+        case .canal, .comunidade:
+            return false
         }
     }
 

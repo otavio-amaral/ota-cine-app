@@ -111,7 +111,7 @@ struct DetailSagaShelf: View {
         VStack(alignment: .leading, spacing: 0) {
             ShelfHeader("Na saga \(c.name)", onTap: { router.openGrid(.colecao(c.key)) })
                 .padding(.horizontal, OTALayout.gutter)
-                .padding(.bottom, 4)
+                .padding(.bottom, 8)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: OTALayout.gap) {
                     ForEach(c.items) { m in
@@ -130,6 +130,6 @@ struct DetailSagaShelf: View {
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $position)
         }
-        .padding(.top, 24)
+        .padding(.top, 40)
     }
 }

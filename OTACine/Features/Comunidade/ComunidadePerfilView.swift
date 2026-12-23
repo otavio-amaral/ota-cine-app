@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-// Perfil (spec/recursos.md §11.4): avatar grande, nome, bio, a faixa "312 filmes · 48 em 2026 ·
-// média 3,8", Favoritos (no meu: "Escolher favoritos" e "Editar perfil") e as abas "Diário",
-// "Resenhas", "Listas" e "Números".
+// Perfil (spec/recursos.md §11.4): a arte do filme favorito no topo com o avatar, o nome e a bio,
+// os números numa linha ("312 filmes", "48 em 2026", "3,8 média ★"…), Favoritos (no meu:
+// "Escolher favoritos" e "Editar perfil") e as abas "Diário", "Resenhas", "Listas" e "Números".
 
 struct ComunidadePerfilView: View {
     let uid: String
@@ -31,7 +31,6 @@ struct ComunidadePerfilView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let p = comunidade.perfil(uid) {
                     conteudo(p)
-                        .padding(.top, metrics.pageTopPadding - 16)
                 } else {
                     Group {
                         switch comunidade.cargaPerfil(uid) {
@@ -40,7 +39,10 @@ struct ComunidadePerfilView: View {
                                 Task { await comunidade.carregarPerfil(uid) }
                             }
                         case .sumiu:
-                            ScreensNoResults(title: ComunidadeTexto.pessoaFora, topPadding: 24)
+                            ScreensNoResults(title: ComunidadeTexto.pessoaFora, topPadding: 24,
+                                             buttonTitle: ComunidadeTexto.irParaComunidade) {
+                                router.showRoot(.comunidade)
+                            }
                         case .nada, .carregando, .pronto:
                             ComunidadeCarregando()
                         }
@@ -88,8 +90,10 @@ struct ComunidadePerfilView: View {
     private func conteudo(_ p: ComunidadePerfil) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             cabecalho(p)
+            ComunidadePerfilTopoNumeros(stats: p.stats)
+                .padding(.top, 6)
             favoritos(p)
-                .padding(.top, 26)
+                .padding(.top, 30)
             ComunidadeAbas(valores: ComunidadeStore.AbaPerfil.allCases, titulo: { $0.titulo }, selecao: $aba)
                 .padding(.top, 28)
                 .padding(.bottom, 8)
@@ -106,58 +110,78 @@ struct ComunidadePerfilView: View {
         }
     }
 
+    /// A arte do primeiro favorito (senão a do último visto) atrás do avatar, do nome e da bio.
     private func cabecalho(_ p: ComunidadePerfil) -> some View {
-        let pessoa = p.pessoa.id.isEmpty ? (comunidade.pessoa(uid) ?? CasaPessoa(id: uid, nome: "")) : p.pessoa
-        let nome = ComunidadeTexto.nome(pessoa)
-        let faixa = ComunidadeTexto.faixa(p.stats, ano: ComunidadeData.anoAtual())
-        return VStack(spacing: 10) {
-            ComunidadeAvatar(pessoa: pessoa, size: 96)
-            Text(nome)
-                .font(.ui(28, .heavy))
-                .tracking(-0.5)
-                .foregroundStyle(Color.gelo)
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-            if let bio = p.bio {
-                Text(bio)
-                    .font(.ui(15))
-                    .foregroundStyle(Color.gelo82)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 420)
-            }
-            Text(faixa)
-                .font(.ui(14, .semibold))
-                .foregroundStyle(Color.cinza)
-                .multilineTextAlignment(.center)
-            if meu {
-                ComunidadePilulaBotao(titulo: ComunidadeTexto.editarPerfil, icone: .lapis) {
-                    editando = true
+        let altura = max(300, metrics.pageTopPadding + 190)
+        let fav = p.favoritos.first
+        let ultimo = p.diario.first
+        return identidade(p)
+            .padding(.horizontal, OTALayout.gutter)
+            .padding(.top, metrics.pageTopPadding + 40)
+            .padding(.bottom, 26)
+            .frame(maxWidth: .infinity, minHeight: altura, alignment: .bottomLeading)
+            .background {
+                GeometryReader { g in
+                    ComunidadeArteTopo(itemId: fav?.itemId ?? ultimo?.itemId, chave: fav?.chave ?? ultimo?.chave,
+                                       altura: g.size.height, reservaPoster: true)
                 }
-                .padding(.top, 4)
             }
+    }
+
+    private func identidade(_ p: ComunidadePerfil) -> some View {
+        let pessoa = p.pessoa.id.isEmpty ? (comunidade.pessoa(uid) ?? CasaPessoa(id: uid, nome: "")) : p.pessoa
+        return HStack(alignment: .bottom, spacing: 18) {
+            ComunidadeAvatar(pessoa: pessoa, size: 84)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(ComunidadeTexto.nome(pessoa))
+                    .font(.ui(33, .bold))
+                    .tracking(-1.15)
+                    .foregroundStyle(Color.gelo)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                if let bio = p.bio {
+                    Text(bio)
+                        .font(.ui(16))
+                        .foregroundStyle(Color.gelo82)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if meu {
+                    ComunidadePilulaBotao(titulo: ComunidadeTexto.editarPerfil, icone: .lapis) {
+                        editando = true
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, OTALayout.gutter)
     }
 
     @ViewBuilder
     private func favoritos(_ p: ComunidadePerfil) -> some View {
         if !p.favoritos.isEmpty || meu {
             VStack(alignment: .leading, spacing: 12) {
-                ComunidadeSecao(titulo: ComunidadeTexto.favoritos)
+                if !p.favoritos.isEmpty {
+                    ComunidadeSecao(titulo: ComunidadeTexto.favoritos)
+                }
                 if p.favoritos.isEmpty {
                     Button {
                         editando = true
                     } label: {
-                        HStack(spacing: 8) {
-                            OTAIcon(.plus, size: 18)
+                        HStack(spacing: 14) {
+                            HStack(spacing: 5) {
+                                ForEach(0..<4, id: \.self) { _ in
+                                    RoundedRectangle(cornerRadius: 4, style: .circular)
+                                        .fill(Color.otaFill)
+                                        .frame(width: 26, height: 39)
+                                }
+                            }
                             Text(ComunidadeTexto.escolherFavoritos)
                                 .font(.ui(15, .semibold))
                         }
                         .foregroundStyle(Color.gelo)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 64)
+                        .frame(height: 68)
                         .background(
                             RoundedRectangle(cornerRadius: OTALayout.radius, style: .circular)
                                 .strokeBorder(Color.gelo.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
@@ -171,14 +195,14 @@ struct ComunidadePerfilView: View {
                         ForEach(p.favoritos) { f in
                             let filme = comunidade.item(itemId: f.itemId, chave: f.chave)
                             Button {
-                                if let filme { router.openMovie(filme.id) }
+                                if let filme { router.openItem(filme) }
                             } label: {
                                 ComunidadePoster(itemId: f.itemId, chave: f.chave, titulo: f.titulo,
-                                                 largura: largura, raio: 8)
+                                                 largura: largura, raio: 10)
                             }
                             .buttonStyle(.pressPoster)
                             .disabled(filme == nil)
-                            .accessibilityLabel(f.titulo ?? filme?.name ?? "")
+                            .accessibilityLabel(filme?.name ?? f.titulo ?? "")
                         }
                         Spacer(minLength: 0)
                     }
@@ -349,29 +373,41 @@ struct ComunidadePerfilDiario: View {
     private func linha(_ s: ComunidadeSessao) -> some View {
         let r = s.avaliacao.flatMap { comunidade.resenha($0.alvo) ?? $0 }
         let filme = comunidade.item(itemId: s.itemId, chave: s.chave)
-        let titulo = s.titulo ?? r?.titulo ?? filme?.name ?? ""
+        let titulo = comunidade.nomeDoFilme(itemId: s.itemId, chave: s.chave, titulo: s.titulo ?? r?.titulo,
+                                            serie: s.serie)
+        let eps = ComunidadeTexto.episodios(serie: s.serie, episodios: s.episodios, ep: s.ep)
         let dia = s.data.map { ComunidadeData.dia($0) } ?? 0
         let temResenha = r?.temConteudo == true
         return Button {
             if let r, temResenha {
                 router.push(.resenha(chave: r.chave, uid: r.de.id))
             } else if let filme {
-                router.openMovie(filme.id)
+                router.openItem(filme)
             }
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 Text("\(dia)")
-                    .font(.ui(26, .heavy))
+                    .font(.ui(24, .bold))
+                    .tracking(-0.7)
                     .monospacedDigit()
                     .foregroundStyle(Color.gelo)
-                    .frame(width: 38, alignment: .center)
-                ComunidadePoster(itemId: s.itemId, chave: s.chave, titulo: titulo, largura: 38, raio: 4)
+                    .frame(width: 44, alignment: .center)
+                ComunidadePoster(itemId: s.itemId, chave: s.chave, titulo: titulo, largura: 40, raio: 6)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(OTAText.nobrName(titulo))
                         .font(.ui(15, .semibold))
                         .foregroundStyle(Color.gelo)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
+                    if !eps.isEmpty {
+                        Text(eps)
+                            .font(.ui(12, .medium))
+                            .foregroundStyle(Color.gelo82)
+                            .lineLimit(1)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(RoundedRectangle(cornerRadius: 6, style: .circular).fill(Color.otaFill))
+                    }
                     ComunidadeNotaLinha(estrelas: r?.estrelas, curtiu: r?.curtiu ?? false,
                                         revisto: s.revisto, tamanho: 13)
                 }
@@ -383,12 +419,13 @@ struct ComunidadePerfilDiario: View {
         .buttonStyle(.pressTile)
         .disabled(!temResenha && filme == nil)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(rotulo(dia: dia, titulo: titulo, r: r, revisto: s.revisto))
+        .accessibilityLabel(rotulo(dia: dia, titulo: titulo, eps: eps, r: r, revisto: s.revisto))
         .accessibilityAddTraits(.isButton)
     }
 
-    private func rotulo(dia: Int, titulo: String, r: ComunidadeResenha?, revisto: Bool) -> String {
+    private func rotulo(dia: Int, titulo: String, eps: String, r: ComunidadeResenha?, revisto: Bool) -> String {
         var partes = ["\(dia)", titulo]
+        if !eps.isEmpty { partes.append(eps) }
         let nota = ComunidadeNotaLinha.rotulo(estrelas: r?.estrelas, curtiu: r?.curtiu ?? false, revisto: revisto)
         if !nota.isEmpty { partes.append(nota) }
         return partes.joined(separator: ", ")
@@ -397,7 +434,8 @@ struct ComunidadePerfilDiario: View {
 
 // MARK: - Números
 
-/// "Filmes por mês em 2026", a distribuição de estrelas e "Horas em 2026: 96".
+/// "Filmes por mês em 2026", as estrelas, "Horas de filme em 2026: 96" e, com séries,
+/// "Séries em 2026: 2 séries · 14 episódios · 9 h".
 struct ComunidadePerfilNumeros: View {
     let stats: ComunidadeStats
 
@@ -406,7 +444,8 @@ struct ComunidadePerfilNumeros: View {
         let mes = Calendar.current.component(.month, from: Date()) - 1
         VStack(alignment: .leading, spacing: 0) {
             Text(ComunidadeTexto.filmesPorMes(ano))
-                .font(.ui(17, .bold))
+                .font(.ui(19, .bold))
+                .tracking(-0.34)
                 .foregroundStyle(Color.gelo)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
@@ -415,7 +454,8 @@ struct ComunidadePerfilNumeros: View {
                 .accessibilityElement(children: .contain)
 
             Text(ComunidadeTexto.estrelas)
-                .font(.ui(17, .bold))
+                .font(.ui(19, .bold))
+                .tracking(-0.34)
                 .foregroundStyle(Color.gelo)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 30)
@@ -423,12 +463,52 @@ struct ComunidadePerfilNumeros: View {
                 .padding(.top, 12)
                 .accessibilityElement(children: .contain)
 
-            Text(ComunidadeTexto.horas(ano, stats.horasNoAno))
-                .font(.ui(17, .bold))
-                .foregroundStyle(Color.gelo)
+            linha(ComunidadeTexto.horasDeFilme(ano), "\(stats.horasNoAno)", "")
                 .padding(.top, 30)
+            if stats.series.episodiosNoAno > 0 {
+                linha(ComunidadeTexto.seriesEm(ano), ComunidadeTexto.seriesNumero(stats.series),
+                      ComunidadeTexto.seriesResto(stats.series))
+                    .padding(.top, 14)
+            }
         }
         .padding(.horizontal, OTALayout.gutter)
+    }
+
+    /// "Horas de filme em 2026: **96**".
+    private func linha(_ antes: String, _ numero: String, _ depois: String) -> some View {
+        (Text(antes).foregroundColor(Color.gelo82)
+            + Text(numero).font(.ui(24, .bold)).foregroundColor(Color.gelo)
+            + Text(depois).foregroundColor(Color.gelo82))
+            .font(.ui(16, .semibold))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Os números do alto do perfil numa linha (quebra se não couber): "312 filmes", "48 em 2026"…
+struct ComunidadePerfilTopoNumeros: View {
+    let stats: ComunidadeStats
+
+    var body: some View {
+        let ano = ComunidadeData.anoAtual()
+        let numeros = ComunidadeTexto.numerosDoPerfil(stats, ano: ano)
+        FlowLayout(spacing: 28, lineSpacing: 18) {
+            ForEach(Array(numeros.enumerated()), id: \.offset) { _, n in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(n.valor)
+                        .font(.ui(24, .bold))
+                        .tracking(-0.7)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.gelo)
+                    Text(n.rotulo)
+                        .font(.ui(14, .medium))
+                        .foregroundStyle(Color.cinza)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, OTALayout.gutter)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ComunidadeTexto.faixa(stats, ano: ano))
     }
 }
 

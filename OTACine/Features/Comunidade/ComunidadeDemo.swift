@@ -144,7 +144,8 @@ enum ComunidadeDemo {
             pessoa: vi, bio: "Gosto de terror.\nE de musical.",
             favoritos: [favorito(lalaland), favorito(alvo), favorito(aranha), favorito(cantiga)].compactMap { $0 },
             stats: ComunidadeStats(vistos: 48, noAno: 31, horasNoAno: 62, media: 3.9, porEstrela: [0, 1, 4, 7, 5],
-                                   porMes: porMes([2, 1, 3, 2, 4, 1, 3, 2, 2, 4, 3, 4])),
+                                   porMes: porMes([2, 1, 3, 2, 4, 1, 3, 2, 2, 4, 3, 4]),
+                                   series: ComunidadeStatsSeries(vistas: 3, noAno: 2, episodiosNoAno: 14, horasNoAno: 9)),
             diario: [sessao(vi, alvo, horas: 5, revisto: true, rVi), sessao(vi, lalaland, horas: 8, rViLaLa),
                      sessao(vi, devoradores, horas: 120), sessao(vi, cantiga, horas: 143, revisto: true, rViCantiga),
                      sessao(vi, incendios, horas: 24 * 9), sessao(vi, pedra, horas: 24 * 16),
@@ -211,8 +212,13 @@ enum ComunidadeDemo {
             ComunidadeComentario(id: "demo-c5", alvo: lVi.alvo, de: eu, texto: "boa lista", t: ha(18)),
         ]
 
-        // Avisos (2 não lidos).
-        var avisos: [ComunidadeAviso] = []
+        // Avisos (3 não lidos), com o chamado para dublar (§14).
+        var avisos: [ComunidadeAviso] = [
+            ComunidadeAviso(tipo: .dublar, t: ha(0.5), de: vi, alvo: ComunidadeAlvo.dublagem("demo-d1"),
+                            titulo: alvo.name),
+            ComunidadeAviso(tipo: .dublou, t: ha(26), de: mae, alvo: ComunidadeAlvo.dublagem("demo-d1"),
+                            titulo: alvo.name),
+        ]
         if let r = rEu {
             avisos.append(ComunidadeAviso(tipo: .comentou, t: ha(1.2), de: vi, alvo: r.alvo, titulo: r.titulo,
                                           trecho: "concordo demais"))
@@ -224,13 +230,23 @@ enum ComunidadeDemo {
         avisos.append(ComunidadeAviso(tipo: .curtiu, t: ha(30), de: mae, alvo: lEu.alvo, titulo: lEu.titulo))
         avisos.sort { $0.t > $1.t }
 
+        // Assistindo agora (§11.3): Vi vendo e ota com o filme pausado.
+        func vendo(_ de: CasaPessoa, _ m: BaseItem?, parte: Double, pausado: Bool = false) -> ComunidadeVivo? {
+            guard let m else { return nil }
+            let dur = m.runtimeSec > 0 ? m.runtimeSec : 7200
+            return ComunidadeVivo(de: de, itemId: m.id, chave: m.movieKey, tipo: "filme", titulo: m.name,
+                                  pos: dur * parte, dur: dur, pausado: pausado)
+        }
+        let vivos = [vendo(vi, calice, parte: 0.42), vendo(ota, ordem, parte: 0.71, pausado: true)].compactMap { $0 }
+
         store.aplicarDemo(pessoas: pessoas, feed: feed, listas: listas,
                           perfis: [perfilEu, perfilVi, perfilOta, perfilMae], resenhasDe: resenhasDe,
-                          filmes: filmes, minhas: minhas, comentarios: comentarios, avisos: avisos, naoLidos: 2,
+                          filmes: filmes, minhas: minhas, comentarios: comentarios, avisos: avisos, naoLidos: 3,
                           aba: modo == "numeros" ? .numeros : nil,
                           editarPerfil: modo == "editarperfil",
                           abaListas: modo == "comunidadelistas",
                           adicionarLista: modo == "adicionarlista",
-                          editarLista: modo == "editorlista")
+                          editarLista: modo == "editorlista",
+                          vivos: vivos)
     }
 }

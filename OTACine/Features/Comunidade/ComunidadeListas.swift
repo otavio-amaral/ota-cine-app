@@ -33,7 +33,8 @@ struct ComunidadeListaView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let lista {
                     conteudo(lista)
-                        .padding(.top, metrics.pageTopPadding - 8)
+                        .padding(.top, alturaDoTopo)
+                        .background(alignment: .top) { arteDoTopo(lista) }
                 } else {
                     Group {
                         switch comunidade.listaCarga[listaId] ?? .nada {
@@ -42,7 +43,10 @@ struct ComunidadeListaView: View {
                                 Task { await comunidade.carregarLista(id: listaId) }
                             }
                         case .sumiu:
-                            ScreensNoResults(title: ComunidadeTexto.listaSumiu, topPadding: 24)
+                            ScreensNoResults(title: ComunidadeTexto.listaSumiu, topPadding: 24,
+                                             buttonTitle: ComunidadeTexto.irParaComunidade) {
+                                router.showRoot(.comunidade)
+                            }
                         case .nada, .carregando, .pronto:
                             ComunidadeCarregando()
                         }
@@ -84,16 +88,31 @@ struct ComunidadeListaView: View {
 
     // MARK: Conteúdo
 
+    /// Onde o título começa: 30% da tela (de 170 a 290), sempre abaixo da barra do topo.
+    private var alturaDoTopo: CGFloat {
+        max(min(290, max(170, metrics.height * 0.3)), metrics.pageTopPadding + 40)
+    }
+
+    /// A arte do primeiro filme atrás do título.
+    @ViewBuilder
+    private func arteDoTopo(_ l: ComunidadeLista) -> some View {
+        if let f = l.filmes.first {
+            ComunidadeArteTopo(itemId: f.itemId, chave: f.chave,
+                               altura: min(620, max(360, metrics.height * 0.62)))
+        } else if let id = l.capas.first {
+            ComunidadeArteTopo(itemId: id, chave: nil, altura: min(620, max(360, metrics.height * 0.62)))
+        }
+    }
+
     private func conteudo(_ l: ComunidadeLista) -> some View {
         let minha = comunidade.ehEu(l.de.id)
         let completa = comunidade.listasCompletas[l.id] != nil
         let nome = ComunidadeTexto.nome(l.de)
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                ComunidadeLeque(capas: l.capas, largura: 72, passo: 28, girar: true)
+            VStack(alignment: .leading, spacing: 8) {
                 Text(l.titulo)
-                    .font(.ui(28, .heavy))
-                    .tracking(-0.5)
+                    .font(.ui(33, .bold))
+                    .tracking(-1.15)
                     .foregroundStyle(Color.gelo)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -102,9 +121,9 @@ struct ComunidadeListaView: View {
                         router.push(.pessoa(uid: l.de.id))
                     } label: {
                         HStack(spacing: 8) {
-                            ComunidadeAvatar(pessoa: l.de, size: 26)
+                            ComunidadeAvatar(pessoa: l.de, size: 28)
                             Text(nome)
-                                .font(.ui(15, .semibold))
+                                .font(.ui(15, .bold))
                                 .foregroundStyle(Color.gelo)
                                 .lineLimit(1)
                         }
@@ -125,12 +144,10 @@ struct ComunidadeListaView: View {
                 }
                 HStack(spacing: 14) {
                     if !minha {
-                        ComunidadeCurtirBotao(alvo: l.alvo, euCurti: l.euCurti, total: l.curtidas, tamanho: 20)
+                        ComunidadeCurtirBotao(alvo: l.alvo, euCurti: l.euCurti, total: l.curtidas, tamanho: 20,
+                                              porExtenso: true)
                     } else {
-                        let c = comunidade.curtida(l.alvo, euCurti: l.euCurti, total: l.curtidas)
-                        Text(ComunidadeTexto.curtidas(c.total))
-                            .font(.ui(14, .semibold))
-                            .foregroundStyle(Color.cinza)
+                        ComunidadeCurtidasFixas(alvo: l.alvo, euCurti: l.euCurti, total: l.curtidas)
                     }
                     Spacer(minLength: 0)
                     if minha {
@@ -148,10 +165,6 @@ struct ComunidadeListaView: View {
             }
             .padding(.horizontal, OTALayout.gutter)
 
-            Rectangle().fill(Color.linha).frame(height: 1)
-                .padding(.horizontal, OTALayout.gutter)
-                .padding(.top, 16)
-
             if !completa {
                 ComunidadeCarregando()
             } else if l.filmes.isEmpty {
@@ -160,10 +173,10 @@ struct ComunidadeListaView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(l.filmes.enumerated()), id: \.element.id) { i, f in
                         ComunidadeListaFilmeLinha(filme: f, numero: l.numerada ? i + 1 : nil)
-                        Rectangle().fill(Color.linha).frame(height: 1)
                     }
                 }
                 .padding(.horizontal, OTALayout.gutter)
+                .padding(.top, 18)
             }
 
             ComunidadeComentariosBloco(alvo: l.alvo, donoId: l.de.id)
@@ -193,32 +206,26 @@ struct ComunidadeListaFilmeLinha: View {
 
     var body: some View {
         let item = comunidade.item(itemId: filme.itemId, chave: filme.chave)
-        let titulo = filme.titulo ?? item?.name ?? ""
+        let titulo = item?.name ?? filme.titulo ?? ""
         Button {
-            if let item { router.openMovie(item.id) }
+            if let item { router.openItem(item) }
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 if let numero {
                     Text("\(numero)")
-                        .font(.ui(20, .heavy))
+                        .font(.ui(13, .bold))
                         .monospacedDigit()
-                        .foregroundStyle(Color.cinza)
-                        .frame(minWidth: 28, alignment: .trailing)
+                        .foregroundStyle(Color.vermelho)
+                        .frame(minWidth: 24, alignment: .center)
                 }
-                ComunidadePoster(itemId: filme.itemId, chave: filme.chave, titulo: titulo, largura: 46, raio: 5)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(OTAText.nobrName(titulo))
-                        .font(.ui(16, .semibold))
-                        .foregroundStyle(Color.gelo)
-                        .lineLimit(2)
+                ComunidadePoster(itemId: filme.itemId, chave: filme.chave, titulo: titulo, largura: 52, raio: 7)
+                VStack(alignment: .leading, spacing: 3) {
+                    tituloEAno(titulo, item?.productionYear)
+                        .font(.ui(16, .bold))
+                        .lineLimit(3)
                         .multilineTextAlignment(.leading)
-                    if let ano = item?.productionYear, ano > 0 {
-                        Text(String(ano))
-                            .font(.ui(13))
-                            .foregroundStyle(Color.cinza)
-                    }
                     if let nota = filme.nota {
-                        Text(CasaTexto.frase(nota))
+                        Text(nota)
                             .font(.ui(14))
                             .italic()
                             .foregroundStyle(Color.gelo82)
@@ -228,7 +235,7 @@ struct ComunidadeListaFilmeLinha: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressTile)
@@ -236,6 +243,13 @@ struct ComunidadeListaFilmeLinha: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rotulo(titulo: titulo, ano: item?.productionYear))
         .accessibilityAddTraits(item == nil ? [] : .isButton)
+    }
+
+    /// O título e, na mesma linha, o ano em cinza.
+    private func tituloEAno(_ titulo: String, _ ano: Int?) -> Text {
+        let t = Text(OTAText.nobrName(titulo)).foregroundColor(Color.gelo)
+        guard let ano, ano > 0 else { return t }
+        return t + Text(" " + String(ano)).fontWeight(.medium).foregroundColor(Color.cinza)
     }
 
     private func rotulo(titulo: String, ano: Int?) -> String {
@@ -694,15 +708,15 @@ struct ComunidadeNovaListaBotao: View {
             criando = true
         } label: {
             HStack(spacing: 7) {
-                OTAIcon(.plus, size: 17)
+                OTAIcon(.plus, size: 16)
                 Text(ComunidadeTexto.novaLista)
-                    .font(.ui(15, .semibold))
+                    .font(.ui(14, .bold))
                     .lineLimit(1)
             }
-            .foregroundStyle(Color.gelo)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 40)
-            .background(Capsule().fill(Color.otaFill))
+            .foregroundStyle(Color.black)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 36)
+            .background(Capsule().fill(Color.gelo))
             .contentShape(Capsule())
         }
         .buttonStyle(.pressPill)

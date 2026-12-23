@@ -33,7 +33,11 @@ struct ComunidadeResenhaView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let r {
                     conteudo(r)
-                        .padding(.top, metrics.pageTopPadding - 8)
+                        .padding(.top, max(190, metrics.pageTopPadding + 40))
+                        .background(alignment: .top) {
+                            ComunidadeArteTopo(itemId: r.itemId, chave: r.chave,
+                                               altura: min(620, max(360, metrics.height * 0.62)))
+                        }
                 } else {
                     Group {
                         switch comunidade.cargaResenha(alvo) {
@@ -42,7 +46,10 @@ struct ComunidadeResenhaView: View {
                                 Task { await comunidade.carregarResenha(chave: chave, uid: uid) }
                             }
                         case .sumiu:
-                            ScreensNoResults(title: ComunidadeTexto.resenhaSumiu, topPadding: 24)
+                            ScreensNoResults(title: ComunidadeTexto.resenhaSumiu, topPadding: 24,
+                                             buttonTitle: ComunidadeTexto.irParaComunidade) {
+                                router.showRoot(.comunidade)
+                            }
                         case .nada, .carregando, .pronto:
                             ComunidadeCarregando()
                         }
@@ -71,36 +78,36 @@ struct ComunidadeResenhaView: View {
 
     private func conteudo(_ r: ComunidadeResenha) -> some View {
         let filme = comunidade.item(itemId: r.itemId, chave: r.chave)
-        let titulo = r.titulo ?? filme?.name ?? ""
+        let titulo = filme?.name ?? r.titulo ?? ""
         let nome = ComunidadeTexto.nome(r.de)
         let minha = comunidade.ehEu(r.de.id)
-        let c = comunidade.curtida(r.alvo, euCurti: r.euCurti, total: r.curtidas)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .bottom, spacing: 18) {
                 Button {
-                    if let filme { router.openMovie(filme.id) }
+                    if let filme { router.openItem(filme) }
                 } label: {
-                    ComunidadePoster(itemId: r.itemId, chave: r.chave, titulo: titulo, largura: 104, raio: 8)
+                    ComunidadePoster(itemId: r.itemId, chave: r.chave, titulo: titulo,
+                                     largura: min(128, max(96, metrics.width * 0.26)), raio: 12)
                 }
                 .buttonStyle(.pressPoster)
                 .disabled(filme == nil)
                 .accessibilityLabel(ComunidadeTexto.verFilme + ": " + titulo)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    (Text(OTAText.nobrName(titulo)).foregroundColor(Color.gelo)
-                        + Text(filme?.productionYear.map { "  \($0)" } ?? "").font(.ui(17, .medium)).foregroundColor(Color.cinza))
-                        .font(.ui(22, .heavy))
-                        .tracking(-0.3)
+                    tituloEAno(titulo, filme?.productionYear)
+                        .font(.ui(32, .bold))
+                        .tracking(-1.1)
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(5)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     Button {
                         router.push(.pessoa(uid: r.de.id))
                     } label: {
                         HStack(spacing: 8) {
-                            ComunidadeAvatar(pessoa: r.de, size: 26)
-                            Text(ComunidadeTexto.autorEm(nome, r.dataVisto))
-                                .font(.ui(15, .semibold))
-                                .foregroundStyle(Color.gelo82)
+                            ComunidadeAvatar(pessoa: r.de, size: 28)
+                            autor(nome, r.dataVisto)
+                                .font(.ui(15, .medium))
                                 .lineLimit(1)
                         }
                         .contentShape(Rectangle())
@@ -112,18 +119,21 @@ struct ComunidadeResenhaView: View {
             }
             .padding(.horizontal, OTALayout.gutter)
 
-            ComunidadeTextoResenha(resenha: r, linhas: nil, tamanho: 17)
+            ComunidadeTextoResenha(resenha: r, linhas: nil, tamanho: 18)
                 .padding(.horizontal, OTALayout.gutter)
-                .padding(.top, 20)
+                .padding(.top, 22)
 
-            HStack(spacing: 14) {
-                if !minha {
-                    ComunidadeCurtirBotao(alvo: r.alvo, euCurti: r.euCurti, total: r.curtidas, tamanho: 20)
+            Rectangle().fill(Color.linha).frame(height: 1)
+                .padding(.horizontal, OTALayout.gutter)
+                .padding(.top, 22)
+
+            HStack(spacing: 10) {
+                if minha {
+                    ComunidadeCurtidasFixas(alvo: r.alvo, euCurti: r.euCurti, total: r.curtidas)
+                } else {
+                    ComunidadeCurtirBotao(alvo: r.alvo, euCurti: r.euCurti, total: r.curtidas, tamanho: 20,
+                                          porExtenso: true)
                 }
-                Text(ComunidadeTexto.curtidas(c.total))
-                    .font(.ui(14, .semibold))
-                    .foregroundStyle(Color.cinza)
-                    .accessibilityHidden(!minha)
                 Spacer(minLength: 0)
                 if minha {
                     ComunidadePilulaBotao(titulo: ComunidadeTexto.editar, icone: .lapis) {
@@ -136,15 +146,28 @@ struct ComunidadeResenhaView: View {
                 }
             }
             .padding(.horizontal, OTALayout.gutter)
-            .padding(.top, 18)
+            .padding(.vertical, 10)
 
             Rectangle().fill(Color.linha).frame(height: 1)
                 .padding(.horizontal, OTALayout.gutter)
-                .padding(.top, 18)
 
             ComunidadeComentariosBloco(alvo: r.alvo, donoId: r.de.id)
-                .padding(.top, 18)
+                .padding(.top, 22)
         }
+    }
+
+    /// O título e o ano pequeno, em cinza, na mesma linha.
+    private func tituloEAno(_ titulo: String, _ ano: Int?) -> Text {
+        let t = Text(OTAText.nobrName(titulo)).foregroundColor(Color.gelo)
+        guard let ano, ano > 0 else { return t }
+        return t + Text(" " + String(ano)).font(.ui(14, .medium)).foregroundColor(Color.cinza)
+    }
+
+    /// "**Vi** em 10 dez".
+    private func autor(_ nome: String, _ data: Date?) -> Text {
+        let n = Text(nome).fontWeight(.bold).foregroundColor(Color.gelo)
+        guard let data else { return n }
+        return n + Text(" em " + ComunidadeData.diaMes(data)).foregroundColor(Color.cinza)
     }
 
     private func apagar() {
@@ -154,7 +177,13 @@ struct ComunidadeResenhaView: View {
         Task { @MainActor in
             let ok = await comunidade.apagarResenha(c)
             apagando = false
-            if ok { router.back() }
+            guard ok else { return }
+            // Como no site: a resenha some e fica o próprio perfil no lugar.
+            if let meu = comunidade.meuId {
+                router.replaceTop(with: .pessoa(uid: meu))
+            } else {
+                router.back()
+            }
         }
     }
 }
@@ -182,8 +211,19 @@ struct ComunidadeComentariosBloco: View {
     var body: some View {
         let lista = comunidade.comentarios[alvo] ?? []
         VStack(alignment: .leading, spacing: 0) {
-            ComunidadeSecao(titulo: ComunidadeTexto.comentarios(lista.count))
-                .padding(.bottom, 6)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                ComunidadeSecao(titulo: ComunidadeTexto.comentariosTitulo)
+                if !lista.isEmpty {
+                    Text("\(lista.count)")
+                        .font(.ui(19, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.cinza)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(ComunidadeTexto.comentarios(lista.count))
+            .accessibilityAddTraits(.isHeader)
+            .padding(.bottom, 6)
             if lista.isEmpty {
                 Text(ComunidadeTexto.semComentarios)
                     .font(.ui(15))
@@ -271,10 +311,10 @@ struct ComunidadeComentariosBloco: View {
             } label: {
                 Text(ComunidadeTexto.enviar)
                     .font(.ui(15, .bold))
-                    .foregroundStyle(Color.gelo)
-                    .padding(.horizontal, 16)
+                    .foregroundStyle(Color.black)
+                    .padding(.horizontal, 18)
                     .frame(height: 46)
-                    .background(Capsule().fill(Color.vermelho))
+                    .background(Capsule().fill(Color.gelo))
                     .contentShape(Capsule())
             }
             .buttonStyle(.pressPill)

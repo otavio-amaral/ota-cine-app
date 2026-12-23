@@ -154,6 +154,14 @@ enum ComunidadeAlvo {
         let id = String(alvo.dropFirst(2))
         return id.isEmpty ? nil : id
     }
+
+    /// `d:<id>` (avisos `dublar` e `dublou`, §14): a cena da Dublagem da casa.
+    static func dublagem(_ id: String) -> String { "d:" + id }
+    static func idDublagem(_ alvo: String) -> String? {
+        guard alvo.hasPrefix("d:") else { return nil }
+        let id = String(alvo.dropFirst(2))
+        return id.isEmpty ? nil : id
+    }
 }
 
 /// A própria avaliação, como `GET /api/diario/:chave` manda em `minha` (forma privada, com `com`).
@@ -274,6 +282,7 @@ struct ComunidadeFilmeRef: Decodable, Hashable, Identifiable, Sendable {
 }
 
 /// Sessão (§11.1) no diário do perfil: `{t, uid, chave, itemId, titulo, revisto, avaliacao}`.
+/// Dia de série: `{serie: true, episodios: 3, ep: "T1:E2"}` (`ep` só quando foi um episódio).
 struct ComunidadeSessao: Decodable, Hashable, Identifiable, Sendable {
     var t: String
     var uid: String?
@@ -282,13 +291,16 @@ struct ComunidadeSessao: Decodable, Hashable, Identifiable, Sendable {
     var titulo: String?
     var revisto: Bool
     var avaliacao: ComunidadeResenha?
+    var serie: Bool
+    var episodios: Int
+    var ep: String?
 
     enum CodingKeys: String, CodingKey {
-        case t, uid, chave, itemId, titulo, revisto, avaliacao
+        case t, uid, chave, itemId, titulo, revisto, avaliacao, serie, episodios, ep
     }
 
     init(t: String, uid: String?, chave: String, itemId: String?, titulo: String?, revisto: Bool = false,
-         avaliacao: ComunidadeResenha? = nil) {
+         avaliacao: ComunidadeResenha? = nil, serie: Bool = false, episodios: Int = 0, ep: String? = nil) {
         self.t = t
         self.uid = uid
         self.chave = chave
@@ -296,6 +308,9 @@ struct ComunidadeSessao: Decodable, Hashable, Identifiable, Sendable {
         self.titulo = titulo
         self.revisto = revisto
         self.avaliacao = avaliacao
+        self.serie = serie
+        self.episodios = episodios
+        self.ep = ep
     }
 
     init(from decoder: Decoder) throws {
@@ -308,6 +323,9 @@ struct ComunidadeSessao: Decodable, Hashable, Identifiable, Sendable {
         revisto = ComunidadeJSON.bool(c, .revisto)
         let r = c.lenient(ComunidadeResenha.self, .avaliacao)
         avaliacao = (r?.chave.isEmpty ?? true) ? nil : r
+        serie = ComunidadeJSON.bool(c, .serie)
+        episodios = max(0, ComunidadeJSON.int(c, .episodios) ?? 0)
+        ep = OTAText.nonEmpty(c.lenient(String.self, .ep))
     }
 
     var id: String { chave + "|" + t }
@@ -436,17 +454,22 @@ struct ComunidadeFeedItem: Decodable, Hashable, Identifiable, Sendable {
     var itemId: String?
     var titulo: String?
     var revisto: Bool
+    /// Dia de série: quantos episódios e, quando foi um só, o código ("T1:E2").
+    var serie: Bool
+    var episodios: Int
+    var ep: String?
     // avaliou
     var avaliacao: ComunidadeResenha?
     // lista
     var lista: ComunidadeLista?
 
     enum CodingKeys: String, CodingKey {
-        case tipo, t, de, chave, itemId, titulo, revisto, avaliacao, lista
+        case tipo, t, de, chave, itemId, titulo, revisto, avaliacao, lista, serie, episodios, ep
     }
 
     init(tipo: Tipo, t: String, de: CasaPessoa, chave: String? = nil, itemId: String? = nil, titulo: String? = nil,
-         revisto: Bool = false, avaliacao: ComunidadeResenha? = nil, lista: ComunidadeLista? = nil) {
+         revisto: Bool = false, avaliacao: ComunidadeResenha? = nil, lista: ComunidadeLista? = nil,
+         serie: Bool = false, episodios: Int = 0, ep: String? = nil) {
         self.tipo = tipo
         self.t = t
         self.de = de
@@ -456,6 +479,9 @@ struct ComunidadeFeedItem: Decodable, Hashable, Identifiable, Sendable {
         self.revisto = revisto
         self.avaliacao = avaliacao
         self.lista = lista
+        self.serie = serie
+        self.episodios = episodios
+        self.ep = ep
     }
 
     struct Invalido: Error {}
@@ -475,6 +501,9 @@ struct ComunidadeFeedItem: Decodable, Hashable, Identifiable, Sendable {
         avaliacao = (r?.chave.isEmpty ?? true) ? nil : r
         let l = c.lenient(ComunidadeLista.self, .lista)
         lista = (l?.id.isEmpty ?? true) ? nil : l
+        serie = ComunidadeJSON.bool(c, .serie)
+        episodios = max(0, ComunidadeJSON.int(c, .episodios) ?? 0)
+        ep = OTAText.nonEmpty(c.lenient(String.self, .ep))
         switch tipo {
         case .viu: if chave == nil { throw Invalido() }
         case .avaliou: if avaliacao == nil { throw Invalido() }
@@ -491,6 +520,19 @@ struct ComunidadeFeedItem: Decodable, Hashable, Identifiable, Sendable {
     }
 
     var data: Date? { CasaLocal.date(t) }
+
+    /// `ehConversa(x)` do site: resenha com texto ou lista. O resto vai para "Vistos na casa".
+    var ehConversa: Bool {
+        switch tipo {
+        case .lista: return true
+        case .avaliou: return avaliacao?.corpo != nil
+        case .viu: return false
+        }
+    }
+    /// Filme (ou série) do item, venha ele da sessão ou da avaliação.
+    var chaveFilme: String? { chave ?? avaliacao?.chave }
+    var itemFilme: String? { itemId ?? avaliacao?.itemId }
+    var tituloFilme: String? { titulo ?? avaliacao?.titulo }
 }
 
 /// `{itens, mais}`.
@@ -577,7 +619,34 @@ struct ComunidadePessoaResumo: Decodable, Hashable, Identifiable, Sendable {
     var pessoa: CasaPessoa { CasaPessoa(id: id, nome: nome) }
 }
 
-/// `{vistos, noAno, horasNoAno, media, porEstrela:[5], porMes:[12]}`.
+/// Séries do perfil: `{vistas, noAno, episodiosNoAno, horasNoAno}`.
+struct ComunidadeStatsSeries: Decodable, Hashable, Sendable {
+    var vistas: Int
+    var noAno: Int
+    var episodiosNoAno: Int
+    var horasNoAno: Int
+
+    enum CodingKeys: String, CodingKey {
+        case vistas, noAno, episodiosNoAno, horasNoAno
+    }
+
+    init(vistas: Int = 0, noAno: Int = 0, episodiosNoAno: Int = 0, horasNoAno: Int = 0) {
+        self.vistas = vistas
+        self.noAno = noAno
+        self.episodiosNoAno = episodiosNoAno
+        self.horasNoAno = horasNoAno
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        vistas = max(0, ComunidadeJSON.int(c, .vistas) ?? 0)
+        noAno = max(0, ComunidadeJSON.int(c, .noAno) ?? 0)
+        episodiosNoAno = max(0, ComunidadeJSON.int(c, .episodiosNoAno) ?? 0)
+        horasNoAno = max(0, ComunidadeJSON.int(c, .horasNoAno) ?? 0)
+    }
+}
+
+/// `{vistos, noAno, horasNoAno, media, porEstrela:[5], porMes:[12], series}`.
 struct ComunidadeStats: Decodable, Hashable, Sendable {
     var vistos: Int
     var noAno: Int
@@ -586,19 +655,22 @@ struct ComunidadeStats: Decodable, Hashable, Sendable {
     var media: Double?
     var porEstrela: [Int]
     var porMes: [Int]
+    var series: ComunidadeStatsSeries
 
     enum CodingKeys: String, CodingKey {
-        case vistos, noAno, horasNoAno, media, porEstrela, porMes
+        case vistos, noAno, horasNoAno, media, porEstrela, porMes, series
     }
 
     init(vistos: Int = 0, noAno: Int = 0, horasNoAno: Int = 0, media: Double? = nil,
-         porEstrela: [Int] = [0, 0, 0, 0, 0], porMes: [Int] = Array(repeating: 0, count: 12)) {
+         porEstrela: [Int] = [0, 0, 0, 0, 0], porMes: [Int] = Array(repeating: 0, count: 12),
+         series: ComunidadeStatsSeries = ComunidadeStatsSeries()) {
         self.vistos = vistos
         self.noAno = noAno
         self.horasNoAno = horasNoAno
         self.media = media
         self.porEstrela = porEstrela
         self.porMes = porMes
+        self.series = series
     }
 
     init(from decoder: Decoder) throws {
@@ -610,6 +682,7 @@ struct ComunidadeStats: Decodable, Hashable, Sendable {
         media = (m ?? 0) > 0 ? m : nil
         porEstrela = ComunidadeJSON.numeros(c, .porEstrela, tamanho: 5)
         porMes = ComunidadeJSON.numeros(c, .porMes, tamanho: 12)
+        series = c.lenient(ComunidadeStatsSeries.self, .series) ?? ComunidadeStatsSeries()
     }
 
     static let vazio = ComunidadeStats()
@@ -770,12 +843,16 @@ struct ComunidadeComentario: Decodable, Hashable, Identifiable, Sendable {
     var data: Date? { CasaLocal.date(t) }
 }
 
-/// `{tipo:"curtiu"|"comentou"|"respondeu", t, de, alvo, titulo, trecho}`.
+/// `{tipo:"curtiu"|"comentou"|"respondeu"|"dublar"|"dublou", t, de, alvo, titulo, trecho}`.
 struct ComunidadeAviso: Decodable, Hashable, Identifiable, Sendable {
     enum Tipo: String, Sendable {
         case curtiu
         case comentou
         case respondeu
+        /// Chamou você para dublar uma cena (§14; só vem com `?cenas=1`).
+        case dublar
+        /// Gravou a última voz de uma cena sua ou em que você está.
+        case dublou
     }
 
     var tipo: Tipo
@@ -833,5 +910,86 @@ struct ComunidadeAvisos: Decodable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         naoLidos = max(0, ComunidadeJSON.int(c, .naoLidos) ?? 0)
         itens = ComunidadeJSON.lista(c, .itens, ComunidadeAviso.self)
+    }
+}
+
+// MARK: - Assistindo agora (§11.3)
+
+/// Quem está vendo o quê neste momento (`GET /api/comunidade/agora`).
+struct ComunidadeVivo: Decodable, Hashable, Identifiable, Sendable {
+    var de: CasaPessoa
+    var itemId: String?
+    var chave: String?
+    /// "ep" ou "filme".
+    var tipo: String?
+    var titulo: String?
+    var serieId: String?
+    var serie: String?
+    var ep: String?
+    var pos: Double
+    var dur: Double?
+    var pausado: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case de, itemId, chave, tipo, titulo, serieId, serie, ep, pos, dur, pausado
+    }
+
+    init(de: CasaPessoa, itemId: String?, chave: String? = nil, tipo: String? = nil, titulo: String?,
+         serieId: String? = nil, serie: String? = nil, ep: String? = nil, pos: Double, dur: Double?,
+         pausado: Bool = false) {
+        self.de = de
+        self.itemId = itemId
+        self.chave = chave
+        self.tipo = tipo
+        self.titulo = titulo
+        self.serieId = serieId
+        self.serie = serie
+        self.ep = ep
+        self.pos = pos
+        self.dur = dur
+        self.pausado = pausado
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        de = c.lenient(CasaPessoa.self, .de) ?? CasaPessoa(id: "", nome: "")
+        itemId = OTAText.nonEmpty(c.lenientString(.itemId))
+        chave = OTAText.nonEmpty(c.lenient(String.self, .chave))
+        tipo = c.lenient(String.self, .tipo)
+        titulo = OTAText.nonEmpty(c.lenient(String.self, .titulo))
+        serieId = OTAText.nonEmpty(c.lenientString(.serieId))
+        serie = OTAText.nonEmpty(c.lenient(String.self, .serie))
+        ep = OTAText.nonEmpty(c.lenient(String.self, .ep))
+        pos = max(0, ComunidadeJSON.double(c, .pos) ?? 0)
+        let d = ComunidadeJSON.double(c, .dur) ?? 0
+        dur = d > 0 ? d : nil
+        pausado = ComunidadeJSON.bool(c, .pausado)
+    }
+
+    /// Uma linha por pessoa (o servidor já escolhe a sessão que vale).
+    var id: String { de.id }
+    var ehEpisodio: Bool { tipo == "ep" && serie != nil }
+    /// O nome grande do cartão: a série, no episódio; senão o filme.
+    var nomeGrande: String { (ehEpisodio ? serie : titulo) ?? titulo ?? "" }
+    /// A página que o cartão abre (e a arte dele).
+    var idDaPagina: String? { ehEpisodio ? (serieId ?? itemId) : itemId }
+    /// 0…1 (0 sem duração).
+    var fracao: Double {
+        guard let dur, dur > 0 else { return 0 }
+        return min(1, max(0, pos / dur))
+    }
+}
+
+/// `{assistindo: [...]}`.
+struct ComunidadeAgora: Decodable, Sendable {
+    let assistindo: [ComunidadeVivo]
+
+    enum CodingKeys: String, CodingKey {
+        case assistindo
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        assistindo = ComunidadeJSON.lista(c, .assistindo, ComunidadeVivo.self).filter { !$0.de.id.isEmpty }
     }
 }

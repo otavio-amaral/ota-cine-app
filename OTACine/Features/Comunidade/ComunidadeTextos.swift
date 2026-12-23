@@ -11,6 +11,27 @@ enum ComunidadeTexto {
     static let voce = "Você"
     static let avisos = "Avisos"
     static func avisosNaoLidos(_ n: Int) -> String { OTAFormat.plural(n, "aviso novo", "avisos novos") }
+    /// "4 pessoas · 37 filmes em 2026" (vazio sem ninguém).
+    static func resumoCasa(_ pessoas: [ComunidadePessoaResumo], ano: Int) -> String {
+        guard !pessoas.isEmpty else { return "" }
+        let n = pessoas.reduce(0) { $0 + $1.noAno }
+        return OTAFormat.plural(pessoas.count, "pessoa", "pessoas") + " · " + filmes(n) + " em \(ano)"
+    }
+    static func noAno(_ n: Int) -> String { "\(n) no ano" }
+    static func novos(_ n: Int) -> String { OTAFormat.plural(n, "novo", "novos") }
+    static let pessoasDaCasa = "Pessoas da casa"
+    static let assistindoAgora = "Assistindo agora"
+    static let pausado = "pausado"
+    static let emAlta = "Em alta na casa"
+    static let vistosNaCasa = "Vistos na casa"
+    static let naCasa = "Na casa"
+    static let conversaVazia = "Ninguém escreveu ainda"
+    static let conversaVaziaTexto = "Abra um filme que você viu e toque em Avaliar. A resenha aparece aqui para a casa toda."
+    static let abrirSpoiler = "Tem spoiler. Abrir a resenha"
+    static func resenhaDe(_ nome: String, _ titulo: String) -> String { "Resenha de \(nome): \(titulo)" }
+    static let umaSerie = "uma série"
+    static let umFilme = "um filme"
+    static let gostouDe = "gostou de"
     static let feedVazio = "Ainda não tem atividade por aqui."
     static let feedVazioTexto = "Quando alguém terminar um filme, ele aparece aqui."
     static let listasVazio = "Nenhuma lista ainda."
@@ -28,6 +49,19 @@ enum ComunidadeTexto {
     static func filmes(_ n: Int) -> String { OTAFormat.plural(n, "filme", "filmes") }
     static func curtidas(_ n: Int) -> String { OTAFormat.plural(n, "curtida", "curtidas") }
     static func comentarios(_ n: Int) -> String { OTAFormat.plural(n, "comentário", "comentários") }
+    /// "3 episódios" / "T1:E2" (vazio quando não é dia de série).
+    static func episodios(serie: Bool, episodios n: Int, ep: String?) -> String {
+        guard serie else { return "" }
+        if n == 1, let ep { return ep }
+        return n > 0 ? OTAFormat.plural(n, "episódio", "episódios") : ""
+    }
+    /// "T1:E2 · faltam 25min" do cartão "Assistindo agora".
+    static func falta(_ v: ComunidadeVivo) -> String {
+        var partes: [String] = []
+        if v.tipo == "ep", let ep = v.ep { partes.append(ep) }
+        if let dur = v.dur { partes.append("faltam " + OTAFormat.runtime(max(60, dur - v.pos))) }
+        return partes.joined(separator: " · ")
+    }
     static func avaliacoes(_ n: Int) -> String { OTAFormat.plural(n, "avaliação", "avaliações") }
 
     /// Nome para mostrar ("vi" → "Vi"); a própria pessoa continua com o nome (só a fileira de
@@ -50,6 +84,7 @@ enum ComunidadeTexto {
     static let resenhasVazio = "Nenhuma resenha ainda."
     static let listasPessoaVazio = "Nenhuma lista ainda."
     static let pessoaFora = "Essa pessoa não está na Comunidade."
+    static let irParaComunidade = "Ir para a Comunidade"
     static let estrelas = "Estrelas"
     static let tirarFavorito = "Tirar dos favoritos"
     static let maximoFavoritos = "Até 4 favoritos."
@@ -57,10 +92,27 @@ enum ComunidadeTexto {
     static func faixa(_ s: ComunidadeStats, ano: Int) -> String {
         var partes = [filmes(s.vistos), "\(s.noAno) em \(ano)"]
         if let m = s.media { partes.append("média " + decimal(m)) }
+        if s.series.vistas > 0 { partes.append(OTAFormat.plural(s.series.vistas, "série", "séries")) }
         return partes.joined(separator: " · ")
     }
+    /// Os números do alto do perfil: valor grande e o rótulo embaixo.
+    static func numerosDoPerfil(_ s: ComunidadeStats, ano: Int) -> [(valor: String, rotulo: String)] {
+        var out: [(valor: String, rotulo: String)] = [
+            ("\(s.vistos)", s.vistos == 1 ? "filme" : "filmes"),
+            ("\(s.noAno)", "em \(ano)"),
+        ]
+        if let m = s.media { out.append((decimal(m), "média ★")) }
+        if s.series.vistas > 0 { out.append(("\(s.series.vistas)", s.series.vistas == 1 ? "série" : "séries")) }
+        out.append(("\(s.horasNoAno)", "horas em \(ano)"))
+        return out
+    }
     static func filmesPorMes(_ ano: Int) -> String { "Filmes por mês em \(ano)" }
-    static func horas(_ ano: Int, _ h: Int) -> String { "Horas em \(ano): \(h)" }
+    static func horasDeFilme(_ ano: Int) -> String { "Horas de filme em \(ano): " }
+    static func seriesEm(_ ano: Int) -> String { "Séries em \(ano): " }
+    static func seriesNumero(_ s: ComunidadeStatsSeries) -> String { OTAFormat.plural(s.noAno, "série", "séries") }
+    static func seriesResto(_ s: ComunidadeStatsSeries) -> String {
+        " · " + OTAFormat.plural(s.episodiosNoAno, "episódio", "episódios") + " · \(s.horasNoAno) h"
+    }
     static let mesesLetra = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
     static let mesesNome = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
                             "agosto", "setembro", "outubro", "novembro", "dezembro"]
@@ -75,6 +127,7 @@ enum ComunidadeTexto {
     static let gostei = "Gostei"
     static let curtir = "Curtir"
     static let descurtir = "Tirar curtida"
+    static let comentariosTitulo = "Comentários"
     static let semComentarios = "Nenhum comentário ainda."
     static let resenhaSumiu = "Essa resenha não existe mais."
     static let verFilme = "Ver o filme"

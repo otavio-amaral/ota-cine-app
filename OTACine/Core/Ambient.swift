@@ -13,8 +13,8 @@ struct AmbientRGB: Equatable, Sendable {
     let g: Double
     let b: Double
 
-    /// Sem imagem: o breu #0E0B0C (o `initial-value` do `--tint`).
-    static let breu = AmbientRGB(r: 14.0 / 255, g: 11.0 / 255, b: 12.0 / 255)
+    /// Sem imagem: o breu #0B090A (fundo do app no v40).
+    static let breu = AmbientRGB(r: 11.0 / 255, g: 9.0 / 255, b: 10.0 / 255)
 
     func color(_ opacity: Double = 1) -> Color {
         Color(.sRGB, red: r, green: g, blue: b, opacity: opacity)

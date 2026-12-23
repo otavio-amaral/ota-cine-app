@@ -37,6 +37,10 @@ struct OTACineApp: App {
                 .environmentObject(app.nossaLista)
                 .environmentObject(app.pedidos)
                 .environmentObject(app.comunidade)
+                .environmentObject(app.canal)
+                .environmentObject(app.dublagem)
+                .environmentObject(app.bolao)
+                .environmentObject(app.painel)
                 .preferredColorScheme(.dark)
                 .tint(Color.gelo)
         }

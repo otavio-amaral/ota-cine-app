@@ -10,6 +10,7 @@ import Foundation
 // | `cine.tracks.<userId>` | `{audioLang, subLang, subOn}`                                     |
 // | `cine.leftmode`        | `"left"` (padrão) ou `"end"`                                      |
 // | `cine.vol`             | volume (só PC no web; aqui fica disponível para o player)         |
+// | `cine.destaque.<userId>` | `{day, ids}`: os destaques do dia (`dailyPicks`)               |
 //
 // Os valores estruturados vão como JSON (Data), como o `store.set` do web grava no
 // localStorage. No modo demo (capturas) nada toca o UserDefaults: fica tudo só em memória,
@@ -49,6 +50,12 @@ struct TrackPrefs: Codable, Hashable, Sendable {
         subLang = c.lenient(String.self, .subLang)
         subOn = c.lenient(Bool.self, .subOn) ?? false
     }
+}
+
+/// Destaques do dia de uma pessoa (`cine.destaque.<userId>`).
+struct SavedDailyPicks: Codable, Hashable, Sendable {
+    var day: String
+    var ids: [String]
 }
 
 /// Uma entrada de `cine.sel.<userId>` na ordem de gravação (a mais antiga primeiro).
@@ -204,6 +211,20 @@ enum LocalPrefs {
             return min(1, max(0, n.doubleValue))
         }
         set { set(newValue.map { NSNumber(value: min(1, max(0, $0))) }, volumeKey) }
+    }
+
+    // MARK: Destaques do dia (`dailyPicks` do web v40)
+
+    static func destaqueKey(_ userId: String) -> String { "cine.destaque.\(userId)" }
+
+    static func dailyPicks(userId: String?) -> SavedDailyPicks? {
+        guard let userId, !userId.isEmpty else { return nil }
+        return decode(SavedDailyPicks.self, destaqueKey(userId))
+    }
+
+    static func setDailyPicks(_ picks: SavedDailyPicks, userId: String?) {
+        guard let userId, !userId.isEmpty else { return }
+        encode(picks, destaqueKey(userId))
     }
 
     // MARK: Séries escondidas do Continue assistindo (spec/telas.md T12)

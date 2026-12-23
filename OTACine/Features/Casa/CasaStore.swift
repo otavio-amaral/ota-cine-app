@@ -249,6 +249,14 @@ final class CasaStore: ObservableObject {
         if nossaLista != listas { nossaLista = listas }
     }
 
+    // MARK: Avisos da Comunidade (§11.3)
+
+    /// Troca o número de avisos não lidos (o ponto da aba Comunidade), quando a Comunidade lê
+    /// ou marca os avisos fora do pacote inicial.
+    func trocarAvisos(_ n: Int) {
+        if avisos != n { avisos = max(0, n) }
+    }
+
     // MARK: Pedidos (§9.1)
 
     /// Troca os pedidos guardados (`GET /api/pedidos` ou o pedido que um PATCH devolveu).

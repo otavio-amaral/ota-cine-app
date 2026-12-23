@@ -5,7 +5,7 @@ import SwiftUI
 // MARK: - "Elenco e equipe" (§2.9)
 
 /// Até 18 atores e depois até 6 de direção/roteiro/produção (`item.castAndCrew`).
-/// Mesma moldura das prateleiras (24 acima, título sem chevron), cartões de 86.
+/// Mesma moldura das prateleiras (40 acima, título sem chevron), cartões de 104.
 struct DetailPeopleShelf: View {
     let people: [Person]
 
@@ -13,14 +13,14 @@ struct DetailPeopleShelf: View {
         self.people = people
     }
 
-    /// `--w: clamp(86px, 8.4vw, 124px)` → 86 no iPhone.
-    static let itemWidth: CGFloat = 86
+    /// `--w: clamp(104px, 9.2vw, 142px)` → 104 no iPhone.
+    static let itemWidth: CGFloat = 104
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ShelfHeader("Elenco e equipe")
                 .padding(.horizontal, OTALayout.gutter)
-                .padding(.bottom, 4)
+                .padding(.bottom, 8)
             ShelfRow {
                 // A mesma pessoa pode aparecer duas vezes (ex.: direção e roteiro): id = índice.
                 ForEach(0..<people.count, id: \.self) { i in
@@ -29,13 +29,13 @@ struct DetailPeopleShelf: View {
                 }
             }
         }
-        .padding(.top, 24)
+        .padding(.top, 40)
     }
 }
 
-/// `.person`: foto redonda 86 (breu-3, Primary @260 q85, 50% 18%, fade .5s; sem foto, ou com a
+/// `.person` (v40): foto em retrato 4:5 de raio 14 (breu-3, Primary @260 q85, 50% 18%, fade .5s; sem foto, ou com a
 /// foto quebrada, as iniciais em 700 22.4 cinza), 6 abaixo, nome 600 13/1.25 e papel 12/1.25
-/// cinza (até 2 linhas cada). Pressionar encolhe só a foto (.95 em .3s).
+/// cinza (até 2 linhas cada), tudo à esquerda. Pressionar encolhe só a foto (.95 em .3s).
 /// Toque: grava o nome nas buscas recentes, põe o nome na busca e abre Buscar.
 struct DetailPersonCard: View {
     let person: Person
@@ -58,9 +58,9 @@ struct DetailPersonCard: View {
             LocalPrefs.addRecentSearch(person.name, userId: session.user?.id)
             router.searchFor(person.name)
         } label: {
-            VStack(spacing: 2) {
-                DetailPersonPhoto(size: width) {
-                    Circle().fill(Color.breu3)
+            VStack(alignment: .leading, spacing: 2) {
+                DetailPersonPhoto(width: width) {
+                    Color.breu3
                     if let url {
                         RemoteImage(url: url, mode: .fill(UnitPoint(x: 0.5, y: 0.18)), fade: 0.5,
                                     curve: Animation.cssEase, onFailure: { failedURL = url })
@@ -76,7 +76,7 @@ struct DetailPersonCard: View {
                 Text(person.name)
                     .font(.ui(13, .semibold))
                     .foregroundStyle(Color.gelo)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(.leading)
                     .lineLimit(2)
                     .screensLineBox(1.25, 13)
                     .fixedSize(horizontal: false, vertical: true)
@@ -85,13 +85,13 @@ struct DetailPersonCard: View {
                     Text(role)
                         .font(.ui(12))
                         .foregroundStyle(Color.cinza)
-                        .multilineTextAlignment(.center)
+                        .multilineTextAlignment(.leading)
                         .lineLimit(2)
                         .screensLineBox(1.25, 12)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(width: width, alignment: .top)
+            .frame(width: width, alignment: .topLeading)
             .contentShape(Rectangle())
         }
         .buttonStyle(DetailPersonPressStyle())
@@ -122,23 +122,23 @@ private extension EnvironmentValues {
     }
 }
 
-/// A foto redonda (`.person__photo`), que encolhe com o dedo em cima.
+/// A foto 4:5 (`.person__photo`), que encolhe com o dedo em cima.
 private struct DetailPersonPhoto<Content: View>: View {
-    let size: CGFloat
+    let width: CGFloat
     let content: Content
 
     @Environment(\.detailPersonPressed) private var pressed
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(size: CGFloat, @ViewBuilder content: () -> Content) {
-        self.size = size
+    init(width: CGFloat, @ViewBuilder content: () -> Content) {
+        self.width = width
         self.content = content()
     }
 
     var body: some View {
         ZStack { content }
-            .frame(width: size, height: size)
-            .clipShape(Circle())
+            .frame(width: width, height: width * 5 / 4)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .circular))
             .scaleEffect(pressed ? 0.95 : 1)
             .animation(reduceMotion ? nil : .otaEase(0.3), value: pressed)
     }
@@ -146,7 +146,7 @@ private struct DetailPersonPhoto<Content: View>: View {
 
 // MARK: - Moldura de bloco (.block)
 
-/// `.block`: padding 0 20, margem 30 em cima; título 700 20/1.25, -.012em, 14 abaixo.
+/// `.block` (v40): padding 0 20, margem 40 em cima; título 700 22/1.15, -.022em, 16 abaixo.
 struct DetailBlock<Content: View>: View {
     let title: String
     let content: Content
@@ -159,17 +159,17 @@ struct DetailBlock<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
-                .font(.ui(20, .bold))
-                .tracking(-0.24)
+                .font(.ui(22, .bold))
+                .tracking(-0.484)
                 .foregroundStyle(Color.gelo)
-                .screensLineBox(1.25, 20)
-                .padding(.bottom, 14)
+                .screensLineBox(1.15, 22)
+                .padding(.bottom, 16)
                 .accessibilityAddTraits(.isHeader)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, OTALayout.gutter)
-        .padding(.top, 30)
+        .padding(.top, 40)
     }
 }
 

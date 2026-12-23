@@ -14,6 +14,8 @@ enum SkeletonKind: Sendable {
     case grid
     /// Lugar de "Você também pode gostar" (`.skel--shelf`): título + 6 cartazes, mesma altura da fileira
     case shelf
+    /// Minha lista (v40): barra de título + uma coluna de artes 16:9
+    case list
 }
 
 // MARK: - FlowLayout (flex-wrap)
@@ -309,7 +311,7 @@ private struct PosterSizing: ViewModifier {
 
 // MARK: - Prateleira (.shelf)
 
-/// Título da prateleira: 700 20pt, -0,24 de tracking, gelo; com destino, vem o chevron
+/// Título da prateleira (v40): 700 22pt, -0,022em de tracking, gelo; com destino, vem o chevron
 /// (20pt, traço 2,6, cinza, gap 4) e o título inteiro é tocável.
 struct ShelfHeader: View {
     let title: String
@@ -334,8 +336,8 @@ struct ShelfHeader: View {
     private func label(chevron: Bool) -> some View {
         HStack(spacing: 4) {
             Text(title)
-                .font(.ui(20, .bold))
-                .tracking(-0.24)
+                .font(.ui(22, .bold))
+                .tracking(-0.484)
                 .foregroundStyle(Color.gelo)
                 .lineLimit(1)
             if chevron {
@@ -371,7 +373,7 @@ struct ShelfRow<Content: View>: View {
     }
 }
 
-/// Prateleira completa: margem de 24 em cima, cabeçalho (padding 0 20, 4 embaixo) e a fileira.
+/// Prateleira completa (v40): margem de 40 em cima, cabeçalho (padding 0 20, 8 embaixo) e a fileira.
 /// Não mostre a prateleira se `items` estiver vazio (o web omite).
 struct Shelf<Item: Identifiable, Card: View>: View {
     let title: String
@@ -381,7 +383,7 @@ struct Shelf<Item: Identifiable, Card: View>: View {
     let onTitleTap: (() -> Void)?
     let card: (Item) -> Card
 
-    init(_ title: String, items: [Item], itemWidth: CGFloat, topMargin: CGFloat = 24,
+    init(_ title: String, items: [Item], itemWidth: CGFloat, topMargin: CGFloat = 40,
          onTitleTap: (() -> Void)? = nil, @ViewBuilder card: @escaping (Item) -> Card) {
         self.title = title
         self.items = items
@@ -395,7 +397,7 @@ struct Shelf<Item: Identifiable, Card: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             ShelfHeader(title, onTap: onTitleTap)
                 .padding(.horizontal, OTALayout.gutter)
-                .padding(.bottom, 4)
+                .padding(.bottom, 8)
             ShelfRow {
                 ForEach(items) { item in
                     card(item).frame(width: itemWidth)

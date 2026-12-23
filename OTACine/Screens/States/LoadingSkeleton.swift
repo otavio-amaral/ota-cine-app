@@ -3,21 +3,21 @@ import SwiftUI
 /// Esqueleto de carregamento (`loadingHTML(kind)`, telas.md T7 / home.md §7.1), com o formato
 /// da tela que vai chegar:
 ///
-/// - `.home`: bloco de destaque com a largura da tela e 520 de altura, barra de título 200×22
-///   (raio 6, margem 24 / 20 / 14) e uma fileira de 8 cartazes (largura --pw, 2:3, raio 12,
-///   gap 10, padding 0 20, recortada).
-/// - `.grid` (`.skel--grid`: Todos, Gênero, Coleção, Buscar, Minha lista): `padding-top 80 +
+/// - `.home`: bloco do destaque na altura do carrossel, título e fileira de cartões largos
+///   (Continue assistindo) e, embaixo, título e fileira de artes de 82% da tela (v40).
+/// - `.list` (Minha lista): barra de título e uma coluna de artes 16:9 de raio 18.
+/// - `.grid` (`.skel--grid`: Todos, Gênero, Coleção, Buscar): `padding-top 80 +
 ///   safe-top`, barra de título de 60% da largura (máx. 320) × 38,4 (margem 8 20 20) e uma grade
 ///   com as colunas da grade real (3 no iPhone) e 9 itens, gap 24 / 10.
 /// - `.detail` (`.skel--detail`): imagem de `min(118vw, 64svh)` com o degradê para `--breu`
 ///   (0% → transparente em 52%, de baixo para cima), barra de título centralizada de 60% × 38,4
-///   (`margin -56 auto 22`) e um botão de 50 com raio 12 na largura toda (margem 0 20).
+///   (`margin -56 auto 22`) e um botão de 50 com raio 10 na largura toda (margem 0 20).
 ///   Sem fileira de cartazes.
-/// - `.shelf` (`.skel--shelf`, no lugar de "Você também pode gostar"): margem 24 em cima,
+/// - `.shelf` (`.skel--shelf`, no lugar de "Você também pode gostar"): margem 40 em cima,
 ///   barra de título 200 × 19, fileira de 6 cartazes e 16 embaixo, com a mesma altura da
 ///   prateleira de verdade (as seções de baixo não pulam).
 /// - Padding de baixo 40 (menos no `.shelf`).
-/// - Brilho em todos os blocos: `linear-gradient(100deg, #191315 30%, #261D20 50%, #191315 70%)`
+/// - Brilho em todos os blocos: `linear-gradient(100deg, breu-2 30%, breu-3 50%, breu-2 70%)`
 ///   com 300% de largura, andando um ciclo inteiro a cada 1,4 s (linear, infinito).
 ///
 /// Aparece sem fade (no web não tem `.page`). Fica no topo da tela, sob a barra de status.
@@ -46,6 +46,7 @@ struct LoadingSkeleton: View {
                     switch kind {
                     case .grid: grid(phase: phase)
                     case .detail: detail(phase: phase)
+                    case .list: list(phase: phase)
                     default: home(phase: phase)
                     }
                 }
@@ -75,13 +76,49 @@ struct LoadingSkeleton: View {
 
     private func home(phase: Double) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            StatesShimmerBlock(width: metrics.width, height: 520, radius: 0, phase: phase)
-            StatesShimmerBlock(width: 200, height: 22, radius: 6, phase: phase)
-                .padding(.top, 24)
-                .padding(.leading, OTALayout.gutter)
-                .padding(.bottom, 14)
-            posterRow(count: 8, phase: phase)
+            StatesShimmerBlock(width: metrics.width, height: metrics.heroHeight, radius: 0, phase: phase)
+            sectionTitle(phase: phase)
+            wideRow(count: 3, width: metrics.wideWidth, radius: OTALayout.radius,
+                    spacing: OTALayout.gap, phase: phase)
+            sectionTitle(phase: phase)
+            wideRow(count: 2, width: HomeArtMath.tileWidth(screenWidth: metrics.width),
+                    radius: HomeArtMath.radius, spacing: HomeArtMath.spacing, phase: phase)
         }
+    }
+
+    /// Título de seção: 40 em cima, 16 embaixo.
+    private func sectionTitle(phase: Double) -> some View {
+        StatesShimmerBlock(width: 200, height: 22, radius: 6, phase: phase)
+            .padding(.top, 42)
+            .padding(.leading, OTALayout.gutter)
+            .padding(.bottom, 17)
+    }
+
+    /// Fileira de blocos 16:9, recortada na largura da tela.
+    private func wideRow(count: Int, width: CGFloat, radius: CGFloat, spacing: CGFloat, phase: Double) -> some View {
+        HStack(spacing: spacing) {
+            ForEach(0..<count, id: \.self) { _ in
+                StatesShimmerBlock(width: width, height: (width * 9 / 16).rounded(), radius: radius, phase: phase)
+            }
+        }
+        .padding(.horizontal, OTALayout.gutter)
+        .frame(width: metrics.width, alignment: .leading)
+        .clipped()
+    }
+
+    private func list(phase: Double) -> some View {
+        let width = max(1, metrics.width - OTALayout.gutter * 2)
+        return VStack(alignment: .leading, spacing: HomeArtMath.spacing) {
+            StatesShimmerBlock(width: min(metrics.width * 0.6, 320), height: 38.4, radius: 6, phase: phase)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+            ForEach(0..<4, id: \.self) { _ in
+                StatesShimmerBlock(width: width, height: (width * 9 / 16).rounded(),
+                                   radius: HomeArtMath.radius, phase: phase)
+            }
+        }
+        .padding(.leading, OTALayout.gutter)
+        .padding(.top, metrics.pageTopPadding)
     }
 
     private func grid(phase: Double) -> some View {
@@ -113,7 +150,7 @@ struct LoadingSkeleton: View {
                 .overlay {
                     LinearGradient(stops: [
                         .init(color: Color.breu, location: 0),
-                        .init(color: Color(rgba: 14, 11, 12, 0), location: 0.52),
+                        .init(color: Color(rgba: 11, 9, 10, 0), location: 0.52),
                     ], startPoint: .bottom, endPoint: .top)
                 }
             StatesShimmerBlock(width: metrics.width * 0.6, height: 38.4, radius: 6, phase: phase)
@@ -125,17 +162,17 @@ struct LoadingSkeleton: View {
         .frame(width: metrics.width)
     }
 
-    /// Título real: 25 de altura + 4 embaixo, e a fileira com 8 em cima; aqui 3 + 19 + 15 dão
-    /// os mesmos 37 até o primeiro cartaz.
+    /// Título real: 25 de altura + 8 embaixo, e a fileira com 8 em cima; aqui 3 + 19 + 19 dão
+    /// os mesmos 41 até o primeiro cartaz.
     private func shelf(phase: Double) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             StatesShimmerBlock(width: 200, height: 19, radius: 6, phase: phase)
                 .padding(.top, 3)
                 .padding(.leading, OTALayout.gutter)
-                .padding(.bottom, 15)
+                .padding(.bottom, 19)
             posterRow(count: 6, phase: phase)
         }
-        .padding(.top, 24)
+        .padding(.top, 40)
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

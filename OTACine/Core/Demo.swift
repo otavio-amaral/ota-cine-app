@@ -172,6 +172,11 @@ final class DemoDirector {
     var pedidos: PedidosStore?
     /// Comunidade (o AppState liga depois do init): recebe os modos `comunidade…` de `OTADemoCasa`.
     var comunidade: ComunidadeStore?
+    /// Canal, Dublagem, Bolão e Painel (recursos.md §12–§15): recebem `OTADemoCasa`.
+    var canal: CanalStore?
+    var dublagem: DublagemStore?
+    var bolao: BolaoStore?
+    var painel: PainelStore?
 
     /// Página cuja rolagem recebe `OTADemoScroll` (aba + raiz/empilhada).
     private var scrollTarget: (tab: AppTab, isRoot: Bool)?
@@ -273,6 +278,13 @@ final class DemoDirector {
             sessao?.aplicarDemo(mode, item: routeItem ?? azkaban ?? library.movies.first)
         }
         let casaItem: BaseItem? = config.casaDemo.flatMap { aplicarCasaDemo($0, arg: arg) }
+        if let mode = config.casaDemo {
+            // Recursos de spec/recursos.md §12–§15: cada loja conhece os seus modos e ignora os outros.
+            canal?.aplicarDemo(mode, item: casaItem)
+            dublagem?.aplicarDemo(mode, item: casaItem)
+            bolao?.aplicarDemo(mode, item: casaItem)
+            painel?.aplicarDemo(mode, item: casaItem)
+        }
 
         var resolved = raw
         switch name {
@@ -306,8 +318,19 @@ final class DemoDirector {
             // "Pedir um filme" / "Pedidos (N)" (recursos.md §9.1), empilhado na Início.
             go(tab: .inicio, path: [.pedidos])
         case "comunidade":
-            // Comunidade (recursos.md §11.4), empilhada na Início.
-            go(tab: .inicio, path: [.comunidade])
+            // Comunidade (recursos.md §11.4): a aba dela.
+            go(tab: .comunidade, path: [])
+        case "canal":
+            go(tab: .canal, path: [])
+        case "painel":
+            go(tab: .inicio, path: [.painel])
+        case "dublagens":
+            go(tab: .inicio, path: [.dublagens])
+        case "dublagem", "dublagem-falas", "dublagem-gravar":
+            let tela: DublagemTela = name == "dublagem" ? .cena : (name == "dublagem-falas" ? .falas : .gravar)
+            go(tab: .inicio, path: [.dublagem(id: arg.isEmpty ? "demo-d1" : arg, tela: tela)])
+        case "bolao" where knownMovie(arg):
+            go(tab: .inicio, path: [.bolao(chave: library.movie(id: arg)?.movieKey ?? arg)])
         case "avisos":
             go(tab: .inicio, path: [.avisos])
         case "pessoa":
@@ -367,7 +390,7 @@ final class DemoDirector {
             if name == "serie" {
                 DemoMode.log("OTADemo error unknown series '\(arg)' in route '\(raw)', falling back to home")
             }
-            if !["detail", "resenha", "serie"].contains(name) {
+            if !["detail", "resenha", "serie", "bolao"].contains(name) {
                 DemoMode.log("OTADemo error unknown route '\(raw)', falling back to home")
             }
             resolved = "home"
@@ -639,6 +662,8 @@ final class DemoDirector {
             case .inicio: router.homePath = path
             case .buscar: router.searchPath = path
             case .lista: router.listPath = path
+            case .canal: router.canalPath = path
+            case .comunidade: router.comunidadePath = path
             }
         }
         scrollTarget = (tab, path.isEmpty)

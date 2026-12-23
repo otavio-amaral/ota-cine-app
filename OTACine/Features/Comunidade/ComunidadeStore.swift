@@ -51,7 +51,15 @@ final class ComunidadeStore: ObservableObject {
     /// "Na casa" antigo (o site não mostra nada); servidor sem §11 continua com o "Na casa".
     @Published private(set) var oculta = false
     /// Avisos não lidos (o ponto vermelho e o número do sino).
-    @Published private(set) var naoLidos = 0
+    @Published private(set) var naoLidos = 0 {
+        // O ponto da aba lê `casa.avisos`: os dois andam juntos.
+        didSet { if naoLidos != oldValue { casa.trocarAvisos(naoLidos) } }
+    }
+
+    /// "Assistindo agora" (§11.3), uma linha por pessoa, na ordem do servidor.
+    @Published private(set) var vivos: [ComunidadeVivo] = []
+    /// Resenhas recentes da seção "Na casa" da Início (o último desenho fica guardado).
+    @Published private(set) var naCasaResenhas: [ComunidadeFeedItem] = []
 
     @Published private(set) var pessoas: [ComunidadePessoaResumo] = []
     @Published private(set) var feed: [ComunidadeFeedItem] = []
@@ -123,6 +131,11 @@ final class ComunidadeStore: ObservableObject {
     /// chave do filme → itemId da biblioteca (refeito quando a lista muda).
     private var indicePorChave: [String: String] = [:]
     private var indiceRevisao = -1
+    /// Quando a primeira página do feed chegou (vale 60 s, como no site).
+    private var feedEm: Date?
+    /// Última leitura da seção "Na casa" (no máximo uma a cada 15 s).
+    private var naCasaEm: Date?
+    private var naCasaLendo = false
 
     init(session: SessionStore, casa: CasaStore, library: LibraryStore, toasts: ToastCenter) {
         self.session = session
@@ -147,6 +160,11 @@ final class ComunidadeStore: ObservableObject {
         oculta = false
         disponivel = false
         naoLidos = 0
+        vivos = []
+        naCasaResenhas = []
+        naCasaEm = nil
+        naCasaLendo = false
+        feedEm = nil
         pessoas = []
         feed = []
         feedMais = false
@@ -240,6 +258,8 @@ final class ComunidadeStore: ObservableObject {
         oculta = true
         disponivel = false
         naoLidos = 0
+        vivos = []
+        naCasaResenhas = []
     }
 
     private static func relatar(_ error: Error) -> Bool {
@@ -288,6 +308,12 @@ final class ComunidadeStore: ObservableObject {
             indiceRevisao = library.revision
         }
         return indicePorChave[chave].flatMap { library.movie(id: $0) ?? library.seriesItem(id: $0) }
+    }
+
+    /// Nome para mostrar (`tituloDe` do site): o da biblioteca vence o guardado.
+    func nomeDoFilme(itemId: String?, chave: String?, titulo: String?, serie: Bool = false) -> String {
+        if let m = item(itemId: itemId, chave: chave) { return m.name }
+        return titulo ?? (serie ? ComunidadeTexto.umaSerie : ComunidadeTexto.umFilme)
     }
 
     /// Já vi o filme (o spoiler aparece direto): visto no Jellyfin ou a própria resenha existe.
@@ -361,6 +387,66 @@ final class ComunidadeStore: ObservableObject {
     /// Resenha conhecida pelo alvo.
     func resenha(_ alvo: String) -> ComunidadeResenha? { resenhas[alvo] }
 
+    // MARK: Assistindo agora e "Na casa"
+
+    /// `GET /api/comunidade/agora`. Erro (ou servidor sem a rota): fica o que já havia.
+    func carregarVivos() async {
+        guard !isDemo, let api else { return }
+        let g = geracao
+        do {
+            let r = try await api.comunidadeAgora()
+            guard g == geracao else { return }
+            if vivos != r { vivos = r }
+        } catch {
+            guard g == geracao else { return }
+            tratar(error)
+            if case .http(404, _)? = error as? CasaAPIError, !vivos.isEmpty { vivos = [] }
+        }
+    }
+
+    /// A Comunidade ficou à vista: feed com mais de 60 s é lido de novo, e o sino é conferido.
+    func abriuComunidade() async {
+        guard !isDemo else {
+            if feedCarga != .pronto { feedCarga = .pronto }
+            return
+        }
+        let velho = feedEm.map { Date().timeIntervalSince($0) >= 60 } ?? true
+        if velho || feed.isEmpty || pessoas.isEmpty { await carregarFeed() }
+        await carregarAvisos()
+    }
+
+    /// Os outros que estão vendo algo agora (até 2), para a seção "Na casa".
+    var naCasaVivos: [ComunidadeVivo] {
+        Array(vivos.filter { !ehEu($0.de.id) }.prefix(2))
+    }
+
+    /// Resenhas com texto que cabem na seção "Na casa" (4 cartões ao todo).
+    var naCasaCartoes: [ComunidadeFeedItem] {
+        Array(naCasaResenhas.prefix(max(0, 4 - naCasaVivos.count)))
+    }
+
+    /// Lê a seção "Na casa" (`homeCasa` do site), no máximo a cada 15 s.
+    func atualizarNaCasa() async {
+        guard !isDemo, disponivel, !naCasaLendo, let api else { return }
+        if let em = naCasaEm, Date().timeIntervalSince(em) < 15 { return }
+        naCasaLendo = true
+        let g = geracao
+        await carregarVivos()
+        guard g == geracao else { return }
+        do {
+            let r = try await api.comunidadeFeed()
+            guard g == geracao else { return }
+            guardarFeed(r.itens)
+            let novas = Array(r.itens.filter { $0.tipo == .avaliou && $0.ehConversa }.prefix(4))
+            if naCasaResenhas != novas { naCasaResenhas = novas }
+            naCasaEm = Date()
+        } catch {
+            guard g == geracao else { return }
+            tratar(error)
+        }
+        naCasaLendo = false
+    }
+
     // MARK: Feed e pessoas
 
     /// `GET /api/comunidade/feed` (primeira página) e `GET /api/comunidade/pessoas`.
@@ -385,6 +471,7 @@ final class ComunidadeStore: ObservableObject {
             if feed != r.itens { feed = r.itens }
             feedMais = r.mais
             if let ps, pessoas != ps { pessoas = ps }
+            feedEm = Date()
             feedCarga = .pronto
         } catch {
             _ = await pessoasR
@@ -1175,7 +1262,8 @@ final class ComunidadeStore: ObservableObject {
                      filmes: [String: ComunidadeFilme], minhas: [String: ComunidadeMinha],
                      comentarios: [String: [ComunidadeComentario]], avisos: [ComunidadeAviso], naoLidos: Int,
                      aba: AbaPerfil? = nil, editarPerfil: Bool = false, abaListas: Bool = false,
-                     adicionarLista: Bool = false, editarLista: Bool = false) {
+                     adicionarLista: Bool = false, editarLista: Bool = false,
+                     vivos: [ComunidadeVivo] = []) {
         guard isDemo else { return }
         demoLigada = true
         disponivel = true
@@ -1183,6 +1271,8 @@ final class ComunidadeStore: ObservableObject {
         self.feed = feed
         feedCarga = .pronto
         feedMais = false
+        self.vivos = vivos
+        naCasaResenhas = Array(feed.filter { $0.tipo == .avaliou && $0.ehConversa }.prefix(4))
         self.listas = listas
         listasCarga = .pronto
         var ps: [String: ComunidadePerfil] = [:]

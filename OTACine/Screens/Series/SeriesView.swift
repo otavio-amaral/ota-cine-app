@@ -167,8 +167,8 @@ struct SeriesGroup: Identifiable, Equatable {
 
 // MARK: - Página
 
-/// A página carregada, de cima para baixo (T9): destaque, temporadas e episódios, elenco e
-/// equipe, "Você também pode gostar", informações e rodapé.
+/// A página carregada, na ordem do web v40 no celular: destaque, temporadas e episódios, "Da
+/// comunidade", Feito em casa, elenco e equipe, "Você também pode gostar", informações e rodapé.
 struct SeriesPage: View {
     let series: BaseItem
     let seasons: [BaseItem]
@@ -226,7 +226,7 @@ struct SeriesPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, OTALayout.gutter)
-                    .padding(.top, 30)
+                    .padding(.top, 40)
             } else {
                 SeriesEpisodesBlock(seriesId: series.id, groups: groups, next: next)
             }
@@ -234,6 +234,9 @@ struct SeriesPage: View {
             // "Da comunidade" (resenhas, curtidas e listas com a chave `item:<Id>` da série, T12),
             // depois da lista de episódios (`detailAfterHero` do web). Sem a Comunidade, nada.
             SeriesComunidadeBloco(series: series)
+
+            // Dublagens e bolões da série (`#cenasFilme` do web), só com a API da casa.
+            FeitoEmCasaDetalhe(item: series)
 
             if !crew.isEmpty {
                 DetailPeopleShelf(people: crew)
@@ -327,15 +330,17 @@ struct SeriesHero: View {
                         mode: .fill(UnitPoint(x: 0.5, y: 0.22)),
                         fade: 0.8,
                         curve: Animation.otaEase)
+            // Como no filme: some por máscara no fundo, com o breu a 85% por cima até a metade.
             LinearGradient(stops: [
-                .init(color: Color.breu, location: 0),
-                .init(color: Color(rgba: 14, 11, 12, 0.9), location: 0.18),
-                .init(color: Color(rgba: 14, 11, 12, 0), location: 0.56),
+                .init(color: Color(rgba: 11, 9, 10, 0.85), location: 0),
+                .init(color: Color(rgba: 11, 9, 10, 0), location: 0.5),
             ], startPoint: .bottom, endPoint: .top)
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
         .clipped()
+        .ambientFadeMask(0.46)
+        .otaHeroParallax(viewport: metrics.height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -394,23 +399,6 @@ struct SeriesHero: View {
         return "\(next.buttonTitle), \(e.name)"
     }
 
-    /// Barra de progresso + "Faltam 26min" do episódio pela metade (o `btn__sub` do web).
-    private func resumeLine(_ episode: BaseItem) -> some View {
-        HStack(spacing: 12) {
-            if episode.pct > 0 {
-                OTAProgressBar(pct: episode.pct)
-                    .frame(minWidth: 60, maxWidth: 160)
-                    .layoutPriority(1)
-            }
-            Text(OTAFormat.faltam(episode.leftSec))
-                .font(.ui(14, .semibold))
-                .foregroundStyle(Color.gelo82)
-                .lineLimit(1)
-                .fixedSize()
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-    }
 }
 
 /// A linha de dados da série com as partes já prontas (o mesmo desenho da `MetaLine`):
@@ -462,7 +450,8 @@ enum SeriesMetaToken {
 // MARK: - Temporadas e episódios
 
 /// Pílulas roláveis das temporadas (a escolhida preenchida em gelo) ou, com uma só, o título
-/// "Temporada 1"; depois a lista de episódios da temporada escolhida (uma coluna, gap 14).
+/// "Temporada 1"; depois os episódios da temporada escolhida numa fileira de cartões grandes
+/// (78% da tela, gap 14), que abre no episódio da vez.
 /// Abre na temporada do episódio da vez; a escolha fica guardada enquanto o app está aberto.
 struct SeriesEpisodesBlock: View {
     let seriesId: String
@@ -490,8 +479,6 @@ struct SeriesEpisodesBlock: View {
 
     var body: some View {
         let cur = current
-        // A cena ocupa 42% da largura da lista no celular.
-        let artWidth = ((metrics.width - OTALayout.gutter * 2) * 0.42).rounded()
         VStack(alignment: .leading, spacing: 0) {
             if groups.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -511,50 +498,84 @@ struct SeriesEpisodesBlock: View {
                 .accessibilityLabel("Temporadas")
             } else {
                 Text(groups.first?.title ?? "Episódios")
-                    .font(.ui(20, .bold))
-                    .tracking(-0.24)
+                    .font(.ui(22, .bold))
+                    .tracking(-0.484)
                     .foregroundStyle(Color.gelo)
-                    .screensLineBox(1.25, 20)
+                    .screensLineBox(1.15, 22)
                     .padding(.horizontal, OTALayout.gutter)
-                    .padding(.bottom, 14)
+                    .padding(.bottom, 16)
                     .accessibilityAddTraits(.isHeader)
             }
 
             if let cur {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(cur.episodes) { e in
-                        SeriesEpisodeRow(episode: e, isNext: next?.episode.id == e.id, artWidth: artWidth)
-                    }
-                }
-                .padding(.horizontal, OTALayout.gutter)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(cur.title)
+                SeriesEpisodesRow(episodes: cur.episodes, nextId: next?.episode.id,
+                                  cardWidth: (metrics.width * 0.78).rounded())
+                    // Trocar de temporada refaz a fileira: ela abre de novo no episódio da vez.
+                    .id(cur.id)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(cur.title)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 30)
+        .padding(.top, 40)
     }
 }
 
-/// `.ep`: cena 16:9 (raio 10, 42% da largura) com o ▶ redondo e a barra se começado; número em
-/// Anton (cinza; gelo no episódio da vez), nome em até 2 linhas, linha cinza com "A SEGUIR" ·
-/// duração · "Faltam …" · data de exibição, sinopse em 2 linhas; à direita o botão redondo de
-/// visto (✓, preenchido em gelo quando visto; a cena fica dessaturada). Tocar a cena toca o
-/// episódio (do ponto salvo).
+/// `.eps`: a fileira de episódios de uma temporada. Começa com o cartão do episódio da vez na
+/// margem (ou no primeiro, se ele não é desta temporada); redesenhar mantém a rolagem.
+/// HStack e não LazyHStack: a altura é a do cartão mais alto, já na abertura.
+private struct SeriesEpisodesRow: View {
+    let episodes: [BaseItem]
+    let nextId: String?
+    let cardWidth: CGFloat
+
+    @State private var position: String?
+
+    init(episodes: [BaseItem], nextId: String?, cardWidth: CGFloat) {
+        self.episodes = episodes
+        self.nextId = nextId
+        self.cardWidth = cardWidth
+        let start = episodes.first(where: { $0.id == nextId })?.id
+        _position = State(initialValue: start)
+    }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(episodes) { e in
+                    SeriesEpisodeRow(episode: e, isNext: nextId == e.id, width: cardWidth)
+                        .id(e.id)
+                }
+            }
+            .scrollTargetLayout()
+            // Espaço para o anel do episódio da vez.
+            .padding(.vertical, 4)
+        }
+        .contentMargins(.horizontal, OTALayout.gutter, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollPosition(id: $position)
+    }
+}
+
+/// `.ep` (v40): cena 16:9 na largura do cartão (raio 14; o episódio da vez ganha um anel gelo) com
+/// o ▶ redondo e a barra se começado; embaixo, número (cinza; gelo no episódio da vez) e nome em
+/// até 2 linhas, linha cinza com "A SEGUIR" · duração · "Faltam …" · data de exibição, sinopse em
+/// 3 linhas; à direita o botão redondo de visto (✓, preenchido em gelo quando visto; a cena fica
+/// dessaturada). Tocar a cena toca o episódio (do ponto salvo).
 struct SeriesEpisodeRow: View {
     let episode: BaseItem
     let isNext: Bool
-    let artWidth: CGFloat
+    let width: CGFloat
 
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var playback: PlaybackLauncher
     @EnvironmentObject private var library: LibraryStore
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    init(episode: BaseItem, isNext: Bool, artWidth: CGFloat) {
+    init(episode: BaseItem, isNext: Bool, width: CGFloat) {
         self.episode = episode
         self.isNext = isNext
-        self.artWidth = artWidth
+        self.width = width
     }
 
     private static let airedFormatter: DateFormatter = {
@@ -577,18 +598,20 @@ struct SeriesEpisodeRow: View {
     var body: some View {
         let seen = library.isPlayed(episode)
         let hasPosition = episode.hasResume && !seen
-        HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             art(seen: seen, hasPosition: hasPosition)
-            info(hasPosition: hasPosition)
-            SeriesEpisodeSeenButton(episode: episode, seen: seen)
+            HStack(alignment: .top, spacing: 12) {
+                info(hasPosition: hasPosition)
+                SeriesEpisodeSeenButton(episode: episode, seen: seen)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(width: width, alignment: .topLeading)
     }
 
     // MARK: Cena
 
     private func art(seen: Bool, hasPosition: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .circular)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
         var label = "\(hasPosition ? "Continuar" : "Assistir") \(episode.episodeLabel), \(episode.name)"
         if hasPosition { label += ", faltam \(OTAFormat.runtime(episode.leftSec))" }
         if seen { label += ", visto" }
@@ -614,8 +637,16 @@ struct SeriesEpisodeRow: View {
                     }
                 }
             }
-            .frame(width: artWidth, height: (artWidth * 9 / 16).rounded())
+            .frame(width: width, height: (width * 9 / 16).rounded())
             .clipShape(shape)
+            .overlay {
+                // `.ep--next`: 2 de breu e 2 de gelo por fora da cena.
+                if isNext {
+                    RoundedRectangle(cornerRadius: 18, style: .circular)
+                        .strokeBorder(Color.gelo, lineWidth: 2)
+                        .padding(-4)
+                }
+            }
             .contentShape(shape)
         }
         .buttonStyle(.pressPoster)
@@ -651,13 +682,14 @@ struct SeriesEpisodeRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if let n = episode.indexNumber {
                     Text(String(n))
-                        .font(.anton(17))
+                        .font(.ui(17, .bold))
+                        .monospacedDigit()
                         .foregroundStyle(isNext ? Color.gelo : Color.cinza)
                         .fixedSize()
                         .accessibilityHidden(true)
                 }
                 Text(episode.name)
-                    .font(.ui(15, .semibold))
+                    .font(.ui(17, .semibold))
                     .foregroundStyle(Color.gelo)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
@@ -691,7 +723,7 @@ struct SeriesEpisodeRow: View {
                     .font(.ui(13))
                     .foregroundStyle(Color(rgba: 238, 240, 248, 0.72))
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2)
+                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
             }
@@ -790,15 +822,17 @@ struct SeriesInfoBlock: View {
         let list = facts
         DetailBlock(title: "Informações") {
             VStack(alignment: .leading, spacing: 0) {
-                // Selos da cópia do episódio da vez (recursos.md §4): 4K/1080p/720p, 5.1/7.1,
-                // Dublado, Legenda pt-BR. Sem episódio (ou sem selo), nada.
-                if let qualityItem {
-                    ChegouSelos(item: qualityItem)
-                }
                 VStack(alignment: .leading, spacing: 18) {
                     ForEach(list) { fact in
                         DetailFactRow(fact: fact)
                     }
+                }
+                // Selos da cópia do episódio da vez (recursos.md §4): 4K/1080p/720p, 5.1/7.1,
+                // Dublado, Legenda pt-BR, embaixo dos dados. Sem episódio (ou sem selo), nada.
+                if let qualityItem {
+                    ChegouSelos(item: qualityItem)
+                        .padding(.top, 22)
+                        .padding(.bottom, -18)
                 }
             }
         }
@@ -934,7 +968,7 @@ struct SeriesComunidadeBloco: View {
             ComunidadeDaComunidade(item: series)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, OTALayout.gutter)
-                .padding(.top, 30)
+                .padding(.top, 40)
         }
     }
 }

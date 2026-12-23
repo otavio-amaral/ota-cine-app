@@ -68,6 +68,7 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: O OTA Cine usa a rede local para buscar os filmes no seu servidor e para achar o Chromecast da TV.
+        NSMicrophoneUsageDescription: O OTA Cine usa o microfone para gravar a sua voz na Dublagem da casa.
         NSPhotoLibraryAddUsageDescription: O OTA Cine salva nas suas fotos as cenas que você guardar.
         NSBonjourServices:
           - _googlecast._tcp
