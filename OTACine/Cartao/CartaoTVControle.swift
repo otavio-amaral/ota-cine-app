@@ -14,15 +14,16 @@ enum CartaoTVArte {
     static let limite = 3_900
     private static let limiteLogo = 1_000
 
-    /// `base` com o logotipo e a cena que couberem.
-    static func montar(_ base: CartaoTVAtributos, logo: URL?, cena: URL?) async -> CartaoTVAtributos {
+    /// `base` com o logotipo e a cena que couberem: a versão cheia e uma mais leve, para o caso
+    /// de o sistema recusar a primeira.
+    static func montar(_ base: CartaoTVAtributos, logo: URL?, cena: URL?) async -> [CartaoTVAtributos] {
         async let l = baixar(logo)
         async let c = baixar(cena)
         let (imagemLogo, imagemCena) = await (l, c)
-        return encaixar(base, logo: imagemLogo, cena: imagemCena)
+        return [limite, 3_300].map { encaixar(base, logo: imagemLogo, cena: imagemCena, ate: $0) }
     }
 
-    static func encaixar(_ base: CartaoTVAtributos, logo: CGImage?, cena: CGImage?) -> CartaoTVAtributos {
+    static func encaixar(_ base: CartaoTVAtributos, logo: CGImage?, cena: CGImage?, ate limite: Int = CartaoTVArte.limite) -> CartaoTVAtributos {
         var a = base
         if let logo, let m = mascara(logo) {
             a.logo = m.dados
@@ -133,9 +134,9 @@ enum CartaoTVArte {
             corte.origin.y = (H - corte.height) * 0.18
         }
         guard let parte = im.cropping(to: corte) else { return nil }
-        for (w, h, minimo) in [(192, 82, 0.3), (168, 72, 0.22), (144, 62, 0.15), (120, 52, 0.05), (96, 42, 0.0), (64, 28, 0.0)] {
+        for (w, h, minimo) in [(240, 102, 0.45), (192, 82, 0.3), (168, 72, 0.22), (144, 62, 0.15), (120, 52, 0.05), (96, 42, 0.0), (64, 28, 0.0)] {
             guard let pequena = reduzir(parte, w, h) else { continue }
-            var q = 0.7
+            var q = 0.8
             while q >= minimo {
                 if let d = heic(pequena, q), d.count <= limite { return d }
                 q -= 0.05
@@ -244,18 +245,18 @@ final class CartaoTVControle {
         guard cartao == nil, preparo != nil, let filme else { return }
         preparo?.cancel()
         preparo = nil
-        abrir(filme.base)
+        abrir([filme.base])
     }
 
-    private func abrir(_ a: CartaoTVAtributos) {
-        guard cartao == nil, let estado, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+    private func abrir(_ versoes: [CartaoTVAtributos]) {
+        guard cartao == nil, let estado, let a = versoes.last, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         tentativas += 1
-        // Mais leve a cada recusa: sem a cena, depois só com o nome.
+        // Mais leve a cada recusa: cena menor, sem a cena, só com o nome.
         var semCena = a
         semCena.cena = nil
         var soNome = semCena
         soNome.logo = nil
-        for x in [a, semCena, soNome] {
+        for x in versoes + [semCena, soNome] {
             do {
                 cartao = try Activity.request(attributes: x,
                                               content: ActivityContent(state: estado, staleDate: estado.validade))

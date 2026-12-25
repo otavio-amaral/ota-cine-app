@@ -122,7 +122,7 @@ struct CartaoTVView: View {
             partes.append(a.tv)
             partes.append("pausado")
         case .terminou:
-            partes.append("terminou")
+            partes.append(partes.isEmpty ? "Terminou" : "terminou")
         }
         return partes.joined(separator: " · ")
     }

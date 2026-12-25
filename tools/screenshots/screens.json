@@ -112,7 +112,7 @@
     { "name": "14-player-tracks-landscape","route": "player-tracks:{azkaban}",      "args": ["-OTADemoShowPiP", "1", "-OTADemoPlayerTime", "1830"],       "delay": 11, "orientation": "landscape" },
     { "name": "17-player-next-landscape", "route": "player-next:{azkaban}",         "args": ["-OTADemoShowPiP", "1", "-OTADemoPlayerTime", "8400"],       "delay": 11, "orientation": "landscape" },
     { "name": "120-cartao-estados",       "route": "home",                          "args": ["-OTADemoCartao", "estados"],        "delay": 22 },
-    { "name": "121-cartao-teste",         "route": "home",                          "args": ["-OTADemoCartao", "teste"],          "delay": 50, "tv": true, "expect": "CARTAO FIM falhas=0" },
+    { "name": "121-cartao-teste",         "route": "home",                          "args": ["-OTADemoCartao", "teste"],          "delay": 65, "tv": true, "expect": "CARTAO FIM falhas=0" },
     { "name": "122-cartao-bloqueio",      "route": "home",                          "args": ["-OTADemoCartao", "real"],           "delay": 14, "tv": true, "lock": true, "expect": "CARTAO aberto" }
   ]
 }

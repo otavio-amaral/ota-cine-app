@@ -28,7 +28,7 @@ final class CartaoTVDemo: ObservableObject {
             guard let f else { return nil }
             let base = CartaoTVControle.Filme(item: f.id, titulo: f.name, episodio: nil, tv: "Sala", host: "127.0.0.1",
                                               porta: 8009, logo: nil, cena: nil).base
-            let a = await CartaoTVArte.montar(base, logo: client.logoURL(f, maxWidth: 600), cena: client.wideURL(f, maxWidth: 640))
+            let a = await CartaoTVArte.montar(base, logo: client.logoURL(f, maxWidth: 600), cena: client.wideURL(f, maxWidth: 640))[0]
             DemoMode.log("CARTAO arte \(f.name): total \(CartaoTVArte.tamanho(a)) logo \(a.logo?.count ?? 0) (\(a.logoLargura)x\(a.logoAltura)) cena \(a.cena?.count ?? 0) \(a.cena.flatMap { UIImage(data: $0)?.size }.map { "\($0)" } ?? "-")")
             return a
         }
@@ -58,6 +58,7 @@ final class CartaoTVDemo: ObservableObject {
         case "teste":
             await CartaoTVComando.encerrarTodos()
             guard let a = await montar(filme("La La Land") ?? filmes.first) else { return }
+            await medirLimite(a)
             abrir(a, estado(.tocando, 100))
             await testar(a)
         default:
@@ -74,6 +75,40 @@ final class CartaoTVDemo: ObservableObject {
         } catch {
             DemoMode.log("CARTAO FALHOU ao abrir: \(error)")
             return nil
+        }
+    }
+
+    /// Até onde o sistema aceita, com uma "cena" de bytes sorteados (não comprime, como foto).
+    private func medirLimite(_ a: CartaoTVAtributos) async {
+        var maior = 0
+        for n in stride(from: 1500, through: 2300, by: 40) {
+            var x = a
+            x.cena = Data((0..<n).map { _ in UInt8.random(in: 0...255) })
+            let t = CartaoTVArte.tamanho(x)
+            do {
+                let y = try Activity.request(attributes: x, content: ActivityContent(
+                    state: Estado(fase: .tocando, posicao: 12345.678901, quando: Date(), duracao: 12345.678901, volume: 100),
+                    staleDate: nil))
+                await y.end(nil, dismissalPolicy: .immediate)
+                maior = max(maior, t)
+            } catch {
+                DemoMode.log("CARTAO recusado com \(t): \(error)")
+                break
+            }
+        }
+        DemoMode.log("CARTAO \(maior >= CartaoTVArte.limite - 60 ? "ok" : "FALHOU") limite: aceitou \(maior), usamos \(CartaoTVArte.limite)")
+        // Foto difícil (ruído colorido) passando pelo mesmo caminho das cenas de verdade.
+        let w = 640, h = 360
+        let px = (0..<(w * h * 4)).map { _ in UInt8.random(in: 0...255) }
+        if let p = CGDataProvider(data: Data(px) as CFData),
+           let foto = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
+                              space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                              provider: p, decode: nil, shouldInterpolate: false, intent: .defaultIntent) {
+            var sem = a
+            sem.cena = nil
+            let x = CartaoTVArte.encaixar(sem, logo: nil, cena: foto)
+            DemoMode.log("CARTAO foto difícil: total \(CartaoTVArte.tamanho(x)) cena \(x.cena?.count ?? 0) \(x.cena.flatMap { UIImage(data: $0)?.size }.map { "\($0)" } ?? "-")")
         }
     }
 
