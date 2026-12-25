@@ -98,3 +98,15 @@ desse filme (a aba do PC relata o dele). O id do Jellyfin sai do link do vídeo;
   "Não achei nenhum Chromecast. Confira se a TV está ligada e no mesmo Wi-Fi do iPhone." ·
   "Não achei o endereço do servidor na rede de casa. Confira se o Cine Cápsula está aberto no PC." ·
   "Não consegui conectar ao Chromecast."
+
+## Cartão na tela de bloqueio (Atividade ao Vivo)
+- Código: `OTACine/Cartao` (dados, botões, desenho e controle) e a extensão `OTACineCartao`.
+- Abre sozinho quando a transmissão começa pelo app; some ao parar. Mostra a cena e o logotipo do
+  filme, a TV, a hora em que termina e a barra (quem anda com ela é o sistema).
+- Botões: volume, 10 s, pausar/continuar e parar. Com o iPhone bloqueado o SDK solta a TV, então
+  cada toque abre uma ligação própria com o Chromecast (CASTV2, TLS na 8009), sem mandar CLOSE.
+- Tudo tem de caber em 4 KB: logotipo em uma cor (2 bits por ponto, zlib, até 1000 bytes) e a cena
+  em HEIC com o que sobrar. Logotipo que viraria borrão dá lugar ao nome escrito.
+- O cartão só se corrige sozinho com o app acordado; pausa feita em outro aparelho aparece no
+  próximo toque. Passou da hora do fim: "terminou".
+- Teste: `-OTADemoCartao teste` contra `tools/mocktv/tv.py`.

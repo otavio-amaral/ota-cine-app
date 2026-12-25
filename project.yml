@@ -29,6 +29,8 @@ targets:
     dependencies:
       - package: GoogleCast
         product: GoogleCastDynamic
+      # Cartão da TV na tela de bloqueio (Atividade ao Vivo)
+      - target: OTACineCartao
     # Esquema compartilhado: o build com pacotes do SwiftPM precisa de -scheme (não -target).
     scheme: {}
     settings:
@@ -56,6 +58,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UIAppFonts:
           - Anton-Regular.ttf
+        NSSupportsLiveActivities: true
         UIBackgroundModes:
           - audio
         UISupportedInterfaceOrientations:
@@ -73,3 +76,30 @@ targets:
         NSBonjourServices:
           - _googlecast._tcp
           - _CC1AD845._googlecast._tcp
+  OTACineCartao:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - OTACineCartao
+      - OTACine/Cartao/CartaoTVModelo.swift
+      - OTACine/Cartao/CartaoTVDesenho.swift
+      - OTACine/Cartao/Cartao.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.ota.cine.cartao
+        PRODUCT_NAME: OTACineCartao
+        GENERATE_INFOPLIST_FILE: "NO"
+    info:
+      path: OTACineCartao/Info.plist
+      properties:
+        CFBundleDisplayName: OTA Cine
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundlePackageType: XPC!
+        CFBundleDevelopmentRegion: pt-BR
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

@@ -179,12 +179,17 @@ final class CastController: ObservableObject {
     private var volumeHoldUntil = Date.distantPast
     private var lastVolumeSend = Date.distantPast
     private static let seenKey = "cast.seenDevice"
+    /// Cartão da TV na tela de bloqueio.
+    private let cartao: CartaoTVControle?
+    /// Tocou no cartão antes de o SDK achar a TV de novo: abre o controle quando a barra voltar.
+    private var abrirControleAte = Date.distantPast
 
     init(session: SessionStore, tracks: TrackSelectionStore, toasts: ToastCenter, library: LibraryStore) {
         self.session = session
         self.tracks = tracks
         self.toasts = toasts
         self.library = library
+        cartao = CastController.isEnabled ? CartaoTVControle() : nil
         guard Self.isEnabled else { return }
         CastSDK.configureIfNeeded()
         let bridge = CastBridge()
@@ -265,6 +270,16 @@ final class CastController: ObservableObject {
         guard bar != nil else { return }
         refreshVolume()
         controllerOpen = true
+    }
+
+    /// Toque no cartão da tela de bloqueio.
+    func abrirPeloCartao() {
+        guard Self.isEnabled else { return }
+        if bar != nil {
+            openController()
+        } else {
+            abrirControleAte = Date().addingTimeInterval(12)
+        }
     }
 
     func closeController() {
@@ -584,6 +599,7 @@ final class CastController: ObservableObject {
         }
         if let client = attachedClient { track(client.stop(), nil) }
         hideBar()
+        cartao?.encerrar()
     }
 
     func chooseSubtitle(_ index: Int) {
@@ -666,6 +682,7 @@ final class CastController: ObservableObject {
         controllerOpen = false
         lanBase = nil
         lanBaseFor = nil
+        cartao?.encerrar()
         guard let o = owned else { return }
         owned = nil
         let quiet = o.client.withoutUnauthorizedHandler()
@@ -792,7 +809,10 @@ final class CastController: ObservableObject {
         if controllerOpen { controllerOpen = false }
         timeline.scrubFraction = nil
         if bar != nil { bar = nil }
-        if had { library.invalidate() }
+        if had {
+            library.invalidate()
+            cartao?.sumiu()
+        }
     }
 
     private func refreshBar() {
@@ -832,6 +852,31 @@ final class CastController: ObservableObject {
                                    ?? media.metadata?.string(forKey: kGCKMetadataKeySubtitle))
         }
         if bar != info { bar = info }
+        if Date() < abrirControleAte {
+            abrirControleAte = .distantPast
+            openController()
+        }
+    }
+
+    /// Manda o filme e o estado de agora para o cartão da tela de bloqueio.
+    private func avisarCartao() {
+        guard let cartao, bar != nil, let item = owned?.item ?? foreignItem,
+              let device = GCKCastContext.sharedInstance().sessionManager.currentCastSession?.device,
+              let host = device.networkAddress.ipAddress else { return }
+        if volume == nil { refreshVolume() }
+        let client = session.client
+        // Episódio: o logotipo e o nome são os da série.
+        let logo: URL? = item.isEpisode
+            ? item.seriesId.flatMap { client?.url("/Items/\($0)/Images/Logo", [URLQueryItem(name: "maxWidth", value: "600")]) }
+            : client?.logoURL(item, maxWidth: 600)
+        let filme = CartaoTVControle.Filme(
+            item: item.id, titulo: item.isEpisode ? (item.seriesName ?? item.name) : item.name,
+            episodio: item.isEpisode ? item.episodeLabel : nil, tv: device.friendlyName ?? "TV",
+            host: host, porta: Int(device.servicePort), logo: logo, cena: client?.wideURL(item, maxWidth: 640))
+        cartao.mostrar(filme, CartaoTVAtributos.ContentState(
+            fase: reloading ? .abrindo : (timeline.isPaused ? .pausado : .tocando),
+            posicao: timeline.current, quando: Date(), duracao: timeline.duration,
+            volume: volume.map { Int(($0.level * 100).rounded()) }))
     }
 
     /// Sessão de outro aparelho com um filme do Jellyfin: busca o item (para o menu de áudio).
@@ -895,6 +940,7 @@ final class CastController: ObservableObject {
         if timeline.scrubFraction == nil && Date() >= seekHoldUntil && abs(timeline.current - p) > 0.01 {
             timeline.current = p
         }
+        avisarCartao()
         guard var o = owned, !reloading else { return }
         let now = Date()
         if !timeline.isPaused, let last = o.lastT {

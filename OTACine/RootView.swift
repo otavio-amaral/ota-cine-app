@@ -55,6 +55,10 @@ struct RootView: View {
                         .zIndex(55)
                 }
 
+                #if DEBUG
+                CartaoTVDemoView().zIndex(90)
+                #endif
+
                 if let request = playback.request {
                     PlayerView(request: request)
                         .id(request.id)
@@ -117,6 +121,10 @@ struct RootView: View {
         }
         .onChange(of: playback.request?.id) { _, id in
             OrientationController.allowLandscape(id != nil)
+        }
+        // Toque no cartão da TV da tela de bloqueio: abre o controle da TV.
+        .onOpenURL { url in
+            if url.scheme == "otacine" { app.cast.abrirPeloCartao() }
         }
         // De volta do segundo plano: atualização silenciosa (home.md H4).
         .onChange(of: scenePhase) { _, phase in

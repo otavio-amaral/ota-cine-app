@@ -43,6 +43,8 @@ struct DemoConfig: Sendable {
     var seasonDemo: Int? = nil
     /// `OTADemoMenu`: abre sozinho o ⋯ da página (filme ou série) com os itens do menu.
     var menuDemo: Bool = false
+    /// `OTADemoCartao`: cartão da TV na tela de bloqueio (`estados`, `real`, `teste`).
+    var cartaoDemo: String? = nil
 
     /// Máscara (e pedido) de orientação forçados nesta abertura (§3.7).
     var orientationMask: UIInterfaceOrientationMask {
@@ -96,7 +98,9 @@ enum DemoMode {
             casaDemo: string(args["OTADemoCasa"]).map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
                 .flatMap { $0.isEmpty ? nil : $0 },
             seasonDemo: number(args["OTADemoSeason"]).flatMap { n -> Int? in n.isFinite ? Int(n) : nil },
-            menuDemo: bool(args["OTADemoMenu"])
+            menuDemo: bool(args["OTADemoMenu"]),
+            cartaoDemo: string(args["OTADemoCartao"]).map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+                .flatMap { $0.isEmpty ? nil : $0 }
         )
         #else
         return nil
@@ -440,6 +444,9 @@ final class DemoDirector {
             cast.demoShow(mode: mode, item: pedra)
             // Deixa o controle subir e o fundo carregar.
             try? await Task.sleep(nanoseconds: 1_200_000_000)
+        }
+        if let modo = config.cartaoDemo, let client = session.client {
+            await CartaoTVDemo.unico.rodar(modo, filmes: library.movies, client: client)
         }
         #endif
         printReady(route: resolved, scroll: config.scroll)

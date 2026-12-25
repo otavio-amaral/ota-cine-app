@@ -195,6 +195,19 @@ def app_running(udid):
 
 
 # ---------------------------------------------------------------- shoot
+def lock_screen(udid):
+    """Bloqueia o simulador e acende a tela de novo (⌘L duas vezes no app Simulator). Se o
+    runner não deixar mandar teclas, a foto sai do app mesmo."""
+    run(["open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", udid], check=False)
+    time.sleep(8)
+    for _ in range(2):
+        p = run(["osascript", "-e", 'tell application "Simulator" to activate', "-e", "delay 1", "-e",
+                 'tell application "System Events" to keystroke "l" using command down'], check=False)
+        if p.returncode != 0:
+            log(f"não deu para bloquear: {(p.stderr or '').strip()}")
+        time.sleep(3)
+
+
 def cmd_shoot(a):
     os.makedirs(os.path.join(a.out, "logs"), exist_ok=True)
     screens = json.load(open(os.path.join(HERE, "screens.json"), encoding="utf-8"))["screens"]
@@ -219,6 +232,13 @@ def cmd_shoot(a):
     launch(["-OTADemoRoute", "home"], "00-warmup")
     time.sleep(12 * a.delay_scale)
 
+    # Chromecast de mentira para as telas do cartão da TV ("tv": true)
+    tv = None
+    if any(s.get("tv") for s in screens):
+        tv = subprocess.Popen([sys.executable, "-u", os.path.join(HERE, "..", "mocktv", "tv.py")],
+                              stdout=open(os.path.join(a.out, "logs", "tv.log"), "w"), stderr=subprocess.STDOUT)
+        time.sleep(3)
+
     manifest, bad = [], 0
     for s in screens:
         route = s["route"].format(**ids)
@@ -240,6 +260,16 @@ def cmd_shoot(a):
         if entry["status"] == "ok" and not app_running(a.udid):
             entry["status"] = "crashed"
             log(f"::error::o app fechou sozinho em {s['name']}")
+        if s.get("lock"):
+            lock_screen(a.udid)
+        if s.get("expect"):
+            out = open(os.path.join(a.out, "logs", s["name"] + ".out"), encoding="utf-8", errors="replace").read()
+            for line in out.splitlines():
+                if line.startswith("CARTAO"):
+                    log(line)
+            if s["expect"] not in out:
+                entry["status"] = "unexpected"
+                log(f"::error::{s['name']}: faltou \"{s['expect']}\" no log do app")
         png = os.path.join(a.out, s["name"] + ".png")
         shot = run(["xcrun", "simctl", "io", a.udid, "screenshot", "--type=png", png], check=False)
         if shot.returncode == 0 and os.path.exists(png):
@@ -260,6 +290,8 @@ def cmd_shoot(a):
             bad += 1
         manifest.append(entry)
 
+    if tv:
+        tv.terminate()
     run(["xcrun", "simctl", "terminate", a.udid, BUNDLE], check=False, quiet=True)
     port = next((m["size"] for m in manifest if m.get("size") and m["orientation"] == "portrait"), None)
     device = {"udid": a.udid, "name": os.environ.get("SIM_NAME", ""),
